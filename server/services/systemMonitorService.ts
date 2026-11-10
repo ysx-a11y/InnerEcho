@@ -72,17 +72,23 @@ export async function collectSystemMetrics(): Promise<SystemMetricsReport> {
   const freeSysMem = os.freemem();
   const usedSysMem = Math.max(0, totalSysMem - freeSysMem);
   const sysMemPercent = Math.round((usedSysMem / totalSysMem) * 10000) / 100;
-  const heapUsagePercent = Math.round((memUsage.heapUsed / memUsage.heapTotal) * 10000) / 100;
+  // 堆使用率必须相对 V8 堆运行上限（heap_size_limit）计算；heapTotal 只是“当前已提交”，
+  // V8 按需提交内存，heapUsed/heapTotal 长期在 70%~95% 区间，用它做告警阈值会持续误报。
+  const heapLimitUsagePercent = Math.round((memUsage.heapUsed / v8Stats.heap_size_limit) * 10000) / 100;
+  const heapCommittedPercent = Math.round((memUsage.heapUsed / memUsage.heapTotal) * 10000) / 100;
   const processMemOfSysPercent = Math.round((memUsage.rss / totalSysMem) * 10000) / 100;
 
   const processCpu = sampleProcessCpu();
   const lagMs = await measureEventLoopLag();
 
   // Evaluate memory health
+  // pm2 在 RSS 达到 400MB 时会重启进程（ecosystem.config.cjs 的 max_memory_restart），
+  // 告警线因此对齐这个重启阈值，而不是远高于它、在本机永远不会触发的固定值。
+  const PM2_RESTART_LIMIT_BYTES = 400 * 1024 * 1024;
   let memStatus: 'normal' | 'warning' | 'critical' = 'normal';
-  if (heapUsagePercent >= 90 || memUsage.rss > 2 * 1024 * 1024 * 1024) {
+  if (heapLimitUsagePercent >= 90 || memUsage.rss >= PM2_RESTART_LIMIT_BYTES * 0.9) {
     memStatus = 'critical';
-  } else if (heapUsagePercent >= 78 || memUsage.rss > 1.2 * 1024 * 1024 * 1024) {
+  } else if (heapLimitUsagePercent >= 75 || memUsage.rss >= PM2_RESTART_LIMIT_BYTES * 0.75) {
     memStatus = 'warning';
   }
 
@@ -186,7 +192,8 @@ export async function collectSystemMetrics(): Promise<SystemMetricsReport> {
         heapUsed: memUsage.heapUsed,
         external: memUsage.external,
         arrayBuffers: memUsage.arrayBuffers,
-        heapUsagePercent,
+        heapLimitUsagePercent,
+        heapCommittedPercent,
         processMemoryOfSystemPercent: processMemOfSysPercent,
         rssFormatted: formatBytes(memUsage.rss),
         heapTotalFormatted: formatBytes(memUsage.heapTotal),

@@ -54,7 +54,8 @@ export const BackendMemoryCard: React.FC<BackendMemoryCardProps> = ({
     }
   };
 
-  const heapUsage = pm?.heapUsagePercent ?? 0;
+  const heapLimitUsage = pm?.heapLimitUsagePercent ?? 0;
+  const heapCommitted = pm?.heapCommittedPercent ?? 0;
 
   return (
     <Card className="h-full flex flex-col justify-between overflow-hidden border-border/70 bg-card/95 shadow-sm">
@@ -77,22 +78,22 @@ export const BackendMemoryCard: React.FC<BackendMemoryCardProps> = ({
         {/* Node.js 核心堆内存占用 */}
         <div className="rounded-lg border border-border/60 bg-muted/30 p-3 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground font-medium">Node.js V8 堆使用率</span>
+            <span className="text-muted-foreground font-medium">V8 堆使用（相对运行上限）</span>
             <span className="font-mono font-semibold text-foreground">
-              {pm ? `${pm.heapUsedFormatted} / ${pm.heapTotalFormatted}` : '--'} ({heapUsage}%)
+              {pm && v8 ? `${pm.heapUsedFormatted} / ${formatBytes(v8.heapSizeLimit)}` : '--'} ({heapLimitUsage}%)
             </span>
           </div>
 
           <div className="h-2 w-full overflow-hidden rounded-full bg-secondary/80">
             <div
               className={`h-full transition-all duration-500 rounded-full ${
-                heapUsage > 85 ? 'bg-rose-500' : heapUsage > 70 ? 'bg-amber-500' : 'bg-emerald-500'
+                heapLimitUsage > 85 ? 'bg-rose-500' : heapLimitUsage > 70 ? 'bg-amber-500' : 'bg-emerald-500'
               }`}
-              style={{ width: `${Math.max(4, heapUsage)}%` }}
+              style={{ width: `${Math.max(4, heapLimitUsage)}%` }}
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-muted-foreground">
+          <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] text-muted-foreground">
             <div className="flex flex-col">
               <span>常驻物理内存 (RSS):</span>
               <span className="font-mono font-medium text-foreground">{pm?.rssFormatted || '--'}</span>
@@ -100,6 +101,12 @@ export const BackendMemoryCard: React.FC<BackendMemoryCardProps> = ({
             <div className="flex flex-col">
               <span>占服务器总内存:</span>
               <span className="font-mono font-medium text-foreground">{pm ? `${pm.processMemoryOfSystemPercent}%` : '--'}</span>
+            </div>
+            <div className="flex flex-col">
+              <span>已提交堆（填充度）:</span>
+              <span className="font-mono font-medium text-foreground">
+                {pm ? `${pm.heapTotalFormatted} (${heapCommitted}%)` : '--'}
+              </span>
             </div>
           </div>
         </div>

@@ -37,8 +37,10 @@ describe('systemMonitorService', () => {
     expect(server.processMemory.rss).toBeGreaterThan(0);
     expect(server.processMemory.heapTotal).toBeGreaterThan(0);
     expect(server.processMemory.heapUsed).toBeGreaterThan(0);
-    expect(server.processMemory.heapUsagePercent).toBeGreaterThan(0);
-    expect(server.processMemory.heapUsagePercent).toBeLessThanOrEqual(100);
+    expect(server.processMemory.heapLimitUsagePercent).toBeGreaterThan(0);
+    expect(server.processMemory.heapLimitUsagePercent).toBeLessThanOrEqual(100);
+    expect(server.processMemory.heapCommittedPercent).toBeGreaterThan(0);
+    expect(server.processMemory.heapCommittedPercent).toBeLessThanOrEqual(100);
     expect(['normal', 'warning', 'critical']).toContain(server.processMemory.status);
 
     // V8 Heap

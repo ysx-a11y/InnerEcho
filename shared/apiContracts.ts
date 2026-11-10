@@ -621,7 +621,10 @@ export interface SystemMetricsReport {
       heapUsed: number;
       external: number;
       arrayBuffers: number;
-      heapUsagePercent: number;
+      /** 已用堆 / V8 堆运行上限（真正决定 OOM 风险的比值） */
+      heapLimitUsagePercent: number;
+      /** 已用堆 / 当前已提交堆；V8 按需提交，该值长期偏高属正常现象，仅作参考 */
+      heapCommittedPercent: number;
       processMemoryOfSystemPercent: number;
       rssFormatted: string;
       heapTotalFormatted: string;

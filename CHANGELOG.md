@@ -17,6 +17,19 @@
 - 新逻辑线上核对：源站与线上首页均引用 `assets/main-B6LCLvGB.js` / `main-C-DVeU1A.css`（与本地构建一致）；管理端即时引用新 `admin-CV9uktSj.js`；`dist-server/server/db/repositories/dossierRepo.js` 已含 `toLightSummary`。
 - 接口核对：管理端 `GET /api/admin/system/metrics` 带 `.env.admin` 中 ADMIN_TOKEN 返回 `success:true` 与完整指标结构，无 token 401；用户端 `/api/dossiers` 未鉴权 401；管理端 `/api/admin/system/gc` 无 token 401。
 
+### 监控内存指标口径修正（2026-11-10 傍晚，部署后）
+- **问题**：服务端内存卡片把 `heapUsed / heapTotal`（已用堆 / 当前已提交堆）当作「V8 堆使用率」并用于告警阈值。V8 会按需提交堆内存，该比值长期在 70%~95%，导致管理端持续误报「内存告警 / 环境异常」（生产实测 92.95%，而真实占用为 47.3MB / 490.7MB = 9.2%）。
+- **修复（`server/services/systemMonitorService.ts`）**：告警与进度条改用 `heapLimitUsagePercent = heapUsed / v8.heap_size_limit`（相对 V8 运行上限）；新增 `heapCommittedPercent` 仅用于展示「已提交堆填充度」；RSS 告警阈值对齐 pm2 `max_memory_restart` 400MB（warning 300MB / critical 360MB），替换原来在这台 1GB 机器上永远不会触发的 1.2GB / 2GB 固定阈值。
+- **前端（`src/admin/components/monitoring/BackendMemoryCard.tsx`）**：标题改为「V8 堆使用（相对运行上限）」，展示「已用 / 运行上限」并补充「已提交堆（填充度）」；`shared/apiContracts.ts` 同步 `heapLimitUsagePercent` / `heapCommittedPercent` 字段，相关测试同步更新。
+
+### 验证
+- `npm run typecheck`、`npm test`（85 个测试文件 / 449 用例）、`npm run build` 全部通过。
+
+### 上线结果（2026-11-10 傍晚）
+- 提交 `d8a3079`；`scripts/deploy-innerecho.ps1` 部署成功（总耗时 02:02，`__DEPLOY_DONE_0`），pm2 三个进程 online；脚本冒烟全过（robots / 首页 200、用户端口管理 API 404、管理端首页 200、无 token 401）。
+- 线上复核：`GET /api/admin/system/metrics` 带 token 返回 `processMemory.status: "normal"`、`heapLimitUsagePercent: 9.19`、`heapCommittedPercent: 92.1`、`environmentChecks.overallStatus: "healthy"`，管理端不再误报；管理端首页已引用新 `admin-DwGOAx9Q.js`（DYNAMIC 即时生效，无需 purge）。
+- CF purge 仍因本机缺凭据跳过；本次用户端静态资源哈希未变（`main-B6LCLvGB.js`），无需等待边缘缓存刷新。
+
 ## 2026-10-09（LLM 明显异常返回的重试与反馈闭环）
 
 ### 新增
