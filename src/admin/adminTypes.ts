@@ -41,6 +41,8 @@ export type {
   SysDictItem,
   SysStateTransition,
   AccountLineageSummary,
+  SystemHistoryPoint,
+  SystemMetricsReport,
 } from '../../shared/apiContracts';
 
 export interface PromptTemplate {

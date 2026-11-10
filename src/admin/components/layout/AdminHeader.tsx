@@ -17,6 +17,7 @@ interface AdminHeaderProps {
 const TAB_TITLES: Record<TabType, { section: string; title: string }> = {
   dashboard: { section: '数据与大盘', title: '概览大盘' },
   telemetry: { section: '数据与大盘', title: '行为洞察' },
+  monitoring: { section: '数据与大盘', title: '资源与环境监控' },
   dossiers: { section: '核心业务管控', title: '卷宗档案库' },
   users: { section: '核心业务管控', title: '用户与世系' },
   echoes: { section: '核心业务管控', title: '回响审核' },

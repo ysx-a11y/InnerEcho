@@ -155,8 +155,15 @@ export function useDossierSubmission({
             id: responseBody.dossierId,
             bankIds: mergedPayload.selectedBankIds ?? [],
             createdAt: new Date().toISOString(),
+            chapter1: mergedPayload.chapter1,
             depthRating: mergedPayload.depthRating,
             selectedShadowTags: mergedPayload.selectedShadowTags,
+            archetypeTitle: responseBody.data?.archetypeTitle,
+            archetypeSubtitle: responseBody.data?.archetypeSubtitle,
+            dominanceIndex: responseBody.data?.dominanceIndex,
+            submissionIndex: responseBody.data?.submissionIndex,
+            restraintIndex: responseBody.data?.restraintIndex,
+            sensoryThreshold: responseBody.data?.sensoryThreshold,
           });
         }
         if (responseBody.llmFailed) {

@@ -272,6 +272,7 @@ export class DossierRepo {
   }
 
   private toDossierSummary(row: DossierRow): DossierSummaryContract {
+    const diag = row.diagnosticResult;
     return {
       id: row.id,
       bankIds: (row.bankIds ?? '').split(',').map((s) => s.trim()).filter(Boolean),
@@ -279,6 +280,12 @@ export class DossierRepo {
       chapter1: row.chapter1,
       depthRating: row.depthRating,
       selectedShadowTags: row.selectedShadowTags,
+      archetypeTitle: diag?.archetypeTitle ? String(diag.archetypeTitle) : undefined,
+      archetypeSubtitle: diag?.archetypeSubtitle ? String(diag.archetypeSubtitle) : undefined,
+      dominanceIndex: typeof diag?.dominanceIndex === 'number' ? diag.dominanceIndex : undefined,
+      submissionIndex: typeof diag?.submissionIndex === 'number' ? diag.submissionIndex : undefined,
+      restraintIndex: typeof diag?.restraintIndex === 'number' ? diag.restraintIndex : undefined,
+      sensoryThreshold: typeof diag?.sensoryThreshold === 'number' ? diag.sensoryThreshold : undefined,
       resonanceLevel: row.resonanceLevel ?? null,
       resonanceText: row.resonanceText ?? null,
       resonanceAt: row.resonanceAt ?? null,
@@ -401,13 +408,9 @@ export class DossierRepo {
 
   async listDossierSummariesByUserId(userId: string): Promise<DossierSummaryContract[]> {
     const rows = this.db
-      .prepare('SELECT id, bank_ids, created_at FROM dossiers WHERE user_id = ? ORDER BY created_at DESC')
-      .all(userId) as Pick<DossierRowDb, 'id' | 'bank_ids' | 'created_at'>[];
-    return rows.map((r) => ({
-      id: r.id,
-      bankIds: splitBankIds(r.bank_ids),
-      createdAt: r.created_at,
-    }));
+      .prepare('SELECT * FROM dossiers WHERE user_id = ? ORDER BY created_at DESC')
+      .all(userId) as DossierRowDb[];
+    return rows.map((r) => this.toDossierSummary(this.formatDossierRow(r)));
   }
 
   /**

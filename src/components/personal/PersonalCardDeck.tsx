@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { CardDeckCarousel, Slide, LandPalette } from '../ui/card-deck-carousel';
+import { CardDeckCarousel, Slide } from '../ui/card-deck-carousel';
+import { DossierCollectibleCard } from './DossierCollectibleCard';
 import type { DossierSummaryContract } from '../../../shared/apiContracts';
 import { Sparkles, ChevronRight, Eye, Layers } from 'lucide-react';
 
@@ -35,44 +36,52 @@ export const PersonalCardDeck: React.FC<PersonalCardDeckProps> = ({
 
   const hasDossiers = dossiers.length > 0;
 
-  // 将真实自白卷宗转化为卡牌 Slides
+  // 将真实自白卷宗转化为根据卷宗生成的角色卡 Slides
   const slides: Slide[] = useMemo(() => {
     if (!hasDossiers) {
       return [
         {
-          title: '虚位以待 · 首张人格卡',
+          title: '虚位以待 · 待唤醒人格卡',
           caption: '完成标准全景卷宗测评，即可封印并解锁专属 3D 实体角色卡',
-          palette: 'dusk' as LandPalette,
-          seed: 7,
+          cardNode: (
+            <DossierCollectibleCard
+              isPlaceholder
+              onClick={onStartQuiz}
+            />
+          ),
         },
         {
           title: '潜意识回响 · 待唤醒',
           caption: '每一份真诚自白都将凝练为独一无二的防伪编号人格收藏',
-          palette: 'alpine' as LandPalette,
-          seed: 21,
+          cardNode: (
+            <DossierCollectibleCard
+              isPlaceholder
+              onClick={onStartQuiz}
+            />
+          ),
         },
       ];
     }
 
-    const palettes: LandPalette[] = ['dusk', 'alpine', 'dawn', 'mist'];
-
-    return dossiers.map((dos, idx) => {
+    return dossiers.map((dos) => {
       const ch1 = dos.chapter1;
       const nickname = ch1?.nickname?.trim() || '匿密者';
-      const trait = ch1?.personaTrait?.trim() || ch1?.occupation?.trim() || '暗面潜意识';
+      const trait = dos.archetypeTitle || ch1?.personaTrait?.trim() || ch1?.occupation?.trim() || '暗面潜意识';
       const serial = formatCleanSerial(dos.id);
       const date = formatTime(dos.createdAt);
-      const photo = ch1?.avatarUrls?.[0] || ch1?.avatarUrl;
 
       return {
-        image: photo || undefined,
         title: `${nickname} · ${trait}`,
         caption: `NO.${serial} · 封印于 ${date}`,
-        palette: palettes[idx % palettes.length],
-        seed: idx * 19 + 11,
+        cardNode: (
+          <DossierCollectibleCard
+            dossier={dos}
+            onClick={() => onViewDossier?.(dos)}
+          />
+        ),
       };
     });
-  }, [dossiers, hasDossiers]);
+  }, [dossiers, hasDossiers, onStartQuiz, onViewDossier]);
 
   const activeDossier = hasDossiers ? dossiers[topIndex] || dossiers[0] : null;
 
@@ -110,7 +119,7 @@ export const PersonalCardDeck: React.FC<PersonalCardDeckProps> = ({
           }}
         >
           <Layers size={13} color="#ff70a6" />
-          <span>轻滑 / 抛掷翻阅实体卡组（支持拖拽飞牌）</span>
+          <span>轻滑 / 抛掷翻阅自白角色卡组（支持拖拽飞牌）</span>
         </span>
 
         <span
@@ -125,12 +134,12 @@ export const PersonalCardDeck: React.FC<PersonalCardDeckProps> = ({
         </span>
       </div>
 
-      {/* 核心卡牌轮播实体槽 */}
+      {/* 核心卡牌轮播实体槽：展示根据自白卷宗生成的专属实体角色卡 */}
       <CardDeckCarousel
         slides={slides}
-        height={380}
-        cardWidth="min(76vw, 310px)"
-        aspect="3 / 4"
+        height={480}
+        cardWidth="min(82vw, 305px)"
+        aspect="3 / 4.4"
         scatter={7}
         autoplay={hasDossiers ? 0 : 5000} // 真实卡牌默认不自动飞牌，给用户把玩时间；空占位时轻缓轮播
         background="transparent"

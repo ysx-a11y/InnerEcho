@@ -12,6 +12,7 @@ import { EchoWorkbench } from './components/EchoWorkbench';
 import { SecurityEvents } from './components/SecurityEvents';
 import { WhisperMailboxWorkbench } from './components/WhisperMailboxWorkbench';
 import { InterrogationWorkbench } from './components/InterrogationWorkbench';
+import { SystemMonitoringWorkbench } from './components/monitoring/SystemMonitoringWorkbench';
 import { AdminLayout } from './components/layout/AdminLayout';
 import type { TabType } from './components/layout/AdminSidebar';
 import { clearAdminToken, getAdminToken, setAdminToken } from './adminToken';
@@ -159,6 +160,8 @@ export const AdminApp: React.FC = () => {
         refreshTrigger={refreshTrigger}
       />
     );
+  } else if (activeTab === 'monitoring') {
+    content = <SystemMonitoringWorkbench />;
   } else if (activeTab === 'prompts') {
     content = <PromptWorkbench />;
   } else if (activeTab === 'dicts') {

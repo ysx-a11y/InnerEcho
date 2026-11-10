@@ -15,6 +15,7 @@ import { createBankSchema, updateBankSchema, adminBankListQuerySchema } from '..
 import { adminDictRouter } from './admin/adminDict.js';
 import { adminLineageRouter } from './admin/adminLineage.js';
 import { adminAiHubRouter } from './admin/adminAiHub.js';
+import { adminSystemMonitoringRouter } from './admin/adminSystemMonitoring.js';
 
 export const adminRouter = Router();
 adminRouter.use(adminSecurityAuditMiddleware);
@@ -73,6 +74,8 @@ adminRouter.use('/dict', adminActionLimiter, requireAdmin, adminDictRouter);
 adminRouter.use('/users/lineage', adminActionLimiter, requireAdmin, adminLineageRouter);
 // AI 智能体与提示词中台
 adminRouter.use('/ai', adminActionLimiter, requireAdmin, adminAiHubRouter);
+// 服务器资源、内存与运行环境监控
+adminRouter.use('/system', adminActionLimiter, requireAdmin, adminSystemMonitoringRouter);
 
 const dossierListQuerySchema = z.object({
   search: z.string().max(100).optional().default(''),

@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Activity,
+  Cpu,
   FileSpreadsheet,
   LayoutDashboard,
   Library,
@@ -52,6 +53,7 @@ export type TabType =
   | 'echoes'
   | 'mailbox'
   | 'telemetry'
+  | 'monitoring'
   | 'prompts'
   | 'dicts'
   | 'tasks'
@@ -92,6 +94,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       items: [
         { id: 'dashboard', label: '概览大盘', icon: LayoutDashboard },
         { id: 'telemetry', label: '行为洞察', icon: Activity },
+        { id: 'monitoring', label: '资源与环境监控', icon: Cpu },
       ],
     },
     {

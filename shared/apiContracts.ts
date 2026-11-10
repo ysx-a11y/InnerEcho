@@ -50,19 +50,25 @@ export interface DossierSummaryContract {
   bankIds: string[];
   createdAt: string;
   chapter1?: {
-    nickname: string;
-    avatarUrls: string[];
-    avatarUrl: string;
-    occupation: string;
-    personaTrait: string;
-    age: string;
-    maritalStatus: string;
-    hasBoyfriend: string;
-    surfaceTrait: string;
-    innerDesire: string;
+    nickname?: string;
+    avatarUrls?: string[];
+    avatarUrl?: string;
+    occupation?: string;
+    personaTrait?: string;
+    age?: string;
+    maritalStatus?: string;
+    hasBoyfriend?: string;
+    surfaceTrait?: string;
+    innerDesire?: string;
   };
   depthRating?: 'light' | 'medium' | 'deep';
   selectedShadowTags?: string[];
+  archetypeTitle?: string;
+  archetypeSubtitle?: string;
+  dominanceIndex?: number;
+  submissionIndex?: number;
+  restraintIndex?: number;
+  sensoryThreshold?: number;
   resonanceLevel?: 'exact' | 'partial' | 'guarded' | 'custom' | null;
   resonanceText?: string | null;
   resonanceAt?: string | null;
@@ -564,6 +570,98 @@ export interface PlaygroundRunResponse {
     estimatedPromptTokens: number;
     estimatedCompletionTokens: number;
     model: string;
+  };
+}
+
+/** 系统资源时序历史采样点 */
+export interface SystemHistoryPoint {
+  timestamp: string;
+  heapUsedMB: number;
+  rssMB: number;
+  processCpuPercent: number;
+  systemMemoryUsagePercent: number;
+}
+
+/** 系统资源与运行环境全量监控报告契约 */
+export interface SystemMetricsReport {
+  timestamp: string;
+  server: {
+    pid: number;
+    uptimeSeconds: number;
+    osUptimeSeconds: number;
+    nodeVersion: string;
+    v8Version: string;
+    platform: string;
+    arch: string;
+    osType: string;
+    osRelease: string;
+    environment: string;
+
+    cpu: {
+      cores: number;
+      model: string;
+      speedMHz: number;
+      loadAvg: [number, number, number];
+      processCpuPercent: number;
+    };
+
+    systemMemory: {
+      totalBytes: number;
+      freeBytes: number;
+      usedBytes: number;
+      usagePercent: number;
+      totalFormatted: string;
+      usedFormatted: string;
+      freeFormatted: string;
+    };
+
+    processMemory: {
+      rss: number;
+      heapTotal: number;
+      heapUsed: number;
+      external: number;
+      arrayBuffers: number;
+      heapUsagePercent: number;
+      processMemoryOfSystemPercent: number;
+      rssFormatted: string;
+      heapTotalFormatted: string;
+      heapUsedFormatted: string;
+      status: 'normal' | 'warning' | 'critical';
+    };
+
+    v8Heap: {
+      heapSizeLimit: number;
+      totalAvailableSize: number;
+      totalPhysicalSize: number;
+      mallocedMemory: number;
+      peakMallocedMemory: number;
+    };
+
+    eventLoop: {
+      lagMs: number;
+      status: 'healthy' | 'busy' | 'stalled';
+    };
+
+    storage: {
+      dbSizeBytes: number;
+      dbSizeFormatted: string;
+      walSizeBytes: number;
+      walSizeFormatted: string;
+      totalDossiers: number;
+      totalUsers: number;
+      totalEchoes: number;
+      totalTasks: number;
+    };
+
+    environmentChecks: {
+      database: { status: 'healthy' | 'degraded'; inMemory: boolean; path: string };
+      llmProvider: { status: 'configured' | 'default_fallback'; provider: string; model: string; hasCustomApiKey: boolean };
+      sentry: { enabled: boolean };
+      geoIpDatabase: { status: 'loaded' | 'unavailable' };
+      overallStatus: 'healthy' | 'warning' | 'critical';
+    };
+
+    history: SystemHistoryPoint[];
   };
 }
 

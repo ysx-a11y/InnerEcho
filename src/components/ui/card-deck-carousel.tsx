@@ -21,9 +21,11 @@ export type Slide = {
   title?: string
   caption?: string
   alt?: string
-  /** Palette and seed of the painted landscape used when `image` is empty. */
+  /** Palette and seed of ambient styling used when `image` is empty. */
   palette?: LandPalette
   seed?: number
+  /** Custom React card content (e.g. DossierCollectibleCard) */
+  cardNode?: React.ReactNode
 }
 
 export type CardDeckCarouselProps = {
@@ -44,6 +46,8 @@ export type CardDeckCarouselProps = {
   className?: string
   style?: React.CSSProperties
   ariaLabel?: string
+  /** Custom renderer for card contents */
+  renderCard?: (slide: Slide, index: number, isTop: boolean) => React.ReactNode
 }
 
 // #region logic
@@ -79,14 +83,7 @@ export function pad2(n: number): string {
 }
 // #endregion logic
 
-/* ------------------------------------------------------- painted images */
-
-const PALETTES = {
-  dawn: { top: "#e7b7a5", bottom: "#f8e8d6", sun: "#fff4df", far: "#d2b2bb", near: "#3a2a3b", mist: "255,240,232" },
-  alpine: { top: "#7ea5c8", bottom: "#e3ecf2", sun: "#ffffff", far: "#a9bfd0", near: "#1c3044", mist: "236,244,250" },
-  dusk: { top: "#2a2450", bottom: "#ef8d60", sun: "#ffd9a6", far: "#93607c", near: "#18121f", mist: "255,196,160" },
-  mist: { top: "#c4d0cb", bottom: "#eef1ec", sun: "#ffffff", far: "#aebcb5", near: "#2c3a33", mist: "246,248,245" },
-}
+/* ------------------------------------------------------- luxury ambient images */
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0
@@ -98,138 +95,58 @@ function mulberry32(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
-function hexRgb(h: string): [number, number, number] {
-  const v = parseInt(h.replace("#", ""), 16)
-  return [(v >> 16) & 255, (v >> 8) & 255, v & 255]
-}
-function mixRgb(a: string, b: string, t: number): string {
-  const A = hexRgb(a)
-  const B = hexRgb(b)
-  return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"
-}
 
-// A layered-ridge landscape: sky, a low sun, five ridges fading into haze with
-// mist between them, a tree line on the nearest, film grain. Painted once.
-function paintLandscape(seed: number, palette: LandPalette, w = 1600, h = 1000): string {
+// InnerEcho dark luxury cyberpunk / noir ambient background when no custom artwork is supplied
+function paintAmbientCard(seed: number, w = 800, h = 1000): string {
   if (typeof document === "undefined") return ""
   const c = document.createElement("canvas")
   c.width = w
   c.height = h
   const g = c.getContext("2d")
   if (!g) return ""
-  const P = PALETTES[palette] ?? PALETTES.dawn
-  const r = mulberry32(seed * 104729 + 7)
 
-  const sky = g.createLinearGradient(0, 0, 0, h * 0.72)
-  sky.addColorStop(0, P.top)
-  sky.addColorStop(1, P.bottom)
-  g.fillStyle = sky
+  const grad = g.createLinearGradient(0, 0, w, h)
+  grad.addColorStop(0, "#190824")
+  grad.addColorStop(0.45, "#0d0515")
+  grad.addColorStop(1, "#170a20")
+  g.fillStyle = grad
   g.fillRect(0, 0, w, h)
-  const sx = w * (0.22 + r() * 0.56)
-  const sy = h * (0.26 + r() * 0.16)
-  const halo = g.createRadialGradient(sx, sy, 0, sx, sy, w * 0.45)
-  halo.addColorStop(0, "rgba(" + hexRgb(P.sun).join(",") + ",.85)")
-  halo.addColorStop(0.08, "rgba(" + hexRgb(P.sun).join(",") + ",.55)")
-  halo.addColorStop(1, "rgba(" + hexRgb(P.sun).join(",") + ",0)")
+
+  const r = mulberry32(seed * 104729 + 7)
+  const gx = w * (0.25 + r() * 0.5)
+  const gy = h * (0.2 + r() * 0.4)
+  const halo = g.createRadialGradient(gx, gy, 0, gx, gy, w * 0.55)
+  halo.addColorStop(0, "rgba(255, 112, 166, 0.28)")
+  halo.addColorStop(0.5, "rgba(170, 38, 218, 0.12)")
+  halo.addColorStop(1, "rgba(0, 0, 0, 0)")
   g.fillStyle = halo
   g.fillRect(0, 0, w, h)
-  g.fillStyle = P.sun
-  g.beginPath()
-  g.arc(sx, sy, h * 0.045, 0, Math.PI * 2)
-  g.fill()
 
-  const layers = 5
-  for (let L = 0; L < layers; L++) {
-    const k = L / (layers - 1)
-    const base = h * (0.42 + k * 0.4)
-    const amp = h * (0.07 + k * 0.1)
-    const ph = [r(), r(), r(), r()].map((v) => v * Math.PI * 2)
-    const fr = [1.3 + r(), 3.1 + r() * 2, 7 + r() * 4, 17 + r() * 8]
-    const ridge = (x: number) => {
-      const u = x / w
-      return (
-        base -
-        amp *
-          (0.55 * Math.sin(u * fr[0] + ph[0]) +
-            0.28 * Math.sin(u * fr[1] + ph[1]) +
-            0.12 * Math.abs(Math.sin(u * fr[2] + ph[2])) +
-            0.05 * Math.sin(u * fr[3] + ph[3]))
-      )
-    }
-    const mist = g.createLinearGradient(0, base - amp * 1.4, 0, base + amp * 0.4)
-    mist.addColorStop(0, "rgba(" + P.mist + ",0)")
-    mist.addColorStop(1, "rgba(" + P.mist + "," + (0.55 - k * 0.35).toFixed(2) + ")")
-    g.fillStyle = mist
-    g.fillRect(0, base - amp * 1.4, w, amp * 1.8)
-    const body = g.createLinearGradient(0, base - amp, 0, h)
-    body.addColorStop(0, mixRgb(P.far, P.near, Math.pow(k, 1.3)))
-    body.addColorStop(1, mixRgb(P.far, P.near, Math.min(1, Math.pow(k, 1.3) + 0.18)))
-    g.fillStyle = body
-    g.beginPath()
-    g.moveTo(0, h)
-    for (let x = 0; x <= w; x += 6) g.lineTo(x, ridge(x))
-    g.lineTo(w, h)
-    g.closePath()
-    g.fill()
-    if (L >= layers - 2) {
-      g.fillStyle = mixRgb(P.far, P.near, Math.min(1, Math.pow(k, 1.3) + 0.08))
-      for (let x = 0; x < w; x += 7 + r() * 9) {
-        if (r() < 0.35) continue
-        const y = ridge(x) + 2
-        const th = h * (0.025 + r() * 0.035) * (0.6 + k)
-        const tw = th * 0.32
-        g.beginPath()
-        g.moveTo(x, y - th)
-        g.lineTo(x + tw, y)
-        g.lineTo(x - tw, y)
-        g.closePath()
-        g.fill()
-      }
-    }
-  }
-
-  const vig = g.createRadialGradient(w / 2, h * 0.45, h * 0.3, w / 2, h / 2, w * 0.78)
-  vig.addColorStop(0, "rgba(0,0,0,0)")
-  vig.addColorStop(1, "rgba(0,0,0,.32)")
-  g.fillStyle = vig
-  g.fillRect(0, 0, w, h)
-  const grain = g.getImageData(0, 0, w, h)
-  const d = grain.data
-  for (let i = 0; i < d.length; i += 4) {
-    const v = (r() - 0.5) * 14
-    d[i] += v
-    d[i + 1] += v
-    d[i + 2] += v
-  }
-  g.putImageData(grain, 0, 0)
   return c.toDataURL("image/jpeg", 0.88)
 }
 
 const DEFAULT_SLIDES: Slide[] = [
-  { title: "First Light", caption: "Haze lifting off the eastern ridges.", palette: "dawn", seed: 3 },
-  { title: "High Pass", caption: "Cold air, clear to the far range.", palette: "alpine", seed: 8 },
-  { title: "Ember Hour", caption: "The last of the sun on the valley floor.", palette: "dusk", seed: 14 },
-  { title: "Still Valley", caption: "Morning mist that never quite lifts.", palette: "mist", seed: 21 },
-  { title: "Rose Ridge", caption: "Five ridges, one long exhale.", palette: "dawn", seed: 34 },
-  { title: "Blue Hour", caption: "Pines going dark against the snow.", palette: "alpine", seed: 55 },
+  { title: "暗光解构者", caption: "人设面具之下，隐秘渴望的深层回响。" },
+  { title: "执念编织者", caption: "在克制与臣服的裂缝中，审视真实自我。" },
+  { title: "逆光漫游者", caption: "50 题极速全景剖析，唤醒沉睡暗面。" },
 ]
 
 // Every slide as an image URL; slides without one are painted after mount.
 function useSlideImages(slides: Slide[]): string[] {
-  const key = slides.map((s) => s.image || (s.palette || "dawn") + ":" + (s.seed ?? 1)).join("|")
+  const key = slides.map((s) => s.image || (s.palette || "dusk") + ":" + (s.seed ?? 1)).join("|")
   const [painted, setPainted] = React.useState(() => slides.map(() => ""))
   React.useEffect(() => {
-    setPainted(slides.map((s, i) => (s.image ? "" : paintLandscape(s.seed ?? i + 1, s.palette || "dawn"))))
+    setPainted(slides.map((s, i) => (s.image || s.cardNode ? "" : paintAmbientCard(s.seed ?? i + 1))))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
   return slides.map((s, i) => s.image || painted[i] || "")
 }
 
 const CD_CSS = [
-  ".cd-root{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,5vh,52px);overflow:hidden;background:var(--cd-bg);color:var(--cd-ink);outline:none;padding:24px 16px;box-sizing:border-box}",
+  ".cd-root{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,36px);overflow:hidden;background:var(--cd-bg);color:var(--cd-ink);outline:none;padding:12px 8px;box-sizing:border-box}",
   ".cd-root:focus-visible{box-shadow:inset 0 0 0 2px var(--cd-ink)}",
-  ".cd-deck{position:relative;width:var(--cd-w);aspect-ratio:var(--cd-aspect);max-height:calc(var(--cd-h) * .62);max-width:calc(var(--cd-h) * .62 * var(--cd-ar));touch-action:pan-y}",
-  ".cd-card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#d9d5cc;box-shadow:0 1px 2px rgba(0,0,0,.08),0 30px 60px -30px rgba(0,0,0,.45);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s ease,filter .4s ease;will-change:transform}",
+  ".cd-deck{position:relative;width:var(--cd-w);aspect-ratio:var(--cd-aspect);max-width:100%;max-height:calc(var(--cd-h) * .85);touch-action:pan-y}",
+  ".cd-card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#111217;border:1px solid rgba(255,112,166,0.25);box-shadow:0 1px 2px rgba(0,0,0,.15),0 30px 60px -30px rgba(0,0,0,.65);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s ease,filter .4s ease;will-change:transform}",
   ".cd-card[data-top='1']{cursor:grab}",
   ".cd-card[data-drag='1']{cursor:grabbing;transition:none}",
   ".cd-card[data-fly='1']{transition:transform .45s cubic-bezier(.3,.5,.3,1),opacity .45s ease}",
@@ -238,11 +155,11 @@ const CD_CSS = [
   ".cd-meta{display:flex;align-items:center;gap:clamp(16px,3vw,32px);width:min(var(--cd-w),100%);max-width:560px}",
   ".cd-cap{flex:1;min-width:0;overflow:hidden;padding-bottom:.2em}",
   ".cd-cap>*{display:block;animation:cd-in .6s cubic-bezier(.2,.8,.2,1) both}",
-  ".cd-title{font:500 clamp(18px,2.2vw,24px)/1.15 ui-serif,Georgia,'Times New Roman',serif;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-  ".cd-sub{margin-top:4px;font:400 13px/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--cd-muted);animation-delay:.05s}",
+  ".cd-title{font:500 clamp(16px,2vw,22px)/1.2 ui-sans-serif,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+  ".cd-sub{margin-top:3px;font:400 12px/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--cd-muted);animation-delay:.05s}",
   ".cd-count{font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:var(--cd-muted)}",
   ".cd-count b{color:var(--cd-ink);font-weight:500}",
-  ".cd-btn{appearance:none;border:1px solid var(--cd-line);background:transparent;color:inherit;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none;transition:background .2s ease,color .2s ease}",
+  ".cd-btn{appearance:none;border:1px solid var(--cd-line);background:transparent;color:inherit;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none;transition:background .2s ease,color .2s ease}",
   ".cd-btn:hover{background:var(--cd-ink);color:var(--cd-bg)}",
   ".cd-btn:focus-visible{outline:2px solid var(--cd-ink);outline-offset:2px}",
   ".cd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
@@ -265,6 +182,7 @@ export function CardDeckCarousel({
   className,
   style,
   ariaLabel = "Image carousel",
+  renderCard,
 }: CardDeckCarouselProps) {
   const n = slides.length
   const srcs = useSlideImages(slides)
@@ -429,7 +347,13 @@ export function CardDeckCarousel({
               onPointerUp={isTop ? onUp : undefined}
               onPointerCancel={isTop ? onUp : undefined}
             >
-              {srcs[i] ? <img src={srcs[i]} alt={isTop ? sl.alt || sl.title || "" : ""} draggable={false} /> : null}
+              {renderCard ? (
+                renderCard(sl, i, isTop)
+              ) : sl.cardNode ? (
+                sl.cardNode
+              ) : srcs[i] ? (
+                <img src={srcs[i]} alt={isTop ? sl.alt || sl.title || "" : ""} draggable={false} />
+              ) : null}
             </div>
           )
         })}

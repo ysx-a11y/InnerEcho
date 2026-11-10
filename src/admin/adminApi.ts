@@ -280,6 +280,13 @@ export const adminApi = {
       `/api/admin/banks/${encodeURIComponent(id)}`,
       { method: 'DELETE' }
     ),
+  getSystemMetrics: () =>
+    adminFetch<import('./adminTypes').SystemMetricsReport>('/api/admin/system/metrics'),
+  triggerGc: () =>
+    adminFetch<{ success: boolean; message: string; gcExecuted: boolean }>('/api/admin/system/gc', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
 };
 
 export const echoesApi = {

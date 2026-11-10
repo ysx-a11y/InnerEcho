@@ -138,6 +138,12 @@ export interface DossierSummaryContract {
   chapter1?: ChapterOneData;
   depthRating?: 'light' | 'medium' | 'deep';
   selectedShadowTags?: string[];
+  archetypeTitle?: string;
+  archetypeSubtitle?: string;
+  dominanceIndex?: number;
+  submissionIndex?: number;
+  restraintIndex?: number;
+  sensoryThreshold?: number;
   resonanceLevel?: 'exact' | 'partial' | 'guarded' | 'custom' | null;
   resonanceText?: string | null;
   resonanceAt?: string | null;
