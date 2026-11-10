@@ -1,8 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { RotateCw, Play, Pause, Activity, ShieldCheck, Cpu, HardDrive } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { RotateCw, Pause, Activity, ShieldCheck, Cpu, HardDrive } from 'lucide-react';
 import { AdminWorkbenchShell } from '../ui/AdminWorkbenchShell';
 import { Button } from '../ui/button';
-import { Badge } from '../ui/badge';
 import { FrontendMemoryCard } from './FrontendMemoryCard';
 import { BackendMemoryCard } from './BackendMemoryCard';
 import { ServerResourcesCard } from './ServerResourcesCard';
@@ -27,21 +26,39 @@ export const SystemMonitoringWorkbench: React.FC = () => {
   const [isGcLoading, setIsGcLoading] = useState<boolean>(false);
   const [refreshInterval, setRefreshInterval] = useState<number>(5000);
 
-  const fetchMetrics = useCallback(async (isManual = false) => {
+  const refreshFeedbackTimer = useRef<number | null>(null);
+
+  const fetchMetrics = useCallback(async (isManual = false): Promise<boolean> => {
     if (isManual) setIsRefreshing(true);
     try {
       const data = await adminApi.getSystemMetrics();
       setMetrics(data);
+      return true;
     } catch (err: unknown) {
       if (isManual) {
         const msg = err instanceof Error ? err.message : '获取系统监控数据失败';
         adminNotify.error(msg);
       }
+      return false;
     } finally {
       setIsLoading(false);
       if (isManual) {
-        setTimeout(() => setIsRefreshing(false), 500);
+        if (refreshFeedbackTimer.current !== null) {
+          window.clearTimeout(refreshFeedbackTimer.current);
+        }
+        refreshFeedbackTimer.current = window.setTimeout(() => {
+          refreshFeedbackTimer.current = null;
+          setIsRefreshing(false);
+        }, 500);
       }
+    }
+  }, []);
+
+  // 卸载时清掉刷新回馈定时器，避免对已卸载组件 setState
+  useEffect(() => () => {
+    if (refreshFeedbackTimer.current !== null) {
+      window.clearTimeout(refreshFeedbackTimer.current);
+      refreshFeedbackTimer.current = null;
     }
   }, []);
 
@@ -57,9 +74,9 @@ export const SystemMonitoringWorkbench: React.FC = () => {
     return () => clearInterval(timer);
   }, [fetchMetrics, refreshInterval]);
 
-  const handleManualRefresh = () => {
-    void fetchMetrics(true);
-    adminNotify.success('监控指标已同步更新');
+  const handleManualRefresh = async () => {
+    const ok = await fetchMetrics(true);
+    if (ok) adminNotify.success('监控指标已同步更新');
   };
 
   const handleTriggerGc = async () => {
@@ -68,9 +85,9 @@ export const SystemMonitoringWorkbench: React.FC = () => {
     try {
       const res = await adminApi.triggerGc();
       if (res.gcExecuted) {
-        adminNotify.success('V8 垃圾回收 (GC) 执行成功，内存已释放');
+        adminNotify.success(res.message || '已触发 V8 垃圾回收 (GC)');
       } else {
-        adminNotify.info(res.message || 'Node 运行时未开启 --expose-gc 参数，已执行弱引用清理');
+        adminNotify.info(res.message || 'Node 运行时未开启 --expose-gc 参数，已跳过手动 GC');
       }
       // GC 完成后立刻重采一次指标
       void fetchMetrics();

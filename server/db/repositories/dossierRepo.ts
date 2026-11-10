@@ -62,6 +62,26 @@ export interface DossierRowDb {
   created_at: string;
 }
 
+/** 列表摘要只读这些列：不含加密私密原文与 quiz 全量 JSON，避免每行全量解密。 */
+export type LightDossierRow = Pick<
+  DossierRowDb,
+  | 'id'
+  | 'bank_ids'
+  | 'created_at'
+  | 'nickname'
+  | 'avatar_urls'
+  | 'occupation'
+  | 'persona_trait'
+  | 'age'
+  | 'marital_status'
+  | 'has_boyfriend'
+  | 'depth_rating'
+  | 'selected_shadow_tags'
+  | 'diagnostic_result_json'
+  | 'resonance_level'
+  | 'resonance_at'
+>;
+
 /** 逗号分隔的题库 ID 串 → 去空数组（与前端 DossierSummaryContract.bankIds 口径一致）。 */
 function splitBankIds(raw: string | null | undefined): string[] {
   return (raw ?? '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -406,11 +426,64 @@ export class DossierRepo {
     return this.toDossierSummary(this.formatDossierRow(row));
   }
 
+  /**
+   * 列表摘要：只回人格卡展示所需的最小字段。
+   * 不解密私密原文、不展开 quiz 全文、只保留第一张照片（卡片只用首图），
+   * 避免多卷宗场景下列表接口回传全量图片数组与问卷 JSON。
+   */
+  private toLightSummary(row: LightDossierRow): DossierSummaryContract {
+    const avatarUrls = decodeJsonField<string[]>(row.id, 'avatar_urls', row.avatar_urls, []);
+    const firstAvatar = avatarUrls[0] ?? '';
+    const diag = decodePrivateJson<Record<string, unknown> | null>(
+      row.id,
+      'diagnostic_result_json',
+      row.diagnostic_result_json,
+      null
+    );
+    const shadowTags = decodeJsonField<string[]>(
+      row.id,
+      'selected_shadow_tags',
+      row.selected_shadow_tags,
+      []
+    );
+    return {
+      id: row.id,
+      bankIds: splitBankIds(row.bank_ids),
+      createdAt: row.created_at,
+      chapter1: {
+        nickname: row.nickname || '',
+        avatarUrl: firstAvatar,
+        ...(firstAvatar ? { avatarUrls: [firstAvatar] } : {}),
+        occupation: row.occupation || '',
+        personaTrait: row.persona_trait || '',
+        age: row.age || '',
+        maritalStatus: row.marital_status || '',
+        hasBoyfriend: row.has_boyfriend || '',
+      },
+      depthRating: row.depth_rating as DossierSummaryContract['depthRating'],
+      selectedShadowTags: shadowTags,
+      archetypeTitle: diag?.archetypeTitle ? String(diag.archetypeTitle) : undefined,
+      archetypeSubtitle: diag?.archetypeSubtitle ? String(diag.archetypeSubtitle) : undefined,
+      dominanceIndex: toOptionalScore(diag?.dominanceIndex) ?? undefined,
+      submissionIndex: toOptionalScore(diag?.submissionIndex) ?? undefined,
+      restraintIndex: toOptionalScore(diag?.restraintIndex) ?? undefined,
+      sensoryThreshold: toOptionalScore(diag?.sensoryThreshold) ?? undefined,
+      resonanceLevel: (row.resonance_level ?? null) as DossierSummaryContract['resonanceLevel'],
+      resonanceAt: row.resonance_at ?? null,
+    };
+  }
+
   async listDossierSummariesByUserId(userId: string): Promise<DossierSummaryContract[]> {
+    // 只取摘要需要的列：跳过 quiz_payload_json 与加密私密字段，避免逐行全量解密。
     const rows = this.db
-      .prepare('SELECT * FROM dossiers WHERE user_id = ? ORDER BY created_at DESC')
-      .all(userId) as DossierRowDb[];
-    return rows.map((r) => this.toDossierSummary(this.formatDossierRow(r)));
+      .prepare(
+        `SELECT id, bank_ids, created_at, nickname, avatar_urls, occupation, persona_trait, age,
+                marital_status, has_boyfriend, depth_rating, selected_shadow_tags,
+                diagnostic_result_json, resonance_level, resonance_at
+           FROM dossiers WHERE user_id = ? ORDER BY created_at DESC`
+      )
+      .all(userId) as LightDossierRow[];
+    return rows.map((r) => this.toLightSummary(r));
   }
 
   /**

@@ -2,6 +2,21 @@
 
 > 说明：本记录保留早期开发历史，其中提到的部分内部运维文档、部署脚本与本机路径未随本仓库发布。
 
+## 2026-11-10（管理端系统监控上线后的审查修复：卷宗列表瘦身 + 监控交互修正）
+
+### 变更
+- **卷宗列表摘要最小化（`server/db/repositories/dossierRepo.ts`）**：`GET /api/dossiers` 的列表摘要不再 `SELECT *` 逐行全量解密，改为只取人格卡展示需要的列并经 `toLightSummary` 输出首图、昵称、职业、人前性格、称号/副标题、四维指标、标签与深度；不再下发私密原文（内在欲望 / 边界 / 秘密等）与 quiz 全量 JSON，多卷宗场景下的回传体积与解密开销随之下降。个人中心与登录恢复使用的最新摘要仍保持完整第一章。
+- **管理端监控工作台交互修正**：手动同步改为请求成功后才提示「指标已同步更新」；刷新回馈定时器在卸载时清理；趋势图 tooltip 参数改为显式类型；GC 接口改用受类型约束的 `globalThis.gc`，未开启 `--expose-gc` 时的提示不再声称「内存已释放」。
+
+### 验证
+- `npm run typecheck`、`npm test`（85 个测试文件 / 449 用例，含新增 `server/db/repositories/dossierRepo.test.ts` 2 例）、`npm run build` 全部通过。
+
+### 上线结果（2026-11-10 执行）
+- 提交 `0e011a3`；`scripts/deploy-innerecho.ps1` 全流程通过（总耗时 06:04）：服务器端 `__DEPLOY_DONE_0`，pm2 三个进程（user / admin / tgchannel）重启后 online。本机未配置 CF API 凭据，脚本按预期跳过 purge：用户端入口 HTML 由 60 分钟边缘缓存自然过期后回源（实测约 18:16 起已返回新 HTML），入口静态资源为内容哈希命名且旧资源保留在源站与 `.assets-keep`，持有旧 HTML 的客户端不会白屏。
+- 冒烟：`/root/innerecho-smoke.sh` 通过（SMOKE OK / SMOKE CLEANED）；`/robots.txt` 与用户端首页 200、用户端口 `/api/admin/verify` 保持 404、管理端首页 200、管理端无 token 访问 401。
+- 新逻辑线上核对：源站与线上首页均引用 `assets/main-B6LCLvGB.js` / `main-C-DVeU1A.css`（与本地构建一致）；管理端即时引用新 `admin-CV9uktSj.js`；`dist-server/server/db/repositories/dossierRepo.js` 已含 `toLightSummary`。
+- 接口核对：管理端 `GET /api/admin/system/metrics` 带 `.env.admin` 中 ADMIN_TOKEN 返回 `success:true` 与完整指标结构，无 token 401；用户端 `/api/dossiers` 未鉴权 401；管理端 `/api/admin/system/gc` 无 token 401。
+
 ## 2026-10-09（LLM 明显异常返回的重试与反馈闭环）
 
 ### 新增

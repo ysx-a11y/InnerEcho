@@ -43,9 +43,15 @@ export const SystemTrendChart: React.FC<SystemTrendChartProps> = ({ history }) =
         formatter: (params: unknown[]) => {
           if (!Array.isArray(params) || params.length === 0) return '';
           const first = params[0] as { name: string };
-          const lines = params.map((p: any) => {
+          const items = params as Array<{
+            seriesIndex?: number;
+            seriesName?: string;
+            value?: number | string;
+            color?: string;
+          }>;
+          const lines = items.map((p) => {
             const val = typeof p.value === 'number' ? p.value.toFixed(1) : p.value;
-            const unit = p.seriesIndex <= 1 ? 'MB' : '%';
+            const unit = (p.seriesIndex ?? 0) <= 1 ? 'MB' : '%';
             return `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0;">
               <span style="display:inline-flex;align-items:center;gap:4px;">
                 <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.color};"></span>

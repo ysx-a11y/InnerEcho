@@ -20,8 +20,9 @@ adminSystemMonitoringRouter.get('/metrics', asyncHandler(async (_req: Request, r
  * 手动触发垃圾回收（若 Node 启动时启用了 --expose-gc）
  */
 adminSystemMonitoringRouter.post('/gc', asyncHandler(async (_req: Request, res: Response) => {
-  if (typeof (global as any).gc === 'function') {
-    (global as any).gc();
+  const gc = (globalThis as { gc?: () => void }).gc;
+  if (typeof gc === 'function') {
+    gc();
     const data = await collectSystemMetrics();
     return res.json({
       success: true,
