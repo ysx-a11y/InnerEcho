@@ -403,4 +403,46 @@ describe('migrateDatabase', () => {
       .get() as { label: string; badge_color: string } | undefined;
     expect(flaggedItem?.label).toBe('已下架');
   });
+
+  it('runs migration v41 and covers public stats aggregations', () => {
+    const database = createMemoryDatabase();
+    migrateDatabase(database);
+
+    // 1. 两个覆盖索引存在（410 之后统计大盘的聚合查询依赖它们避免全表扫大行）
+    const indexes = database
+      .prepare("SELECT name FROM sqlite_master WHERE type='index' AND name IN ('idx_dossiers_depth_rating','idx_dossiers_shadow_cover')")
+      .all() as { name: string }[];
+    expect(indexes.map((i) => i.name).sort()).toEqual([
+      'idx_dossiers_depth_rating',
+      'idx_dossiers_shadow_cover',
+    ]);
+
+    // 2. 关键聚合查询走覆盖索引，不再读取 360KB/行的大行记录
+    const depthPlan = database
+      .prepare('EXPLAIN QUERY PLAN SELECT depth_rating, COUNT(*) AS c FROM dossiers GROUP BY depth_rating')
+      .all() as { detail: string }[];
+    expect(depthPlan.map((p) => p.detail).join('\n')).toMatch(
+      /USING COVERING INDEX idx_dossiers_depth_rating/
+    );
+
+    const shadowPlan = database
+      .prepare("EXPLAIN QUERY PLAN SELECT id, selected_shadow_tags FROM dossiers WHERE selected_shadow_tags IS NOT NULL AND selected_shadow_tags != ''")
+      .all() as { detail: string }[];
+    expect(shadowPlan.map((p) => p.detail).join('\n')).toMatch(
+      /USING COVERING INDEX idx_dossiers_shadow_cover/
+    );
+
+    // 3. 从上一生产版本（v40）升级：索引缺失时迁移可重新补齐
+    database.exec(
+      'DROP INDEX idx_dossiers_depth_rating; DROP INDEX idx_dossiers_shadow_cover; PRAGMA user_version = 40;'
+    );
+    migrateDatabase(database);
+
+    const version = database.prepare('PRAGMA user_version').get() as { user_version: number };
+    expect(version.user_version).toBe(LATEST_DATABASE_VERSION);
+    const restored = database
+      .prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='index' AND name IN ('idx_dossiers_depth_rating','idx_dossiers_shadow_cover')")
+      .get() as { n: number };
+    expect(restored.n).toBe(2);
+  });
 });
