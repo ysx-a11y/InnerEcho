@@ -34,69 +34,69 @@ interface CategoryTheme {
 function getCategoryTheme(category?: string, isUserBank?: boolean): CategoryTheme {
   if (isUserBank) {
     return {
-      accentColor: '#c084fc',
-      badgeBg: 'rgba(192, 132, 252, 0.18)',
-      badgeBorder: 'rgba(192, 132, 252, 0.45)',
+      accentColor: 'var(--accent-purple)',
+      badgeBg: 'rgba(200, 194, 204, 0.18)',
+      badgeBorder: 'rgba(200, 194, 204, 0.45)',
       cardGradient:
-        'linear-gradient(135deg, rgba(168, 85, 247, 0.14) 0%, rgba(236, 72, 153, 0.06) 50%, rgba(18, 6, 26, 0.86) 100%)',
-      borderIdle: 'rgba(192, 132, 252, 0.3)',
-      borderHover: '#c084fc',
-      cornerOrb: 'rgba(192, 132, 252, 0.22)',
-      btnGradient: 'linear-gradient(135deg, rgba(168, 85, 247, 0.42) 0%, rgba(236, 72, 153, 0.45) 100%)',
-      btnBorder: '1px solid rgba(216, 180, 254, 0.55)',
-      btnShadow: '0 4px 18px rgba(168, 85, 247, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+        'linear-gradient(135deg, rgba(196, 190, 202, 0.14) 0%, rgba(208, 168, 142, 0.06) 50%, rgba(18, 16, 20, 0.86) 100%)',
+      borderIdle: 'rgba(200, 194, 204, 0.3)',
+      borderHover: 'var(--accent-purple)',
+      cornerOrb: 'rgba(200, 194, 204, 0.22)',
+      btnGradient: 'linear-gradient(135deg, rgba(196, 190, 202, 0.42) 0%, rgba(208, 168, 142, 0.45) 100%)',
+      btnBorder: '1px solid rgba(217,181,120, 0.55)',
+      btnShadow: '0 4px 18px rgba(196, 190, 202, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
     };
   }
 
   switch (category) {
     case 'direct':
       return {
-        accentColor: '#e879f9',
-        badgeBg: 'rgba(232, 121, 249, 0.16)',
-        badgeBorder: 'rgba(232, 121, 249, 0.45)',
+        accentColor: '#c8c2cc',
+        badgeBg: 'rgba(200, 194, 204, 0.14)',
+        badgeBorder: 'rgba(200, 194, 204, 0.36)',
         cardGradient:
-          'linear-gradient(135deg, rgba(217, 70, 239, 0.14) 0%, rgba(168, 85, 247, 0.06) 50%, rgba(18, 6, 26, 0.86) 100%)',
-        borderIdle: 'rgba(232, 121, 249, 0.3)',
-        borderHover: '#e879f9',
-        cornerOrb: 'rgba(217, 70, 239, 0.22)',
-        btnGradient: 'linear-gradient(135deg, rgba(192, 38, 211, 0.42) 0%, rgba(236, 72, 153, 0.45) 100%)',
-        btnBorder: '1px solid rgba(240, 171, 252, 0.55)',
-        btnShadow: '0 4px 18px rgba(217, 70, 239, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+          'linear-gradient(135deg, rgba(200, 194, 204, 0.08) 0%, rgba(18, 16, 20, 0.92) 60%)',
+        borderIdle: 'rgba(200, 194, 204, 0.24)',
+        borderHover: '#c8c2cc',
+        cornerOrb: 'rgba(200, 194, 204, 0.12)',
+        btnGradient: 'linear-gradient(135deg, rgba(50, 48, 56, 0.9) 0%, rgba(28, 26, 32, 0.94) 100%)',
+        btnBorder: '1px solid rgba(200, 194, 204, 0.4)',
+        btnShadow: '0 4px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
       };
     case 'preference':
       return {
-        accentColor: '#ffd180',
-        badgeBg: 'rgba(255, 209, 128, 0.15)',
-        badgeBorder: 'rgba(255, 209, 128, 0.42)',
+        accentColor: 'var(--accent-gold)',
+        badgeBg: 'rgba(223, 192, 138, 0.14)',
+        badgeBorder: 'rgba(223, 192, 138, 0.38)',
         cardGradient:
-          'linear-gradient(135deg, rgba(255, 209, 128, 0.13) 0%, rgba(255, 51, 119, 0.06) 50%, rgba(18, 6, 24, 0.86) 100%)',
-        borderIdle: 'rgba(255, 209, 128, 0.3)',
-        borderHover: '#ffd180',
-        cornerOrb: 'rgba(255, 209, 128, 0.2)',
+          'linear-gradient(135deg, rgba(223, 192, 138, 0.09) 0%, rgba(18, 16, 20, 0.92) 60%)',
+        borderIdle: 'rgba(223, 192, 138, 0.26)',
+        borderHover: 'var(--accent-gold)',
+        cornerOrb: 'rgba(223, 192, 138, 0.14)',
       };
     case 'scientific':
     case 'confession':
       return {
-        accentColor: '#2dd4bf',
-        badgeBg: 'rgba(45, 212, 191, 0.15)',
-        badgeBorder: 'rgba(45, 212, 191, 0.4)',
+        accentColor: '#8ab8a8',
+        badgeBg: 'rgba(138, 184, 168, 0.13)',
+        badgeBorder: 'rgba(138, 184, 168, 0.34)',
         cardGradient:
-          'linear-gradient(135deg, rgba(45, 212, 191, 0.13) 0%, rgba(168, 85, 247, 0.06) 50%, rgba(16, 7, 24, 0.86) 100%)',
-        borderIdle: 'rgba(45, 212, 191, 0.28)',
-        borderHover: '#2dd4bf',
-        cornerOrb: 'rgba(45, 212, 191, 0.2)',
+          'linear-gradient(135deg, rgba(138, 184, 168, 0.08) 0%, rgba(18, 16, 20, 0.92) 60%)',
+        borderIdle: 'rgba(138, 184, 168, 0.24)',
+        borderHover: '#8ab8a8',
+        cornerOrb: 'rgba(138, 184, 168, 0.12)',
       };
     case 'scenario':
     default:
       return {
-        accentColor: '#ff5c9e',
-        badgeBg: 'rgba(255, 92, 158, 0.16)',
-        badgeBorder: 'rgba(255, 92, 158, 0.45)',
+        accentColor: '#dfc08a',
+        badgeBg: 'rgba(223, 192, 138, 0.14)',
+        badgeBorder: 'rgba(223, 192, 138, 0.38)',
         cardGradient:
-          'linear-gradient(135deg, rgba(255, 51, 119, 0.14) 0%, rgba(170, 38, 218, 0.06) 50%, rgba(18, 6, 24, 0.86) 100%)',
-        borderIdle: 'rgba(255, 112, 166, 0.3)',
-        borderHover: '#ff70a6',
-        cornerOrb: 'rgba(255, 51, 119, 0.22)',
+          'linear-gradient(135deg, rgba(223, 192, 138, 0.09) 0%, rgba(18, 16, 20, 0.92) 60%)',
+        borderIdle: 'rgba(223, 192, 138, 0.26)',
+        borderHover: '#dfc08a',
+        cornerOrb: 'rgba(223, 192, 138, 0.14)',
       };
   }
 }
@@ -153,8 +153,8 @@ export const BankCard: React.FC<BankCardProps> = ({
     overflow: 'hidden',
     border: `1px solid ${hovered ? theme.borderHover : theme.borderIdle}`,
     boxShadow: hovered
-      ? `0 14px 32px -6px rgba(8, 2, 14, 0.82), 0 0 22px -4px ${theme.cornerOrb}, inset 0 1px 0 0 rgba(255, 235, 245, 0.28)`
-      : '0 10px 28px -6px rgba(8, 2, 14, 0.72), inset 0 1px 0 0 rgba(255, 230, 242, 0.18)',
+      ? `0 14px 32px -6px rgba(11,10,13,0.82), 0 0 22px -4px ${theme.cornerOrb}, inset 0 1px 0 0 rgba(255, 235, 245, 0.28)`
+      : '0 10px 28px -6px rgba(11,10,13,0.72), inset 0 1px 0 0 rgba(255, 230, 242, 0.18)',
     transform: hovered ? 'translateY(-2px)' : 'none',
   };
 
@@ -233,7 +233,7 @@ export const BankCard: React.FC<BankCardProps> = ({
               <span
                 style={{
                   marginRight: '0.35rem',
-                  color: '#80f3ff',
+                  color: '#d8d2c8',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.25rem',
@@ -243,7 +243,7 @@ export const BankCard: React.FC<BankCardProps> = ({
                 同步记录
               </span>
             ) : completionStatus === 'error' ? (
-              <span style={{ marginRight: '0.35rem', color: '#fbbf24' }}>记录不可用</span>
+              <span style={{ marginRight: '0.35rem', color: '#b8a48c' }}>记录不可用</span>
             ) : (
               <span
                 style={{
@@ -253,9 +253,9 @@ export const BankCard: React.FC<BankCardProps> = ({
                   fontSize: '0.66rem',
                   fontWeight: 700,
                   whiteSpace: 'nowrap',
-                  color: isCompleted ? '#2dd4bf' : 'rgba(255, 235, 245, 0.52)',
-                  background: isCompleted ? 'rgba(45, 212, 191, 0.14)' : 'rgba(255, 255, 255, 0.05)',
-                  border: `1px solid ${isCompleted ? 'rgba(45, 212, 191, 0.34)' : 'rgba(255, 255, 255, 0.1)'}`,
+                  color: isCompleted ? '#8ab8a8' : 'rgba(225, 216, 204, 0.56)',
+                  background: isCompleted ? 'rgba(138,184,168, 0.14)' : 'rgba(255, 255, 255, 0.05)',
+                  border: `1px solid ${isCompleted ? 'rgba(138,184,168, 0.34)' : 'rgba(255, 255, 255, 0.1)'}`,
                 }}
               >
                 {isCompleted
@@ -324,7 +324,7 @@ export const BankCard: React.FC<BankCardProps> = ({
           <span
             style={{
               fontSize: '0.74rem',
-              color: '#80f3ff',
+              color: '#d8d2c8',
               fontWeight: 600,
               display: 'inline-flex',
               alignItems: 'center',
@@ -336,7 +336,7 @@ export const BankCard: React.FC<BankCardProps> = ({
             正在同步完成记录
           </span>
         ) : completionStatus === 'error' ? (
-          <span style={{ fontSize: '0.74rem', color: '#fbbf24', fontWeight: 600, whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: '0.74rem', color: '#b8a48c', fontWeight: 600, whiteSpace: 'nowrap' }}>
             完成记录暂不可用
           </span>
         ) : isCompleted && (onViewResult || (onOpenRetest && completedCount > 1)) ? (
@@ -378,7 +378,7 @@ export const BankCard: React.FC<BankCardProps> = ({
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#ff70a6',
+                  color: 'var(--accent-rose)',
                   fontSize: '0.75rem',
                   fontWeight: 700,
                   cursor: 'pointer',

@@ -71,10 +71,10 @@ export const ResultDeconstructionSection: React.FC<ResultDeconstructionSectionPr
           {/* 3D 实体卡全息展台卡片 */}
           <LuxuryCard
             padding="none"
-            className="w-full p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-[rgba(255,112,166,0.12)] via-[rgba(192,132,252,0.08)] to-[rgba(16,8,22,0.85)] border-[rgba(255,112,166,0.35)] flex items-center justify-between gap-3 my-4 box-border text-left"
+            className="w-full p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-[rgba(208,168,142,0.12)] via-[rgba(200,194,204,0.08)] to-[rgba(15,13,18,0.85)] border-[rgba(208,168,142,0.35)] flex items-center justify-between gap-3 my-4 box-border text-left"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="size-9 rounded-xl bg-gradient-to-br from-[#aa26da] to-[#ff70a6] flex items-center justify-center shadow-[0_0_14px_rgba(255,112,166,0.4)] shrink-0">
+              <div className="size-9 rounded-xl bg-gradient-to-br from-[var(--accent-violet)] to-[var(--accent-rose)] flex items-center justify-center shadow-[0_0_14px_rgba(208,168,142,0.4)] shrink-0">
                 <Layers size={18} color="#fff" />
               </div>
               <div className="min-w-0">
@@ -111,7 +111,7 @@ export const ResultDeconstructionSection: React.FC<ResultDeconstructionSectionPr
               <BdsmDedicatedChart scores={aggregatedScores} />
             ) : (
               <RadarChart
-                normalized={scoresData as any}
+                normalized={scoresData}
                 customAxes={completedBankDimensions}
                 scores={aggregatedScores}
                 accentColor={accentColor}

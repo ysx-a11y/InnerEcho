@@ -220,7 +220,7 @@ export const StampLayer: React.FC<StampLayerProps> = ({ config, onChange, cardRe
           onPointerUp={handleRotatePointerUp}
           title="按住旋转印章"
         >
-          <RotateCw size={10} style={{ color: config.accentColor || '#ff70a6' }} />
+          <RotateCw size={10} style={{ color: config.accentColor || '#dfc08a' }} />
           <div className="stamp-rotate-line" />
         </div>
 

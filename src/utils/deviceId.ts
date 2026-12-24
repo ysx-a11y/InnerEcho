@@ -54,7 +54,7 @@ export function evaluatePasswordStrength(password: string): PasswordStrength {
     return { level: 'too_short', label: '密码至少需8位', color: '#ef4444' };
   }
   if (len < 12) {
-    return { level: 'medium', label: '强度：良好', color: '#ff70a6' };
+    return { level: 'medium', label: '强度：良好', color: 'var(--accent-rose)' };
   }
   return { level: 'strong', label: '强度：强', color: '#4ade80' };
 }

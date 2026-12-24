@@ -92,13 +92,13 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({
           gap: '0.5rem',
           padding: '0.4rem 1.1rem',
           borderRadius: 20,
-          background: 'rgba(255, 51, 119, 0.12)',
-          border: '1px solid rgba(255, 112, 166, 0.35)',
-          color: '#ff70a6',
+          background: 'rgba(223, 192, 138, 0.12)',
+          border: '1px solid rgba(208, 168, 142, 0.35)',
+          color: 'var(--accent-rose)',
           fontSize: '0.85rem',
           fontWeight: 600,
           marginBottom: 'clamp(0.6rem, 2.2vh, 1.5rem)',
-          boxShadow: '0 0 15px rgba(255, 51, 119, 0.2)',
+          boxShadow: '0 0 15px rgba(223, 192, 138, 0.2)',
           whiteSpace: 'nowrap',
           flexShrink: 0,
         }}
@@ -210,7 +210,7 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({
 
       {/* Footer Info */}
       <div className="welcome-footer" style={{ marginTop: '2.5rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-        已有众多探索者在此完成属于自己的 <span style={{ color: '#ff70a6', fontWeight: 600 }}>镜界自白</span>
+        已有众多探索者在此完成属于自己的 <span style={{ color: 'var(--accent-rose)', fontWeight: 600 }}>镜界自白</span>
       </div>
 
       {/* Auth Modal */}

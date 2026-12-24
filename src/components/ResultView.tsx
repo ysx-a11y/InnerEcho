@@ -1,10 +1,13 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, Suspense } from 'react';
 import type { FullDossierResult } from '../utils/calculator';
-import { Card3DStudioModal } from './card3d/Card3DStudioModal';
 import { DEFAULT_CARD_IMAGE } from './card3d/presetImages';
 import type { Card3DConfig } from './card3d/types';
 import { getOrCreateDeviceId } from '../utils/deviceId';
 import '../styles/card3d.css';
+
+const Card3DStudioModal = React.lazy(() =>
+  import('./card3d/Card3DStudioModal').then((m) => ({ default: m.Card3DStudioModal }))
+);
 
 // 子模块拆解组件
 import { ResultActionHeader } from './result/ResultActionHeader';
@@ -18,19 +21,19 @@ interface ResultViewProps {
   onExit?: () => void;
 }
 
-// 暗夜极光高奢品牌主题
+// 黑曜香槟高奢品牌主题（保留真实 hex 供离屏海报导出与 alpha 拼接）
 const THEME = {
-  name: '暗夜极光',
-  bg: 'linear-gradient(145deg, #180920 0%, #0a040f 60%, #1c0826 100%)',
-  border: '1px solid rgba(255, 112, 166, 0.35)',
-  cardBg: 'rgba(255, 255, 255, 0.03)',
-  accentColor: '#ff70a6',
-  subAccent: '#c084fc',
-  badgeBg: 'rgba(255, 112, 166, 0.15)',
-  badgeBorder: 'rgba(255, 112, 166, 0.35)',
-  titleGradient: 'linear-gradient(135deg, #ffffff 0%, #ff70a6 50%, #c084fc 100%)',
-  radarColor: '#ff3377',
-  canvasBg: '#0a040f',
+  name: '黑曜香槟',
+  bg: 'linear-gradient(145deg, #161318 0%, #0b0a0d 60%, #1a1518 100%)',
+  border: '1px solid rgba(217, 181, 120, 0.3)',
+  cardBg: 'rgba(255, 246, 234, 0.03)',
+  accentColor: '#e6b8a2',
+  subAccent: '#d0b892',
+  badgeBg: 'rgba(217, 181, 120, 0.12)',
+  badgeBorder: 'rgba(217, 181, 120, 0.32)',
+  titleGradient: 'linear-gradient(135deg, #fbf6f0 0%, #e5cba0 52%, #d9a093 100%)',
+  radarColor: '#d4968a',
+  canvasBg: '#0b0a0d',
 };
 
 export const ResultView: React.FC<ResultViewProps> = ({ result, onExit }) => {
@@ -124,7 +127,7 @@ export const ResultView: React.FC<ResultViewProps> = ({ result, onExit }) => {
 
   const completedBank = dossierData.completedBanks?.[0];
   const customDimensions = completedBank?.dimensions && completedBank.dimensions.length > 0
-    ? completedBank.dimensions.map((dim: any) => ({
+    ? completedBank.dimensions.map((dim) => ({
         key: dim.key,
         name: dim.name,
         value: typeof dossierData?.aggregatedScores?.[dim.key] === 'number'
@@ -152,7 +155,7 @@ export const ResultView: React.FC<ResultViewProps> = ({ result, onExit }) => {
     customDimensions,
     opennessPercent: behavior.opennessPercent ?? 50,
     opennessTrait: behavior.opennessTrait ?? '适度防备',
-    dossierId: result?.dossierId || (dossierData as any)?.id || 'ECHO-8260492',
+    dossierId: result?.dossierId || dossierData?.id || 'ECHO-8260492',
     imageUrl: userUploadedPhotos[0] || DEFAULT_CARD_IMAGE,
     imageScale: 1.0,
     imageX: 0,
@@ -297,7 +300,7 @@ export const ResultView: React.FC<ResultViewProps> = ({ result, onExit }) => {
       }
 
       const dataUrl = await toPng(dualCardCaptureRef.current, {
-        backgroundColor: '#09030e',
+        backgroundColor: '#0b0a0d',
         pixelRatio: 2.0,
         cacheBust: false,
       });
@@ -411,29 +414,33 @@ export const ResultView: React.FC<ResultViewProps> = ({ result, onExit }) => {
         hasBdsmScores={hasBdsmScores}
         scoresData={scoresData as Record<string, number>}
         aggregatedScores={dossierData?.aggregatedScores}
-        completedBankDimensions={completedBank?.dimensions?.map((d: any) => ({ name: d.name, key: d.key }))}
+        completedBankDimensions={completedBank?.dimensions?.map((d) => ({ name: d.name, key: d.key }))}
         accentColor={THEME.accentColor}
         resonanceLevel={result?.resonanceLevel}
         resonanceText={result?.resonanceText}
         onOpenCardStudio={() => setIsCardStudioOpen(true)}
       />
 
-      {/* 3D 实体卡定制工坊 Modal */}
-      <Card3DStudioModal
-        isOpen={isCardStudioOpen}
-        onClose={() => setIsCardStudioOpen(false)}
-        config={cardConfig}
-        onChange={setCardConfig}
-        onExportCard={handleExport3DCard}
-        onExportDualCard={handleExportDualCard}
-        onExportWallpaper={handleExportWallpaper}
-        isExportingCard={isExporting3DCard}
-        isExportingDualCard={isExportingDualCard}
-        isExportingWallpaper={isExportingWallpaper}
-        exportRef={card3dExportRef}
-        availablePhotos={userUploadedPhotos}
-        onResetToDefault={handleResetToDefault}
-      />
+      {/* 3D 实体卡定制工坊 Modal（按需懒加载，避免拖慢报告首屏） */}
+      {isCardStudioOpen && (
+        <Suspense fallback={null}>
+          <Card3DStudioModal
+            isOpen={isCardStudioOpen}
+            onClose={() => setIsCardStudioOpen(false)}
+            config={cardConfig}
+            onChange={setCardConfig}
+            onExportCard={handleExport3DCard}
+            onExportDualCard={handleExportDualCard}
+            onExportWallpaper={handleExportWallpaper}
+            isExportingCard={isExporting3DCard}
+            isExportingDualCard={isExportingDualCard}
+            isExportingWallpaper={isExportingWallpaper}
+            exportRef={card3dExportRef}
+            availablePhotos={userUploadedPhotos}
+            onResetToDefault={handleResetToDefault}
+          />
+        </Suspense>
+      )}
 
       {/* 离屏图片导出捕获图层 */}
       <ResultExportLayers
@@ -449,7 +456,7 @@ export const ResultView: React.FC<ResultViewProps> = ({ result, onExit }) => {
         hasBdsmScores={hasBdsmScores}
         scoresData={scoresData as Record<string, number>}
         aggregatedScores={dossierData?.aggregatedScores}
-        completedBankDimensions={completedBank?.dimensions?.map((d: any) => ({ name: d.name, key: d.key }))}
+        completedBankDimensions={completedBank?.dimensions?.map((d) => ({ name: d.name, key: d.key }))}
         chapter1={chapter1}
         username={username}
       />
@@ -472,7 +479,7 @@ export const ResultView: React.FC<ResultViewProps> = ({ result, onExit }) => {
         hasBdsmScores={hasBdsmScores}
         scoresData={scoresData as Record<string, number>}
         aggregatedScores={dossierData?.aggregatedScores}
-        completedBankDimensions={completedBank?.dimensions?.map((d: any) => ({ name: d.name, key: d.key }))}
+        completedBankDimensions={completedBank?.dimensions?.map((d) => ({ name: d.name, key: d.key }))}
         accentColor={THEME.accentColor}
         dossierId={cardConfig.dossierId}
         resonanceLevel={result?.resonanceLevel}

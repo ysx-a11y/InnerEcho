@@ -104,7 +104,7 @@ class QuestionTelemetryTracker {
       sizeBytes: a.sizeBytes,
       durationSeconds: a.durationSeconds,
     }));
-    log.finalValue.mediaAttachments = sanitized as any;
+    log.finalValue.mediaAttachments = sanitized;
     log.isLeftBlank = attachments.length === 0 && !log.finalValue.textInput?.trim() && !log.finalValue.selectedOptions?.length;
 
     this.recordAction(questionId, 'media_upload', `count_${attachments.length}`);

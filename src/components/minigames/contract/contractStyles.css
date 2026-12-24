@@ -1,0 +1,277 @@
+/* 《今夜契约》专属仪式感动效与黑曜羊皮纸样式 */
+
+.contract-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background:
+    radial-gradient(ellipse at 50% 10%, var(--contract-aura, rgba(223, 192, 138, 0.16)), transparent 58%),
+    rgba(6, 5, 8, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.contract-shell {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--contract-accent, #dfc08a) 28%, transparent);
+  background:
+    linear-gradient(175deg, rgba(28, 24, 30, 0.96) 0%, rgba(14, 12, 16, 0.98) 60%, rgba(10, 8, 12, 0.99) 100%);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 42px -12px color-mix(in srgb, var(--contract-accent, #dfc08a) 25%, transparent);
+}
+
+.contract-vellum-frame {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--contract-accent, #dfc08a) 34%, transparent);
+  background:
+    radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--contract-accent, #dfc08a) 11%, transparent), transparent 52%),
+    linear-gradient(180deg, rgba(31, 26, 33, 0.88) 0%, rgba(18, 15, 20, 0.94) 100%);
+  box-shadow:
+    inset 0 0 0 4px rgba(10, 8, 12, 0.36),
+    inset 0 0 0 5px color-mix(in srgb, var(--contract-accent, #dfc08a) 14%, transparent);
+}
+
+.contract-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: color-mix(in srgb, var(--contract-accent, #dfc08a) 55%, transparent);
+  pointer-events: none;
+}
+
+.contract-corner.tl {
+  top: 7px;
+  left: 7px;
+  border-top: 1.5px solid;
+  border-left: 1.5px solid;
+}
+
+.contract-corner.tr {
+  top: 7px;
+  right: 7px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+}
+
+.contract-corner.bl {
+  bottom: 7px;
+  left: 7px;
+  border-bottom: 1.5px solid;
+  border-left: 1.5px solid;
+}
+
+.contract-corner.br {
+  bottom: 7px;
+  right: 7px;
+  border-bottom: 1.5px solid;
+  border-right: 1.5px solid;
+}
+
+.contract-clause-card {
+  animation: contractClauseIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes contractClauseIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.contract-reaction-in {
+  animation: contractReactionIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes contractReactionIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.contract-strike-line {
+  position: relative;
+}
+
+.contract-strike-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5px;
+  background: rgba(212, 138, 148, 0.85);
+  transform-origin: left center;
+  animation: contractStrikeDraw 360ms ease-out forwards;
+}
+
+@keyframes contractStrikeDraw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.contract-stamp-pop {
+  animation: contractStampPop 420ms cubic-bezier(0.18, 1.35, 0.4, 1) both;
+}
+
+@keyframes contractStampPop {
+  0% {
+    opacity: 0;
+    transform: scale(1.75) rotate(-18deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-10deg);
+  }
+}
+
+.contract-wax-seal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #b6535f 0%, #7d2531 58%, #4d131c 100%);
+  border: 1.5px solid rgba(223, 192, 138, 0.45);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.55),
+    inset 0 2px 6px rgba(255, 224, 210, 0.25),
+    inset 0 -4px 10px rgba(32, 4, 10, 0.65);
+  color: #f3e0b8;
+  font-family: var(--font-heading, serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.contract-hold-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: transform 180ms ease;
+}
+
+.contract-hold-btn:active {
+  transform: scale(0.95);
+}
+
+.contract-scroll-area {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(223, 192, 138, 0.25) transparent;
+}
+
+.contract-scroll-area::-webkit-scrollbar {
+  width: 4px;
+}
+
+.contract-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(223, 192, 138, 0.25);
+  border-radius: 999px;
+}
+
+.contract-shimmer-gold {
+  background: linear-gradient(120deg, #dfc08a 0%, #f5e6c8 45%, #c9a66b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.contract-decision-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.contract-decision-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.contract-decision-btn.accept {
+  border-color: rgba(223, 192, 138, 0.35);
+  background: rgba(223, 192, 138, 0.1);
+  color: #f0d7a7;
+}
+
+.contract-decision-btn.accept:hover:not(:disabled) {
+  border-color: rgba(223, 192, 138, 0.72);
+  background: rgba(223, 192, 138, 0.18);
+}
+
+.contract-decision-btn.negotiate {
+  border-color: rgba(230, 184, 162, 0.32);
+  background: rgba(230, 184, 162, 0.09);
+  color: #ecc9b7;
+}
+
+.contract-decision-btn.negotiate:hover:not(:disabled) {
+  border-color: rgba(230, 184, 162, 0.68);
+  background: rgba(230, 184, 162, 0.17);
+}
+
+.contract-decision-btn.refuse {
+  border-color: rgba(212, 138, 148, 0.3);
+  background: rgba(212, 138, 148, 0.08);
+  color: #e4aeb6;
+}
+
+.contract-decision-btn.refuse:hover:not(:disabled) {
+  border-color: rgba(212, 138, 148, 0.65);
+  background: rgba(212, 138, 148, 0.16);
+}

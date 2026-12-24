@@ -62,7 +62,7 @@ export const ResultCard3D: React.FC<ResultCard3DProps> = ({
       '--glare-y': glareY,
       '--sheen-x': `${(px + py) * 50}%`,
       '--sheen-y': `${(1.5 - px) * 50}%`,
-      '--card-accent': config.accentColor || '#ff70a6',
+      '--card-accent': config.accentColor || '#dfc08a',
     });
   };
 
@@ -72,7 +72,7 @@ export const ResultCard3D: React.FC<ResultCard3DProps> = ({
     setTiltStyle({
       transform: 'rotateX(0deg) rotateY(0deg)',
       // @ts-ignore custom CSS variables
-      '--card-accent': config.accentColor || '#ff70a6',
+      '--card-accent': config.accentColor || '#dfc08a',
     });
     setTimeout(() => {
       setIsResetting(false);
@@ -106,7 +106,7 @@ export const ResultCard3D: React.FC<ResultCard3DProps> = ({
             {/* Top Floating Capsule Bar (Streamlined Nickname + Clean Serial) */}
             <div className="card-top-capsule-bar">
               <div className="card-top-nickname-capsule">
-                <Sparkles size={11} style={{ color: config.accentColor || '#ff70a6', flexShrink: 0 }} />
+                <Sparkles size={11} style={{ color: config.accentColor || '#dfc08a', flexShrink: 0 }} />
                 <span>{config.username || '匿名倾诉者'}</span>
               </div>
               <div className="card-top-serial-badge">
@@ -256,7 +256,7 @@ export const ResultCard3D: React.FC<ResultCard3DProps> = ({
                   style={{
                     position: 'absolute',
                     inset: 0,
-                    background: 'linear-gradient(180deg, rgba(14, 5, 20, 0.72) 0%, rgba(10, 4, 15, 0.95) 85%)',
+                    background: 'linear-gradient(180deg, rgba(12,10,14, 0.72) 0%, rgba(11,10,13,0.95) 85%)',
                   }}
                 />
               </div>
@@ -268,7 +268,7 @@ export const ResultCard3D: React.FC<ResultCard3DProps> = ({
             </div>
 
             <div className="card-back-pattern">
-              <svg width="36" height="36" fill="none" stroke={config.accentColor || '#ff70a6'} strokeWidth="1.5" viewBox="0 0 24 24">
+              <svg width="36" height="36" fill="none" stroke={config.accentColor || '#dfc08a'} strokeWidth="1.5" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.905 0-5.62-.515-8.129-1.458m16.258 0A11.952 11.952 0 0012 20.025a11.952 11.952 0 00-8.129-11.483" />
               </svg>
             </div>
@@ -284,7 +284,7 @@ export const ResultCard3D: React.FC<ResultCard3DProps> = ({
               </div>
               <div className="card-back-row">
                 <span className="card-back-row-label">心理防线状态</span>
-                <span className="card-back-row-val" style={{ color: config.accentColor || '#ff70a6' }}>
+                <span className="card-back-row-val" style={{ color: config.accentColor || '#dfc08a' }}>
                   {config.opennessTrait} (敞开度 {config.opennessPercent}%)
                 </span>
               </div>

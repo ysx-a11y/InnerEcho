@@ -750,8 +750,12 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // 审讯室（测试功能）：暂时关闭，点击门牌只弹提示；游客入口处先走登录弹窗。
+  // 审讯室（测试功能）：生产环境暂时关闭；本地 dev 模式放开直达以便预览重构 UI。
   const handleOpenInterrogation = () => {
+    if (import.meta.env.DEV) {
+      navigateTo('interrogation');
+      return;
+    }
     if (!user) {
       setAuthModalPanel('main');
       setAuthModalOpen(true);
@@ -760,9 +764,9 @@ export const App: React.FC = () => {
     setInterrogationClosedOpen(true);
   };
 
-  // 关闭期间直接访问 #/interrogation 也回落到首页，并给出同样的提示。
+  // 关闭期间直接访问 #/interrogation 也回落到首页，并给出同样的提示（dev 模式除外）。
   useEffect(() => {
-    if (viewState === 'interrogation') {
+    if (!import.meta.env.DEV && viewState === 'interrogation') {
       setInterrogationClosedOpen(true);
       navigateTo('portal', { replace: true });
     }
@@ -806,16 +810,16 @@ export const App: React.FC = () => {
       <svg style={{ width: 0, height: 0, position: 'absolute', pointerEvents: 'none' }} aria-hidden="true">
         <defs>
           <linearGradient id="rose-magenta-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ff70a6" />
-            <stop offset="100%" stopColor="#e100ff" />
+            <stop offset="0%" stopColor="var(--accent-rose)" />
+            <stop offset="100%" stopColor="var(--accent-magenta)" />
           </linearGradient>
           <linearGradient id="gold-orange-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffd180" />
+            <stop offset="0%" stopColor="var(--accent-gold)" />
             <stop offset="100%" stopColor="#ff8c42" />
           </linearGradient>
           <linearGradient id="cyan-blue-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#80f3ff" />
-            <stop offset="100%" stopColor="#aa26da" />
+            <stop offset="0%" stopColor="#9ec0b6" />
+            <stop offset="100%" stopColor="var(--accent-violet)" />
           </linearGradient>
         </defs>
       </svg>

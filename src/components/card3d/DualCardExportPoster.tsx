@@ -18,7 +18,7 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
   exportRef,
 }) => {
   const cleanSerial = formatCleanSerial(config.dossierId);
-  const accent = config.accentColor || '#ff70a6';
+  const accent = config.accentColor || '#dfc08a';
   const backPhoto = config.backImageUrl || config.imageUrl;
 
   return (
@@ -33,7 +33,7 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
         height: 675,
         boxSizing: 'border-box',
         overflow: 'hidden',
-        background: 'linear-gradient(135deg, #09030e 0%, #13071c 45%, #07020a 100%)',
+        background: 'linear-gradient(135deg, #0b0a0d 0%, #141216 45%, #0b0a0d 100%)',
         padding: '24px 44px',
         display: 'flex',
         flexDirection: 'column',
@@ -52,7 +52,7 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
           width: 380,
           height: 380,
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(255, 112, 166, 0.12) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(208, 168, 142, 0.12) 0%, transparent 70%)',
           pointerEvents: 'none',
         }}
       />
@@ -64,7 +64,7 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
           width: 420,
           height: 420,
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(168, 85, 247, 0.13) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(196, 190, 202, 0.13) 0%, transparent 70%)',
           pointerEvents: 'none',
         }}
       />
@@ -75,7 +75,7 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          borderBottom: '1px solid rgba(255, 112, 166, 0.25)',
+          borderBottom: '1px solid rgba(208, 168, 142, 0.25)',
           paddingBottom: '12px',
           boxSizing: 'border-box',
         }}
@@ -86,8 +86,8 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
               width: 32,
               height: 32,
               borderRadius: '50%',
-              background: 'rgba(255, 112, 166, 0.15)',
-              border: '1px solid rgba(255, 112, 166, 0.4)',
+              background: 'rgba(208, 168, 142, 0.15)',
+              border: '1px solid rgba(208, 168, 142, 0.4)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -130,8 +130,8 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
               fontWeight: 700,
               padding: '3px 10px',
               borderRadius: '20px',
-              background: 'rgba(255, 112, 166, 0.12)',
-              border: '1px solid rgba(255, 112, 166, 0.35)',
+              background: 'rgba(208, 168, 142, 0.12)',
+              border: '1px solid rgba(208, 168, 142, 0.35)',
               color: accent,
             }}
           >
@@ -226,9 +226,9 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '4px',
-                  background: 'rgba(10, 4, 15, 0.8)',
+                  background: 'rgba(11,10,13,0.8)',
                   backdropFilter: 'blur(8px)',
-                  border: '1px solid rgba(255, 112, 166, 0.3)',
+                  border: '1px solid rgba(208, 168, 142, 0.3)',
                   padding: '2px 8px',
                   borderRadius: 14,
                   fontSize: '9.5px',
@@ -470,7 +470,7 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
               fontSize: '11px',
               fontWeight: 800,
               letterSpacing: '0.12em',
-              color: '#c084fc',
+              color: '#c8c2cc',
               marginBottom: '8px',
               display: 'flex',
               alignItems: 'center',
@@ -486,9 +486,9 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
               height: 470,
               borderRadius: '16px',
               overflow: 'hidden',
-              border: '1.5px solid rgba(192, 132, 252, 0.45)',
-              boxShadow: '0 14px 40px rgba(0, 0, 0, 0.9), 0 0 25px rgba(192, 132, 252, 0.2)',
-              background: 'radial-gradient(circle at 50% 25%, #1f0b30 0%, #0d0416 100%)',
+              border: '1.5px solid rgba(200, 194, 204, 0.45)',
+              boxShadow: '0 14px 40px rgba(0, 0, 0, 0.9), 0 0 25px rgba(200, 194, 204, 0.2)',
+              background: 'radial-gradient(circle at 50% 25%, #18161a 0%, #100f12 100%)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
@@ -527,7 +527,7 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
                   style={{
                     position: 'absolute',
                     inset: 0,
-                    background: 'linear-gradient(180deg, rgba(14, 5, 20, 0.72) 0%, rgba(10, 4, 15, 0.95) 85%)',
+                    background: 'linear-gradient(180deg, rgba(12,10,14, 0.72) 0%, rgba(11,10,13,0.95) 85%)',
                   }}
                 />
               </div>
@@ -568,14 +568,14 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
                     width: 38,
                     height: 38,
                     borderRadius: '50%',
-                    border: '1px solid rgba(192, 132, 252, 0.35)',
+                    border: '1px solid rgba(200, 194, 204, 0.35)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: 'rgba(192, 132, 252, 0.08)',
+                    background: 'rgba(200, 194, 204, 0.08)',
                   }}
                 >
-                  <svg width="22" height="22" fill="none" stroke="#c084fc" strokeWidth="1.5" viewBox="0 0 24 24">
+                  <svg width="22" height="22" fill="none" stroke="#c8c2cc" strokeWidth="1.5" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.905 0-5.62-.515-8.129-1.458m16.258 0A11.952 11.952 0 0012 20.025a11.952 11.952 0 00-8.129-11.483" />
                   </svg>
                 </div>
@@ -607,7 +607,7 @@ export const DualCardExportPoster: React.FC<DualCardExportPosterProps> = ({
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'rgba(255, 255, 255, 0.5)' }}>防线状态</span>
-                  <span style={{ fontWeight: 700, color: '#c084fc' }}>
+                  <span style={{ fontWeight: 700, color: '#c8c2cc' }}>
                     {config.opennessTrait} (敞开度 {config.opennessPercent}%)
                   </span>
                 </div>

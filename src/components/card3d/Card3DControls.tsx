@@ -185,11 +185,11 @@ export const Card3DControls: React.FC<Card3DControlsProps> = ({
             disabled={isExportingDualCard}
             title="保存表里双面并排典藏海报"
             style={{
-              background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.25) 0%, rgba(255, 112, 166, 0.25) 100%)',
-              borderColor: 'rgba(192, 132, 252, 0.5)',
+              background: 'linear-gradient(135deg, rgba(196, 190, 202, 0.25) 0%, rgba(208, 168, 142, 0.25) 100%)',
+              borderColor: 'rgba(200, 194, 204, 0.5)',
             }}
           >
-            <Layers size={13} style={{ color: '#c084fc' }} />
+            <Layers size={13} style={{ color: '#c8c2cc' }} />
             <span>{isExportingDualCard ? '生成中...' : '保存双面卡'}</span>
           </button>
         )}
@@ -206,7 +206,7 @@ export const Card3DControls: React.FC<Card3DControlsProps> = ({
               onClick={() => setActiveSubTab('image')}
               style={{
                 flex: 1,
-                background: activeSubTab === 'image' ? 'rgba(255, 112, 166, 0.15)' : 'transparent',
+                background: activeSubTab === 'image' ? 'rgba(208, 168, 142, 0.15)' : 'transparent',
                 borderColor: activeSubTab === 'image' ? config.accentColor : 'transparent',
               }}
             >
@@ -219,7 +219,7 @@ export const Card3DControls: React.FC<Card3DControlsProps> = ({
               onClick={() => setActiveSubTab('stamp')}
               style={{
                 flex: 1,
-                background: activeSubTab === 'stamp' ? 'rgba(255, 112, 166, 0.15)' : 'transparent',
+                background: activeSubTab === 'stamp' ? 'rgba(208, 168, 142, 0.15)' : 'transparent',
                 borderColor: activeSubTab === 'stamp' ? config.accentColor : 'transparent',
               }}
             >
@@ -241,7 +241,7 @@ export const Card3DControls: React.FC<Card3DControlsProps> = ({
                     flex: 1,
                     fontSize: '11px',
                     padding: '6px 8px',
-                    background: selectedSide === 'front' ? 'rgba(255, 112, 166, 0.22)' : 'rgba(255, 255, 255, 0.04)',
+                    background: selectedSide === 'front' ? 'rgba(208, 168, 142, 0.22)' : 'rgba(255, 255, 255, 0.04)',
                     borderColor: selectedSide === 'front' ? config.accentColor : 'rgba(255, 255, 255, 0.12)',
                   }}
                 >
@@ -255,8 +255,8 @@ export const Card3DControls: React.FC<Card3DControlsProps> = ({
                     flex: 1,
                     fontSize: '11px',
                     padding: '6px 8px',
-                    background: selectedSide === 'back' ? 'rgba(192, 132, 252, 0.22)' : 'rgba(255, 255, 255, 0.04)',
-                    borderColor: selectedSide === 'back' ? '#c084fc' : 'rgba(255, 255, 255, 0.12)',
+                    background: selectedSide === 'back' ? 'rgba(200, 194, 204, 0.22)' : 'rgba(255, 255, 255, 0.04)',
+                    borderColor: selectedSide === 'back' ? '#c8c2cc' : 'rgba(255, 255, 255, 0.12)',
                   }}
                 >
                   背面 · 绝密暗面
@@ -279,14 +279,14 @@ export const Card3DControls: React.FC<Card3DControlsProps> = ({
                     <span style={{ fontSize: '11px', color: 'rgba(255, 255, 255, 0.6)' }}>
                       从已录入切片选择 ({availablePhotos.length} 张)：
                     </span>
-                    <span style={{ fontSize: '10px', color: selectedSide === 'front' ? config.accentColor : '#c084fc' }}>
+                    <span style={{ fontSize: '10px', color: selectedSide === 'front' ? config.accentColor : '#c8c2cc' }}>
                       正在修改【{selectedSide === 'front' ? '正面立绘' : '背面立绘'}】
                     </span>
                   </div>
                   <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px' }}>
                     {availablePhotos.map((url, idx) => {
                       const isCurrent = selectedSide === 'front' ? config.imageUrl === url : config.backImageUrl === url;
-                      const activeColor = selectedSide === 'front' ? config.accentColor : '#c084fc';
+                      const activeColor = selectedSide === 'front' ? config.accentColor : '#c8c2cc';
                       return (
                         <div
                           key={idx}
@@ -394,7 +394,7 @@ export const Card3DControls: React.FC<Card3DControlsProps> = ({
                           fontSize: '11px',
                           border: '1px solid',
                           borderColor: isFilterActive ? config.accentColor : 'rgba(255,255,255,0.1)',
-                          background: isFilterActive ? 'rgba(255, 112, 166, 0.18)' : 'rgba(0,0,0,0.3)',
+                          background: isFilterActive ? 'rgba(208, 168, 142, 0.18)' : 'rgba(0,0,0,0.3)',
                           color: isFilterActive ? '#fff' : 'rgba(255,255,255,0.7)',
                           cursor: 'pointer',
                         }}
@@ -473,7 +473,7 @@ export const Card3DControls: React.FC<Card3DControlsProps> = ({
                         const defaultColor = t.id === 'wax' ? WAX_COLORS[0].value : INK_COLORS[0].value;
                         onChange({
                           ...config,
-                          stampType: t.id as any,
+                          stampType: t.id as Card3DConfig['stampType'],
                           stampColor: defaultColor,
                         });
                       }}
@@ -484,7 +484,7 @@ export const Card3DControls: React.FC<Card3DControlsProps> = ({
                         fontSize: '11px',
                         border: '1px solid',
                         borderColor: config.stampType === t.id ? config.accentColor : 'rgba(255,255,255,0.1)',
-                        background: config.stampType === t.id ? 'rgba(255, 112, 166, 0.18)' : 'rgba(0,0,0,0.3)',
+                        background: config.stampType === t.id ? 'rgba(208, 168, 142, 0.18)' : 'rgba(0,0,0,0.3)',
                         color: config.stampType === t.id ? '#fff' : 'rgba(255,255,255,0.7)',
                         cursor: 'pointer',
                       }}

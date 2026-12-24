@@ -13,6 +13,8 @@ import {
   ChevronRight,
   ChevronLeft,
   Loader2,
+  VenetianMask,
+  Heart,
 } from 'lucide-react';
 import type {
   GlobalStatsContract,
@@ -266,37 +268,11 @@ export const DataView: React.FC<DataViewProps> = ({
     : null;
 
   return (
-    <div
-      style={{
-        maxWidth: 720,
-        margin: '0 auto',
-        padding: '1.2rem 1rem 3rem',
-        boxSizing: 'border-box',
-        wordBreak: 'break-word',
-        overflowWrap: 'break-word',
-        color: '#fff',
-      }}
-    >
+    <div className="mx-auto box-border max-w-[720px] px-4 pb-12 pt-5 text-white break-words [overflow-wrap:break-word]">
       {/* 顶部返回导航 */}
       {onBack && (
-        <div style={{ width: '100%', display: 'flex', alignItems: 'center', marginBottom: '0.45rem', padding: '0 0.1rem' }}>
-          <button
-            type="button"
-            onClick={onBack}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--text-secondary)',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.25rem',
-              fontSize: '0.78rem',
-              fontWeight: 600,
-              padding: '0.2rem 0',
-              transition: 'color 0.2s ease',
-            }}
-          >
+        <div className="mb-2 flex w-full items-center px-0.5">
+          <button type="button" onClick={onBack} className="ie-back-btn">
             <ChevronLeft size={16} />
             <span>返回主页</span>
           </button>
@@ -304,38 +280,10 @@ export const DataView: React.FC<DataViewProps> = ({
       )}
 
       {/* 顶部极简 Header 与轻量 Tab 切换 */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '0.85rem',
-          padding: '0 0.1rem',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-          <span
-            style={{
-              width: 7,
-              height: 7,
-              borderRadius: '50%',
-              background: '#ff70a6',
-              boxShadow: '0 0 10px #ff70a6',
-              display: 'inline-block',
-            }}
-          />
-          <h1
-            style={{
-              fontSize: '1.15rem',
-              fontWeight: 800,
-              margin: 0,
-              background: 'linear-gradient(135deg, #ffffff 0%, #ff70a6 60%, #ffd180 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              fontFamily: 'var(--font-heading)',
-              letterSpacing: '0.02em',
-            }}
-          >
+      <div className="mb-3.5 flex items-center justify-between px-0.5">
+        <div className="flex items-center gap-2">
+          <span className="inline-block size-[7px] rounded-full bg-[var(--accent-rose)] shadow-[0_0_10px_var(--accent-rose)]" />
+          <h1 className="m-0 bg-gradient-to-br from-white via-[var(--accent-rose)] to-[var(--accent-gold)] bg-clip-text font-[var(--font-heading)] text-[1.15rem] font-extrabold tracking-[0.02em] text-transparent">
             {activeMainTab === 'echoes' ? '回声树洞' : '潜意识大盘'}
           </h1>
         </div>
@@ -343,33 +291,17 @@ export const DataView: React.FC<DataViewProps> = ({
         {/* 轻量微型 Tab 切换 */}
         <div
           role="tablist"
-          style={{
-            display: 'flex',
-            background: 'rgba(255, 255, 255, 0.04)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            borderRadius: 12,
-            padding: 2,
-            backdropFilter: 'blur(8px)',
-          }}
+          className="flex rounded-xl border border-white/8 bg-white/4 p-0.5 backdrop-blur-md"
         >
           <button
             onClick={() => setActiveMainTab('echoes')}
             role="tab"
             aria-selected={activeMainTab === 'echoes'}
-            style={{
-              padding: '0.3rem 0.65rem',
-              border: 'none',
-              borderRadius: 9,
-              background: activeMainTab === 'echoes' ? 'linear-gradient(135deg, rgba(255, 112, 166, 0.28), rgba(225, 0, 255, 0.22))' : 'transparent',
-              color: activeMainTab === 'echoes' ? '#ff70a6' : 'rgba(255, 255, 255, 0.5)',
-              fontWeight: activeMainTab === 'echoes' ? 700 : 500,
-              fontSize: '0.74rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
-              transition: 'all 0.2s ease',
-            }}
+            className={`flex cursor-pointer items-center gap-1 rounded-[9px] border-0 px-2.5 py-1 text-[0.74rem] transition-all ${
+              activeMainTab === 'echoes'
+                ? 'bg-gradient-to-br from-[#e6b8a2]/28 to-[#c99d66]/22 font-bold text-[var(--accent-rose)]'
+                : 'bg-transparent font-medium text-white/50 hover:text-white/80'
+            }`}
           >
             <Flame size={12} />
             <span>回声树洞</span>
@@ -378,20 +310,11 @@ export const DataView: React.FC<DataViewProps> = ({
             onClick={() => setActiveMainTab('metrics')}
             role="tab"
             aria-selected={activeMainTab === 'metrics'}
-            style={{
-              padding: '0.3rem 0.65rem',
-              border: 'none',
-              borderRadius: 9,
-              background: activeMainTab === 'metrics' ? 'linear-gradient(135deg, rgba(0, 242, 254, 0.28), rgba(170, 38, 218, 0.22))' : 'transparent',
-              color: activeMainTab === 'metrics' ? '#80f3ff' : 'rgba(255, 255, 255, 0.5)',
-              fontWeight: activeMainTab === 'metrics' ? 700 : 500,
-              fontSize: '0.74rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
-              transition: 'all 0.2s ease',
-            }}
+            className={`flex cursor-pointer items-center gap-1 rounded-[9px] border-0 px-2.5 py-1 text-[0.74rem] transition-all ${
+              activeMainTab === 'metrics'
+                ? 'bg-gradient-to-br from-[#8ab0a5]/28 to-[#9e8a9c]/22 font-bold text-[#9ec0b6]'
+                : 'bg-transparent font-medium text-white/50 hover:text-white/80'
+            }`}
           >
             <Activity size={12} />
             <span>大盘</span>
@@ -405,24 +328,10 @@ export const DataView: React.FC<DataViewProps> = ({
       {activeMainTab === 'echoes' && (
         <div>
           {/* 极简轻量投掷心声行动条 */}
-          <div
-            className="glass-card"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '0.5rem 0.85rem',
-              borderRadius: 14,
-              background: 'linear-gradient(135deg, rgba(255, 112, 166, 0.1) 0%, rgba(18, 6, 24, 0.8) 100%)',
-              border: '1px solid rgba(255, 112, 166, 0.25)',
-              marginBottom: '0.75rem',
-              boxSizing: 'border-box',
-              gap: '0.5rem',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', overflow: 'hidden', minWidth: 0 }}>
-              <Flame size={14} color="#ffd180" style={{ flexShrink: 0 }} />
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div className="glass-card mb-3 box-border flex items-center justify-between gap-2 rounded-[14px] border border-[#e6b8a2]/25 bg-gradient-to-br from-[#e6b8a2]/10 to-[#100f12]/80 px-3.5 py-2">
+            <div className="flex min-w-0 items-center gap-2 overflow-hidden">
+              <Flame size={14} color="var(--accent-gold)" className="shrink-0" />
+              <span className="truncate whitespace-nowrap text-[0.75rem] text-[var(--text-secondary)]">
                 完全匿名 · 倾诉你的隐秘渴望与自白
               </span>
             </div>
@@ -433,19 +342,7 @@ export const DataView: React.FC<DataViewProps> = ({
                 setCastSuccessMsg(null);
                 setCastModalOpen(true);
               }}
-              className="btn-glow"
-              style={{
-                padding: '0.35rem 0.85rem',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                borderRadius: 10,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-                flexShrink: 0,
-                whiteSpace: 'nowrap',
-                cursor: 'pointer',
-              }}
+              className="btn-glow inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-[10px] px-3.5 py-1.5 text-[0.72rem] font-bold"
             >
               <Send size={11} />
               <span>倾诉自白心声</span>
@@ -454,30 +351,28 @@ export const DataView: React.FC<DataViewProps> = ({
 
           {/* 我投掷的心声 */}
           {myPendingEchoes.length > 0 && (
-            <div style={{ marginBottom: '1.2rem' }}>
-              <div style={{ fontSize: '0.78rem', color: '#ffd180', fontWeight: 700, marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div className="mb-5">
+              <div className="mb-2 flex items-center gap-1.5 text-[0.78rem] font-bold text-[var(--accent-gold)]">
                 <Clock size={14} />
                 <span>你投掷的心声</span>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="flex flex-col gap-2.5">
                 {myPendingEchoes.map((p) => (
                   <div
                     key={p.id}
-                    style={{
-                      background: 'rgba(255, 209, 128, 0.05)',
-                      border: '1px dashed rgba(255, 209, 128, 0.35)',
-                      borderRadius: 14,
-                      padding: '0.9rem 1.1rem',
-                      fontSize: '0.82rem',
-                    }}
+                    className="rounded-[14px] border border-dashed border-[#dfc08a]/35 bg-[#dfc08a]/5 px-4.5 py-3.5 text-[0.82rem]"
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
-                      <span style={{ color: '#ffd180', fontWeight: 700 }}>🎭 {p.surfaceRole}</span>
-                      <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: 6, background: 'rgba(255, 209, 128, 0.2)', color: '#ffd180' }}>
-                        ⏳ 已投掷
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 font-bold text-[var(--accent-gold)]">
+                        <VenetianMask size={14} strokeWidth={1.6} />
+                        {p.surfaceRole}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-md bg-[#dfc08a]/16 px-2 py-0.5 text-[0.7rem] text-[var(--accent-gold)]">
+                        <Clock size={11} strokeWidth={1.7} />
+                        已投掷
                       </span>
                     </div>
-                    <p style={{ margin: 0, color: 'rgba(255, 255, 255, 0.8)', fontStyle: 'italic', lineHeight: 1.45 }}>
+                    <p className="m-0 italic leading-relaxed text-white/80">
                       “{p.shadowDesire}”
                     </p>
                   </div>
@@ -487,200 +382,103 @@ export const DataView: React.FC<DataViewProps> = ({
           )}
 
           {/* 阴影标签分类过滤条（单行横滑） */}
-          <div
-            style={{
-              display: 'flex',
-              gap: 6,
-              overflowX: 'auto',
-              whiteSpace: 'nowrap',
-              paddingBottom: '0.35rem',
-              marginBottom: '0.85rem',
-              scrollbarWidth: 'none',
-              WebkitOverflowScrolling: 'touch',
-              alignItems: 'center',
-            }}
-          >
-            {SHADOW_TAGS.map((tag) => (
-              <button
-                key={tag}
-                onClick={() => setSelectedTag(tag)}
-                style={{
-                  padding: '0.28rem 0.7rem',
-                  borderRadius: 16,
-                  fontSize: '0.72rem',
-                  fontWeight: selectedTag === tag ? 700 : 500,
-                  background: selectedTag === tag ? 'linear-gradient(135deg, rgba(255, 112, 166, 0.3), rgba(225, 0, 255, 0.25))' : 'rgba(255, 255, 255, 0.04)',
-                  border: `1px solid ${selectedTag === tag ? '#ff70a6' : 'rgba(255, 255, 255, 0.08)'}`,
-                  color: selectedTag === tag ? '#ff70a6' : 'rgba(255, 255, 255, 0.65)',
-                  cursor: 'pointer',
-                  flexShrink: 0,
-                  transition: 'all 0.2s ease',
-                  boxShadow: selectedTag === tag ? '0 0 10px rgba(255, 112, 166, 0.3)' : 'none',
-                }}
-              >
-                {tag}
-              </button>
-            ))}
+          <div className="ie-tab-bar mb-3.5 justify-start gap-1.5 pb-1.5">
+            {SHADOW_TAGS.map((tag) => {
+              const isActive = selectedTag === tag;
+              return (
+                <button
+                  key={tag}
+                  onClick={() => setSelectedTag(tag)}
+                  className={`shrink-0 cursor-pointer whitespace-nowrap rounded-2xl border px-3 py-1 text-[0.72rem] transition-all ${
+                    isActive
+                      ? 'border-[var(--accent-rose)] bg-gradient-to-br from-[#e6b8a2]/30 to-[#c99d66]/25 font-bold text-[var(--accent-rose)] shadow-[0_0_10px_rgba(208,168,142,0.3)]'
+                      : 'border-white/8 bg-white/4 font-medium text-white/65 hover:border-[#e6b8a2]/40 hover:text-white'
+                  }`}
+                >
+                  {tag}
+                </button>
+              );
+            })}
           </div>
 
           {/* 回响卡片列表 */}
           {echoesLoading ? (
-            <div style={{ textAlign: 'center', padding: '3rem 0', color: '#ff70a6' }}>
-              <Loader2 size={28} className="animate-spin" style={{ margin: '0 auto 0.6rem' }} />
-              <div style={{ fontSize: '0.82rem' }}>正在进入回声树洞...</div>
+            <div className="py-12 text-center text-[var(--accent-rose)]">
+              <Loader2 size={28} className="mx-auto mb-2.5 animate-spin" />
+              <div className="text-[0.82rem]">正在进入回声树洞...</div>
             </div>
           ) : echoesError ? (
-            <div style={{ textAlign: 'center', padding: '2rem 1rem', background: 'rgba(255, 0, 0, 0.08)', borderRadius: 14 }}>
-              <AlertCircle size={24} color="#ff70a6" style={{ margin: '0 auto 0.5rem' }} />
-              <div style={{ fontSize: '0.85rem', color: '#fed7aa', marginBottom: '0.8rem' }}>{echoesError}</div>
+            <div className="rounded-[14px] bg-[#ff0000]/8 px-4 py-8 text-center">
+              <AlertCircle size={24} color="var(--accent-rose)" className="mx-auto mb-2" />
+              <div className="mb-3 text-[0.85rem] text-[#fed7aa]">{echoesError}</div>
               <button
                 onClick={fetchEchoes}
-                style={{
-                  padding: '0.4rem 1rem',
-                  borderRadius: 8,
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  color: '#fff',
-                  fontSize: '0.78rem',
-                  cursor: 'pointer',
-                }}
+                className="cursor-pointer rounded-lg border border-white/20 bg-white/10 px-4 py-1.5 text-[0.78rem] text-white transition-colors hover:bg-white/16"
               >
                 重试加载
               </button>
             </div>
           ) : echoes.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'rgba(255, 255, 255, 0.4)' }}>
-              <Flame size={32} style={{ margin: '0 auto 0.6rem', opacity: 0.5 }} />
-              <div style={{ fontSize: '0.88rem' }}>此分类下暂无回响，做第一个投掷心声的人吧</div>
+            <div className="px-4 py-12 text-center text-white/40">
+              <Flame size={32} className="mx-auto mb-2.5 opacity-50" />
+              <div className="text-[0.88rem]">此分类下暂无回响，做第一个投掷心声的人吧</div>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+            <div className="flex flex-col gap-3.5">
               {echoes.map((echo) => (
                 <div
                   key={echo.id}
-                  style={{
-                    background: 'rgba(18, 6, 24, 0.65)',
-                    backdropFilter: 'blur(16px)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    borderRadius: 16,
-                    padding: '1.1rem 1.3rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.65rem',
-                    boxShadow: '0 6px 20px rgba(0, 0, 0, 0.25)',
-                    transition: 'border-color 0.25s ease, transform 0.15s ease',
-                  }}
+                  className="flex flex-col gap-2.5 rounded-2xl border border-white/8 bg-[#100f12]/65 px-5 py-4.5 shadow-[0_6px_20px_rgba(0,0,0,0.25)] backdrop-blur-lg transition-all hover:border-[#e6b8a2]/28"
                 >
                   {/* 顶部面具角色与标签 */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#ffd180' }}>
-                        🎭 {echo.surfaceRole}
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 text-[0.82rem] font-semibold tracking-[0.02em] text-[var(--accent-gold)]">
+                        <VenetianMask size={14} strokeWidth={1.5} className="opacity-85" />
+                        {echo.surfaceRole}
                       </span>
                     </div>
-                    <span
-                      style={{
-                        fontSize: '0.7rem',
-                        padding: '2px 8px',
-                        borderRadius: 10,
-                        background: 'rgba(255, 112, 166, 0.15)',
-                        border: '1px solid rgba(255, 112, 166, 0.3)',
-                        color: '#ff70a6',
-                        fontWeight: 600,
-                      }}
-                    >
+                    <span className="rounded-[10px] border border-[#e6b8a2]/30 bg-[#e6b8a2]/15 px-2 py-0.5 text-[0.7rem] font-semibold text-[var(--accent-rose)]">
                       {echo.shadowTag}
                     </span>
                     {echo.isPreset && (
-                      <span
-                        style={{
-                          fontSize: '0.68rem',
-                          padding: '2px 8px',
-                          borderRadius: 10,
-                          background: 'rgba(128, 243, 255, 0.12)',
-                          border: '1px solid rgba(128, 243, 255, 0.3)',
-                          color: '#80f3ff',
-                          fontWeight: 600,
-                        }}
-                      >
+                      <span className="rounded-[10px] border border-[#9ec0b6]/30 bg-[#9ec0b6]/12 px-2 py-0.5 text-[0.68rem] font-semibold text-[#9ec0b6]">
                         预置回声
                       </span>
                     )}
                   </div>
 
                   {/* 暗面自白正文 */}
-                  <p
-                    style={{
-                      fontSize: '0.88rem',
-                      lineHeight: 1.6,
-                      color: 'rgba(255, 255, 255, 0.9)',
-                      margin: 0,
-                      fontFamily: 'serif, -apple-system',
-                      letterSpacing: '0.02em',
-                    }}
-                  >
+                  <p className="m-0 font-serif text-[0.88rem] leading-[1.6] tracking-[0.02em] text-white/90">
                     “{echo.shadowDesire}”
                   </p>
 
                   {/* 底栏共鸣与时间 */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      borderTop: '1px solid rgba(255, 255, 255, 0.05)',
-                      paddingTop: '0.55rem',
-                      marginTop: '0.2rem',
-                    }}
-                  >
-                    <span style={{ fontSize: '0.7rem', color: 'rgba(255, 255, 255, 0.4)' }}>
+                  <div className="mt-1 flex items-center justify-between border-t border-white/5 pt-2">
+                    <span className="text-[0.7rem] text-white/40">
                       来自深海的自白
                     </span>
 
-                    <div style={{ position: 'relative' }}>
+                    <div className="relative">
                       {likedEffectIds.has(echo.id) && (
-                        <span
-                          style={{
-                            position: 'absolute',
-                            top: -24,
-                            right: 12,
-                            color: '#ff70a6',
-                            fontWeight: 800,
-                            fontSize: '0.85rem',
-                            textShadow: '0 0 8px rgba(255, 112, 166, 0.8)',
-                            pointerEvents: 'none',
-                            animation: 'bounce 0.8s ease-out forwards',
-                          }}
-                        >
-                          +1 💖
+                        <span className="pointer-events-none absolute -top-6 right-3 inline-flex animate-[bounce_0.8s_ease-out_forwards] items-center gap-1 text-[0.8rem] font-semibold text-[var(--accent-gold)]">
+                          +1 <Heart size={12} fill="currentColor" strokeWidth={1.6} />
                         </span>
                       )}
                       <button
                         onClick={() => handleResonate(echo.id)}
                         disabled={resonatingIds.has(echo.id)}
                         title={echo.isResonated ? '已点亮共鸣' : '点赞心声'}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          padding: '0.4rem 0.95rem',
-                          borderRadius: 20,
-                          background: echo.isResonated
-                            ? 'linear-gradient(135deg, rgba(255, 112, 166, 0.25), rgba(225, 0, 255, 0.2))'
-                            : 'rgba(255, 255, 255, 0.05)',
-                          border: `1px solid ${echo.isResonated ? '#ff70a6' : 'rgba(255, 112, 166, 0.3)'}`,
-                          color: echo.isResonated ? '#ff70a6' : '#ffd180',
-                          fontSize: '0.76rem',
-                          fontWeight: 700,
-                          cursor: resonatingIds.has(echo.id) ? 'not-allowed' : 'pointer',
-                          boxShadow: echo.isResonated ? '0 0 14px rgba(255, 112, 166, 0.35)' : 'none',
-                          transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-                        }}
+                        className={`flex cursor-pointer items-center gap-1.5 rounded-[20px] border px-4 py-1.5 text-[0.76rem] font-bold transition-all active:scale-95 disabled:cursor-not-allowed ${
+                          echo.isResonated
+                            ? 'border-[var(--accent-rose)] bg-gradient-to-br from-[#e6b8a2]/25 to-[#c99d66]/20 text-[var(--accent-rose)] shadow-[0_0_14px_rgba(208,168,142,0.35)]'
+                            : 'border-[#e6b8a2]/30 bg-white/5 text-[var(--accent-gold)] hover:border-[#e6b8a2]/60 hover:bg-[#e6b8a2]/10'
+                        }`}
                       >
                         <Flame
                           size={14}
-                          color={echo.isResonated ? '#ff70a6' : '#ffd180'}
-                          fill={echo.isResonated ? '#ff70a6' : 'none'}
+                          color={echo.isResonated ? 'var(--accent-rose)' : 'var(--accent-gold)'}
+                          fill={echo.isResonated ? 'var(--accent-rose)' : 'none'}
                         />
                         <span>
                           {echo.isResonated

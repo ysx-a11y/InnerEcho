@@ -8,10 +8,10 @@ export const cardVariants = cva(
     variants: {
       variant: {
         default: 'border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[18px]',
-        glow: 'glass-card-glow border-[rgba(255,112,166,0.35)] shadow-[0_0_30px_rgba(255,51,119,0.22),0_8px_32px_rgba(0,0,0,0.5)]',
-        hero: 'portal-hero-card border-[rgba(255,112,166,0.28)]',
-        secondary: 'portal-secondary-card border-[rgba(255,112,166,0.18)]',
-        highlight: 'result-mobile-card-highlight border-[rgba(255,112,166,0.45)]',
+        glow: 'glass-card-glow border-[rgba(208,168,142,0.35)] shadow-[0_0_30px_rgba(223,192,138,0.22),0_8px_32px_rgba(0,0,0,0.5)]',
+        hero: 'portal-hero-card border-[rgba(208,168,142,0.28)]',
+        secondary: 'portal-secondary-card border-[rgba(208,168,142,0.18)]',
+        highlight: 'result-mobile-card-highlight border-[rgba(208,168,142,0.45)]',
         interactive: 'cursor-pointer hover:border-[rgba(255,150,200,0.4)] hover:-translate-y-0.5',
       },
       padding: {
@@ -58,7 +58,7 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttribut
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn('text-lg sm:text-xl font-bold tracking-tight text-[#fff0f5] [word-break:break-word]', className)}
+      className={cn('text-lg sm:text-xl font-bold tracking-tight text-[#f5efe9] [word-break:break-word]', className)}
       {...props}
     />
   )

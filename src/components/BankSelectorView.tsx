@@ -68,7 +68,6 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
   const isRegistered = Boolean(nickname.trim());
 
   // Custom hover state for Basic Info card to resolve Tailwind CSS inline override conflict
-  const [basicCardHovered, setBasicCardHovered] = useState(false);
 
   // Loading state for fetching a specific bank's detailed definition
   const [loadingBankId, setLoadingBankId] = useState<string | null>(null);
@@ -274,154 +273,57 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
     }
   };
 
-  // Slim crystal status bar style for Basic Info (replaces the bulky 180px card so question banks take center stage)
-  const basicCardStyle: React.CSSProperties = {
-    gridColumn: '1 / -1',
-    background: isRegistered
-      ? 'linear-gradient(135deg, rgba(192, 132, 252, 0.14) 0%, rgba(255, 51, 119, 0.06) 50%, rgba(18, 6, 24, 0.82) 100%)'
-      : 'linear-gradient(135deg, rgba(255, 112, 166, 0.14) 0%, rgba(18, 6, 24, 0.82) 100%)',
-    border: `1px solid ${isRegistered ? (basicCardHovered ? '#c084fc' : 'rgba(192, 132, 252, 0.38)') : (basicCardHovered ? '#ff70a6' : 'rgba(255, 112, 166, 0.36)')}`,
-    borderRadius: 16,
-    padding: '0.72rem 1rem',
-    cursor: 'pointer',
-    transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-    position: 'relative',
-    backdropFilter: 'blur(14px)',
-    WebkitBackdropFilter: 'blur(14px)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '0.75rem',
-    boxShadow: '0 8px 24px -6px rgba(8, 2, 14, 0.68), inset 0 1px 0 0 rgba(255, 235, 245, 0.18)',
-    boxSizing: 'border-box',
-    overflow: 'hidden',
-  };
-
   return (
-    <div
-      style={{
-        width: '100%',
-        maxWidth: 860,
-        margin: '0 auto',
-        padding: '0.75rem 0.85rem 3.5rem',
-        position: 'relative',
-        zIndex: 1,
-        boxSizing: 'border-box',
-      }}
-      className="animate-fade-in"
-    >
+    <div className="ie-page animate-fade-in pb-14 pt-3">
       {/* Compact Header Section */}
-      <div style={{ marginBottom: '0.9rem' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '0.45rem',
-          }}
-        >
+      <div className="mb-3.5">
+        <div className="mb-2 flex items-center justify-between">
           {onBack ? (
-            <button
-              onClick={onBack}
-              style={{
-                background: 'rgba(255, 255, 255, 0.04)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                borderRadius: 999,
-                color: 'var(--text-secondary)',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-                fontSize: '0.75rem',
-                padding: '0.24rem 0.65rem 0.24rem 0.45rem',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
-            >
-              <ChevronLeft size={14} style={{ flexShrink: 0 }} />
+            <button type="button" onClick={onBack} className="ie-back-pill">
+              <ChevronLeft size={14} className="shrink-0" />
               <span>返回</span>
             </button>
           ) : (
             <span />
           )}
 
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              padding: '0.24rem 0.72rem',
-              borderRadius: 999,
-              background: 'rgba(255, 112, 166, 0.12)',
-              border: '1px solid rgba(255, 112, 166, 0.28)',
-              color: '#ff70a6',
-              fontSize: '0.72rem',
-              fontWeight: 600,
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-            }}
-          >
-            <Sparkles size={12} style={{ flexShrink: 0 }} />
+          <div className="ie-pill-badge">
+            <Sparkles size={12} className="shrink-0" />
             <span>选定维度 · 即刻测评</span>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem', padding: '0 0.1rem' }}>
-          <h2 style={{ fontSize: '1.35rem', fontWeight: 800, margin: 0 }} className="text-gradient">
+        <div className="flex flex-wrap items-baseline justify-between gap-1.5 px-0.5">
+          <h2 className="text-gradient m-0 text-[1.35rem] font-extrabold">
             选择探索题库
           </h2>
-          <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', margin: 0, opacity: 0.85 }}>
+          <p className="m-0 text-[0.76rem] text-[var(--text-secondary)] opacity-85">
             ⚡ 挑选任意绝密卷宗，即刻开启潜意识测验
           </p>
         </div>
       </div>
 
       {/* ==================== Search & Category Filter Section ==================== */}
-      <div style={{ marginBottom: '0.9rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+      <div className="mb-3.5 flex flex-col gap-2.5">
         {/* Search Box */}
-        <div style={{ position: 'relative', width: '100%' }}>
+        <div className="relative w-full">
           <Search
             size={14}
             color="var(--text-muted)"
-            style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2"
           />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="搜索题库标题、描述或心理维度..."
-            style={{
-              width: '100%',
-              padding: '0.5rem 2.1rem 0.5rem 2.2rem',
-              background: 'rgba(20, 8, 28, 0.65)',
-              border: '1px solid rgba(255, 112, 166, 0.26)',
-              borderRadius: 13,
-              color: '#fff',
-              fontSize: '0.78rem',
-              outline: 'none',
-              backdropFilter: 'blur(10px)',
-              boxSizing: 'border-box',
-              transition: 'border-color 0.2s',
-            }}
+            className="ie-search-input"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              style={{
-                position: 'absolute',
-                right: '0.75rem',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-                padding: '2px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+              className="ie-search-clear"
               title="清除搜索"
             >
               <X size={13} />
@@ -430,18 +332,7 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
         </div>
 
         {/* Category Tabs (强制单行排布，绝不孤零零掉行) */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '0.32rem',
-            flexWrap: 'nowrap',
-            overflowX: 'auto',
-            scrollbarWidth: 'none',
-            paddingBottom: 2,
-          }}
-        >
+        <div className="ie-tab-bar">
           {[
             { key: 'all', label: '全部', count: categoryCounts.all },
             { key: 'scenario', label: '情境切片', count: categoryCounts.scenario },
@@ -457,31 +348,12 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
                 role="tab"
                 data-testid={`category-tab-${cat.key}`}
                 aria-selected={isActive}
-                onClick={() => setSelectedCategory(cat.key as any)}
-                style={{
-                  flex: '1 0 auto',
-                  padding: '0.28rem 0.56rem',
-                  borderRadius: 12,
-                  border: isActive ? '1px solid #ff70a6' : '1px solid rgba(255, 255, 255, 0.1)',
-                  background: isActive
-                    ? 'linear-gradient(135deg, rgba(255, 112, 166, 0.26), rgba(192, 132, 252, 0.18))'
-                    : 'rgba(255, 255, 255, 0.035)',
-                  color: isActive ? '#fff' : 'var(--text-secondary)',
-                  fontSize: '0.71rem',
-                  fontWeight: isActive ? 700 : 500,
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.18rem',
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                  boxShadow: isActive ? '0 0 12px rgba(255, 112, 166, 0.22)' : 'none',
-                }}
+                data-active={isActive}
+                onClick={() => setSelectedCategory(cat.key as 'all' | 'scientific' | 'direct' | 'scenario' | 'preference')}
+                className="ie-tab-pill"
               >
                 <span>{cat.label}</span>
-                <span style={{ fontSize: '0.63rem', opacity: 0.72 }}>({cat.count})</span>
+                <span className="text-[0.63rem] opacity-72">({cat.count})</span>
               </button>
             );
           })}
@@ -489,68 +361,35 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
       </div>
 
       {/* Grid containing Cards */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
-          gap: '0.85rem',
-        }}
-      >
-        {/* ==================== 1. First Bar: Slim Persona Status Bar (释放 130px 首屏空间) ==================== */}
+      <div className="ie-card-grid">
+        {/* ==================== 1. First Bar: Slim Persona Status Bar ==================== */}
         {(!searchQuery.trim() && selectedCategory === 'all') && (
           <div
             onClick={onGoToBasicInfo}
-            onMouseEnter={() => setBasicCardHovered(true)}
-            onMouseLeave={() => setBasicCardHovered(false)}
             onKeyDown={handleBasicCardKeyDown}
-            style={basicCardStyle}
+            data-registered={isRegistered}
+            className="ie-persona-bar"
             role="button"
             tabIndex={0}
             aria-label={isRegistered ? `基础信息, 代号：${nickname}` : '身份与表里假面设定'}
           >
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'nowrap' }}>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-nowrap items-center gap-2">
                 <span
-                  style={{
-                    fontSize: '0.64rem',
-                    fontWeight: 700,
-                    padding: '0.12rem 0.48rem',
-                    borderRadius: 8,
-                    background: isRegistered ? 'rgba(192, 132, 252, 0.2)' : 'rgba(255, 112, 166, 0.2)',
-                    color: isRegistered ? '#c084fc' : '#ff70a6',
-                    border: `1px solid ${isRegistered ? 'rgba(192, 132, 252, 0.4)' : 'rgba(255, 112, 166, 0.4)'}`,
-                    whiteSpace: 'nowrap',
-                    flexShrink: 0,
-                  }}
+                  className={`shrink-0 whitespace-nowrap rounded-lg border px-2 py-0.5 text-[0.64rem] font-bold ${
+                    isRegistered
+                      ? 'border-[#d0b892]/40 bg-[#d0b892]/20 text-[var(--accent-purple)]'
+                      : 'border-[#e6b8a2]/40 bg-[#e6b8a2]/20 text-[var(--accent-rose)]'
+                  }`}
                 >
                   {isRegistered ? '已录入 · 假面档案' : '表里假面设定'}
                 </span>
-                <h3
-                  style={{
-                    fontSize: '0.88rem',
-                    fontWeight: 800,
-                    color: '#fff',
-                    margin: 0,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
+                <h3 className="m-0 truncate whitespace-nowrap text-[0.88rem] font-extrabold text-white">
                   {isRegistered ? `代号：${nickname} · 假面档案` : '身份与表里假面档案'}
                 </h3>
               </div>
 
-              <p
-                style={{
-                  fontSize: '0.72rem',
-                  color: 'var(--text-secondary)',
-                  lineHeight: 1.3,
-                  margin: '0.24rem 0 0',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
+              <p className="mt-1 truncate whitespace-nowrap text-[0.72rem] leading-tight text-[var(--text-secondary)]">
                 {isRegistered
                   ? (occupation ? `职业：${occupation} · 点击查看或完善深度设定（特质与渴望）` : '已建档 · 点击完善真实职业与暗面渴望设定')
                   : '支持直接挑选题库极速开测，也可预先录入社交形象与真实职业'}
@@ -565,21 +404,11 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
                 onGoToBasicInfo();
               }}
               onPointerDown={() => { void prioritizeBasicInfo(); }}
-              style={{
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                padding: '0.32rem 0.72rem',
-                borderRadius: 999,
-                background: isRegistered ? 'rgba(192, 132, 252, 0.18)' : 'rgba(255, 112, 166, 0.2)',
-                border: `1px solid ${isRegistered ? 'rgba(192, 132, 252, 0.45)' : 'rgba(255, 112, 166, 0.45)'}`,
-                color: isRegistered ? '#e9d5ff' : '#ffd6e7',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.28rem',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-3 py-1 text-[0.72rem] font-bold transition-colors ${
+                isRegistered
+                  ? 'border-[#d0b892]/45 bg-[#d0b892]/16 text-[#e6d3b3] hover:bg-[#d0b892]/24'
+                  : 'border-[#dfc08a]/42 bg-[#dfc08a]/16 text-[#f0dfc0] hover:bg-[#dfc08a]/24'
+              }`}
             >
               {isRegistered ? (
                 <>
@@ -598,21 +427,12 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
 
         {/* ==================== 2. Render filtered answerable quiz cards ==================== */}
         {filteredBanks.length === 0 ? (
-          <div
-            style={{
-              gridColumn: '1 / -1',
-              padding: '2.5rem 1.5rem',
-              textAlign: 'center',
-              background: 'rgba(255, 255, 255, 0.02)',
-              borderRadius: 20,
-              border: '1px dashed rgba(255, 255, 255, 0.1)',
-            }}
-          >
-            <Sparkles size={24} color="#ff70a6" style={{ margin: '0 auto 0.5rem', opacity: 0.6 }} />
-            <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff', marginBottom: '0.3rem' }}>
+          <div className="ie-empty">
+            <Sparkles size={24} color="var(--accent-rose)" className="mx-auto mb-2 opacity-60" />
+            <div className="mb-1 text-[0.88rem] font-bold text-white">
               未找到匹配题库
             </div>
-            <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: '0.85rem' }}>
+            <p className="mb-3.5 text-[0.74rem] text-[var(--text-muted)]">
               尝试调整搜索词或切换其他分类
             </p>
             <button
@@ -621,8 +441,7 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
                 setSearchQuery('');
                 setSelectedCategory('all');
               }}
-              className="btn-secondary"
-              style={{ padding: '0.35rem 0.85rem', fontSize: '0.74rem', borderRadius: 12 }}
+              className="btn-secondary rounded-xl px-3.5 py-1.5 text-[0.74rem]"
             >
               重置筛选
             </button>
@@ -653,23 +472,7 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
         {user && onCreateOrEditBank && (
           <div
             onClick={() => onCreateOrEditBank(null)}
-            style={{
-              background: 'rgba(147, 51, 234, 0.06)',
-              border: '1.5px dashed rgba(147, 51, 234, 0.4)',
-              borderRadius: 20,
-              padding: '1.35rem 1.4rem',
-              cursor: 'pointer',
-              transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
-              minHeight: 180,
-              textAlign: 'center',
-              boxSizing: 'border-box',
-              overflow: 'hidden',
-            }}
-            className="hover:border-[#c084fc] hover:shadow-lg"
+            className="ie-dashed-cta ie-dashed-cta--purple"
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
@@ -679,25 +482,13 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
               }
             }}
           >
-            <div
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: '50%',
-                background: 'linear-gradient(135deg, #ff70a6, #9333ea)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: '0.85rem',
-                boxShadow: '0 0 20px rgba(147, 51, 234, 0.4)',
-              }}
-            >
+            <div className="mb-3.5 flex size-12 items-center justify-center rounded-full bg-gradient-to-br from-[var(--accent-rose)] to-[#b89c72] shadow-[0_0_20px_rgba(208,184,146,0.4)]">
               <Plus size={22} color="#fff" />
             </div>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#c084fc', marginBottom: '0.3rem' }}>
+            <h3 className="mb-1 text-[1rem] font-bold text-[var(--accent-purple)]">
               创建我的题库
             </h3>
-            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+            <p className="text-[0.78rem] leading-relaxed text-[var(--text-muted)]">
               支持单选 / 多选 / 文本框三种题型<br />自定义选项与必答设置
             </p>
           </div>
@@ -707,22 +498,7 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
         {!user && onRequireLogin && (
           <div
             onClick={onRequireLogin}
-            style={{
-              background: 'rgba(255, 255, 255, 0.025)',
-              border: '1.5px dashed rgba(255, 255, 255, 0.15)',
-              borderRadius: 20,
-              padding: '1.35rem 1.4rem',
-              cursor: 'pointer',
-              transition: 'all 0.25s',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
-              minHeight: 180,
-              textAlign: 'center',
-              boxSizing: 'border-box',
-              overflow: 'hidden',
-            }}
+            className="ie-dashed-cta"
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
@@ -732,11 +508,11 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
               }
             }}
           >
-            <Plus size={28} color="var(--text-muted)" style={{ marginBottom: '0.6rem', opacity: 0.5 }} />
-            <h3 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
+            <Plus size={28} color="var(--text-muted)" className="mb-2.5 opacity-50" />
+            <h3 className="mb-1 text-[0.95rem] font-semibold text-[var(--text-secondary)]">
               登录后可创建题库
             </h3>
-            <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+            <p className="text-[0.76rem] text-[var(--text-muted)]">
               点击登录以解锁创建功能
             </p>
           </div>
@@ -745,31 +521,13 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
 
       {/* ==================== 4. My custom banks dashboard (Logged-in users only) ==================== */}
       {user && (
-        <div style={{ marginTop: '2.5rem' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '0.85rem',
-              paddingBottom: '0.6rem',
-              borderBottom: '1px solid rgba(255,255,255,0.06)',
-            }}
-          >
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-              <FileText size={16} color="#c084fc" />
+        <div className="mt-10">
+          <div className="mb-3.5 flex items-center justify-between border-b border-white/6 pb-2.5">
+            <h3 className="flex items-center gap-2 text-[1rem] font-bold text-[var(--text-primary)]">
+              <FileText size={16} color="var(--accent-purple)" />
               <span>我的题库</span>
               {userBanks.length > 0 && (
-                <span
-                  style={{
-                    padding: '0.1rem 0.5rem',
-                    borderRadius: 8,
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
-                    background: 'rgba(147, 51, 234, 0.15)',
-                    color: '#c084fc',
-                  }}
-                >
+                <span className="rounded-lg bg-[#b89c72]/15 px-2 py-0.5 text-[0.7rem] font-semibold text-[var(--accent-purple)]">
                   {userBanks.length}
                 </span>
               )}
@@ -778,65 +536,32 @@ export const BankSelectorView: React.FC<BankSelectorViewProps> = ({
               <button
                 type="button"
                 onClick={() => onCreateOrEditBank(null)}
-                style={{
-                  background: 'transparent',
-                  border: '1px solid rgba(147, 51, 234, 0.4)',
-                  color: '#c084fc',
-                  padding: '0.4rem 0.85rem',
-                  borderRadius: 10,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.3rem',
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                }}
+                className="ie-outline-purple-btn"
               >
-                <Plus size={13} style={{ flexShrink: 0 }} /> 新建
+                <Plus size={13} className="shrink-0" /> 新建
               </button>
             )}
           </div>
 
           {userBanksLoading ? (
-            <div style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-              <Loader2 size={20} className="animate-spin" style={{ color: '#c084fc', marginBottom: '0.5rem' }} />
+            <div className="py-6 text-center text-[0.85rem] text-[var(--text-muted)]">
+              <Loader2 size={20} className="mx-auto mb-2 animate-spin text-[var(--accent-purple)]" />
               <div>加载中...</div>
             </div>
           ) : userBanksError ? (
-            <div
-              style={{
-                padding: '0.85rem 1rem',
-                borderRadius: 10,
-                background: 'rgba(239, 68, 68, 0.08)',
-                border: '1px solid rgba(239, 68, 68, 0.25)',
-                color: '#ef4444',
-                fontSize: '0.85rem',
-              }}
-            >
+            <div className="rounded-[10px] border border-[#ef4444]/25 bg-[#ef4444]/8 px-4 py-3 text-[0.85rem] text-[#ef4444]">
               {userBanksError}
             </div>
           ) : userBanks.length === 0 ? (
-            <div
-              style={{
-                padding: '1.5rem 1rem',
-                textAlign: 'center',
-                background: 'rgba(255,255,255,0.02)',
-                borderRadius: 14,
-                border: '1px dashed rgba(255,255,255,0.08)',
-                color: 'var(--text-muted)',
-                fontSize: '0.85rem',
-              }}
-            >
-              <FileText size={28} style={{ opacity: 0.3, marginBottom: '0.5rem' }} />
+            <div className="ie-empty ie-empty--compact">
+              <FileText size={28} className="mx-auto mb-2 opacity-30" />
               <div>暂无自建题库</div>
-              <div style={{ fontSize: '0.76rem', marginTop: '0.3rem', opacity: 0.7 }}>
+              <div className="mt-1 text-[0.76rem] opacity-70">
                 点击上方"新建"开始创建你的第一个题库
               </div>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div className="flex flex-col gap-2.5">
               {userBanks.map((b) => (
                 <MyBankItem key={b.id} bank={b} onClick={onCreateOrEditBank || (() => {})} />
               ))}

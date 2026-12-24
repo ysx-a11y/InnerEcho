@@ -54,7 +54,7 @@ const MetricRow: React.FC<{ label: string; first: number | null; latest: number 
 }) => {
   if (first === null && latest === null) return null;
   const delta = first !== null && latest !== null ? latest - first : null;
-  const deltaColor = delta === null || delta === 0 ? 'var(--text-muted)' : delta > 0 ? '#80f3ff' : '#c084fc';
+  const deltaColor = delta === null || delta === 0 ? 'var(--text-muted)' : delta > 0 ? '#9ec0b6' : 'var(--accent-purple)';
   const DeltaIcon = delta === null || delta === 0 ? Minus : delta > 0 ? TrendingUp : TrendingDown;
   const deltaText = delta === null
     ? '仅一次记录'
@@ -79,8 +79,8 @@ const MetricRow: React.FC<{ label: string; first: number | null; latest: number 
           height: '100%',
           borderRadius: 4,
           background: tone === 'first'
-            ? 'rgba(192, 132, 252, 0.42)'
-            : 'linear-gradient(90deg, #ff70a6, #80f3ff)',
+            ? 'rgba(200, 194, 204, 0.42)'
+            : 'linear-gradient(90deg, var(--accent-rose), #9ec0b6)',
         }}
       />
     </div>
@@ -113,7 +113,7 @@ const MetricRow: React.FC<{ label: string; first: number | null; latest: number 
         </span>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        <span style={{ fontSize: '0.68rem', color: '#ff70a6', width: '2rem', flexShrink: 0 }}>最近</span>
+        <span style={{ fontSize: '0.68rem', color: 'var(--accent-rose)', width: '2rem', flexShrink: 0 }}>最近</span>
         {renderBar(latest, 'latest')}
         <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#fff', width: '2rem', textAlign: 'right', flexShrink: 0 }}>
           {latest ?? '—'}
@@ -232,9 +232,9 @@ export const RetestComparisonModal: React.FC<RetestComparisonModalProps> = ({
           maxHeight: '88vh',
           overflowY: 'auto',
           borderRadius: 24,
-          border: '1px solid rgba(255, 112, 166, 0.35)',
-          background: 'linear-gradient(160deg, rgba(30,11,40,0.98), rgba(12,4,20,0.99))',
-          boxShadow: '0 24px 60px rgba(0,0,0,0.75), 0 0 30px rgba(255,51,119,0.18)',
+          border: '1px solid rgba(208, 168, 142, 0.35)',
+          background: 'linear-gradient(160deg, rgba(24,22,26,0.98), rgba(16,15,18,0.99))',
+          boxShadow: '0 24px 60px rgba(0,0,0,0.75), 0 0 30px rgba(223, 192, 138,0.18)',
           padding: '1.35rem 1.15rem 1.5rem',
           boxSizing: 'border-box',
           color: '#fff',
@@ -249,9 +249,9 @@ export const RetestComparisonModal: React.FC<RetestComparisonModalProps> = ({
                 gap: '0.35rem',
                 padding: '0.2rem 0.6rem',
                 borderRadius: 12,
-                background: 'rgba(255, 112, 166, 0.14)',
-                border: '1px solid rgba(255, 112, 166, 0.3)',
-                color: '#ff70a6',
+                background: 'rgba(208, 168, 142, 0.14)',
+                border: '1px solid rgba(208, 168, 142, 0.3)',
+                color: 'var(--accent-rose)',
                 fontSize: '0.7rem',
                 fontWeight: 700,
                 marginBottom: '0.5rem',
@@ -296,7 +296,7 @@ export const RetestComparisonModal: React.FC<RetestComparisonModalProps> = ({
         </div>
 
         {status === 'loading' && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '2.5rem 0', color: '#ff70a6' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '2.5rem 0', color: 'var(--accent-rose)' }}>
             <Loader2 size={18} className="animate-spin" />
             <span style={{ fontSize: '0.85rem' }}>正在调取两次作答记录…</span>
           </div>
@@ -324,8 +324,8 @@ export const RetestComparisonModal: React.FC<RetestComparisonModalProps> = ({
               marginTop: '1rem',
               padding: '0.9rem 1rem',
               borderRadius: 14,
-              background: 'rgba(128, 243, 255, 0.06)',
-              border: '1px solid rgba(128, 243, 255, 0.2)',
+              background: 'rgba(158,192,182, 0.06)',
+              border: '1px solid rgba(158,192,182, 0.2)',
               color: '#b9f8ff',
               fontSize: '0.82rem',
             }}
@@ -341,7 +341,7 @@ export const RetestComparisonModal: React.FC<RetestComparisonModalProps> = ({
                 首次 {formatDate(first.createdAt)}
               </span>
               <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>→</span>
-              <span style={{ fontSize: '0.74rem', color: '#ff70a6', fontWeight: 700 }}>
+              <span style={{ fontSize: '0.74rem', color: 'var(--accent-rose)', fontWeight: 700 }}>
                 最近 {formatDate(latest.createdAt)}
               </span>
               <span
@@ -368,7 +368,7 @@ export const RetestComparisonModal: React.FC<RetestComparisonModalProps> = ({
                   {latest.archetypeTitle || '—'}
                 </span>
                 {first.archetypeTitle && latest.archetypeTitle && first.archetypeTitle !== latest.archetypeTitle && (
-                  <span style={{ fontSize: '0.68rem', color: '#80f3ff', padding: '0.12rem 0.45rem', borderRadius: 8, background: 'rgba(128,243,255,0.12)' }}>
+                  <span style={{ fontSize: '0.68rem', color: '#9ec0b6', padding: '0.12rem 0.45rem', borderRadius: 8, background: 'rgba(158,192,182,0.12)' }}>
                     已变化
                   </span>
                 )}
@@ -415,8 +415,8 @@ export const RetestComparisonModal: React.FC<RetestComparisonModalProps> = ({
                         fontSize: '0.72rem',
                         padding: '0.2rem 0.55rem',
                         borderRadius: 10,
-                        background: 'rgba(45, 212, 191, 0.14)',
-                        border: '1px solid rgba(45, 212, 191, 0.3)',
+                        background: 'rgba(138,184,168, 0.14)',
+                        border: '1px solid rgba(138,184,168, 0.3)',
                         color: '#5eead4',
                       }}
                     >
@@ -432,7 +432,7 @@ export const RetestComparisonModal: React.FC<RetestComparisonModalProps> = ({
                         borderRadius: 10,
                         background: 'rgba(251, 191, 36, 0.1)',
                         border: '1px solid rgba(251, 191, 36, 0.25)',
-                        color: '#fbbf24',
+                        color: '#d9b578',
                         textDecoration: 'line-through',
                       }}
                     >

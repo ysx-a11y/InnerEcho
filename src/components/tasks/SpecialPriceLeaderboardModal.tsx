@@ -74,7 +74,7 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
             height: 26,
             borderRadius: '50%',
             background: 'linear-gradient(135deg, #ffd700, #ff8c00)',
-            color: '#1a0b22',
+            color: '#141216',
             fontWeight: 800,
             fontSize: '0.78rem',
             display: 'flex',
@@ -96,7 +96,7 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
             height: 26,
             borderRadius: '50%',
             background: 'linear-gradient(135deg, #e0e0e0, #9e9e9e)',
-            color: '#1a0b22',
+            color: '#141216',
             fontWeight: 800,
             fontSize: '0.78rem',
             display: 'flex',
@@ -164,7 +164,7 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
         alignItems: 'center',
         justifyContent: 'center',
         padding: '0.75rem',
-        background: 'rgba(10, 4, 15, 0.85)',
+        background: 'rgba(11,10,13,0.85)',
         backdropFilter: 'blur(14px)',
         WebkitBackdropFilter: 'blur(14px)',
         boxSizing: 'border-box',
@@ -180,9 +180,9 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
           display: 'flex',
           flexDirection: 'column',
           borderRadius: 22,
-          background: 'linear-gradient(145deg, rgba(28, 10, 36, 0.96) 0%, rgba(14, 5, 20, 0.98) 100%)',
-          border: '1px solid rgba(255, 112, 166, 0.35)',
-          boxShadow: '0 16px 48px rgba(0, 0, 0, 0.7), 0 0 24px rgba(255, 51, 119, 0.15)',
+          background: 'linear-gradient(145deg, rgba(20,17,22, 0.96) 0%, rgba(12,10,14, 0.98) 100%)',
+          border: '1px solid rgba(208, 168, 142, 0.35)',
+          boxShadow: '0 16px 48px rgba(0, 0, 0, 0.7), 0 0 24px rgba(223, 192, 138, 0.15)',
           overflow: 'hidden',
           boxSizing: 'border-box',
           position: 'relative',
@@ -213,7 +213,7 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
                 justifyContent: 'center',
               }}
             >
-              <Crown size={16} color="#ffd180" />
+              <Crown size={16} color="var(--accent-gold)" />
             </span>
             <div>
               <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#fff', margin: 0, lineHeight: 1.2 }}>
@@ -257,7 +257,7 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
           }}
         >
           {loading && items.length === 0 ? (
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '3rem 0', color: '#ff70a6', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '3rem 0', color: 'var(--accent-rose)', gap: '0.5rem' }}>
               <Loader2 size={20} className="animate-spin" />
               <span style={{ fontSize: '0.85rem' }}>{loadingText}</span>
             </div>
@@ -267,7 +267,7 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
             </div>
           ) : items.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--text-muted)' }}>
-              <Sparkles size={28} color="#ff70a6" style={{ margin: '0 auto 0.5rem', opacity: 0.6 }} />
+              <Sparkles size={28} color="var(--accent-rose)" style={{ margin: '0 auto 0.5rem', opacity: 0.6 }} />
               <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>暂无上榜记录</div>
               <div style={{ fontSize: '0.72rem', marginTop: 4 }}>抢先提交自评，成为全网第一位霸榜先锋！</div>
             </div>
@@ -281,10 +281,10 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
                     borderRadius: 14,
                     padding: '0.75rem 0.9rem',
                     background: isMe
-                      ? 'linear-gradient(135deg, rgba(255, 112, 166, 0.12) 0%, rgba(255, 209, 128, 0.08) 100%)'
+                      ? 'linear-gradient(135deg, rgba(208, 168, 142, 0.12) 0%, rgba(255, 209, 128, 0.08) 100%)'
                       : 'rgba(255, 255, 255, 0.03)',
                     border: isMe
-                      ? '1px solid rgba(255, 112, 166, 0.4)'
+                      ? '1px solid rgba(208, 168, 142, 0.4)'
                       : '1px solid rgba(255, 255, 255, 0.06)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -301,7 +301,7 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
                         style={{
                           fontSize: '0.85rem',
                           fontWeight: 700,
-                          color: isMe ? '#ff70a6' : '#fff',
+                          color: isMe ? 'var(--accent-rose)' : '#fff',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
@@ -310,7 +310,7 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
                       >
                         {item.nickname}
                         {isMe && (
-                          <span style={{ fontSize: '0.65rem', marginLeft: 4, color: '#ffd180', fontWeight: 600 }}>
+                          <span style={{ fontSize: '0.65rem', marginLeft: 4, color: 'var(--accent-gold)', fontWeight: 600 }}>
                             (我)
                           </span>
                         )}
@@ -318,7 +318,7 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexShrink: 0 }}>
-                      <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#ffd180' }}>
+                      <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--accent-gold)' }}>
                         {formatPrice(item.price)}
                       </span>
                     </div>
@@ -333,7 +333,7 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
                       background: 'rgba(0, 0, 0, 0.25)',
                       padding: '0.45rem 0.65rem',
                       borderRadius: 10,
-                      borderLeft: '2px solid rgba(255, 112, 166, 0.4)',
+                      borderLeft: '2px solid rgba(208, 168, 142, 0.4)',
                       wordBreak: 'break-word',
                       overflowWrap: 'break-word',
                     }}
@@ -344,7 +344,7 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
                   {/* Bottom vote action bar */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 }}>
                     <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
-                      净获赞: <b style={{ color: item.netScore >= 0 ? '#80f3ff' : '#ff70a6' }}>{item.netScore > 0 ? `+${item.netScore}` : item.netScore}</b>
+                      净获赞: <b style={{ color: item.netScore >= 0 ? '#9ec0b6' : 'var(--accent-rose)' }}>{item.netScore > 0 ? `+${item.netScore}` : item.netScore}</b>
                     </span>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
@@ -353,9 +353,9 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
                         type="button"
                         onClick={() => onVote(item.id, 'up')}
                         style={{
-                          background: item.userVote === 'up' ? 'rgba(128, 243, 255, 0.22)' : 'rgba(255, 255, 255, 0.05)',
-                          border: item.userVote === 'up' ? '1px solid #80f3ff' : '1px solid rgba(255, 255, 255, 0.1)',
-                          color: item.userVote === 'up' ? '#80f3ff' : 'var(--text-secondary)',
+                          background: item.userVote === 'up' ? 'rgba(158,192,182, 0.22)' : 'rgba(255, 255, 255, 0.05)',
+                          border: item.userVote === 'up' ? '1px solid #9ec0b6' : '1px solid rgba(255, 255, 255, 0.1)',
+                          color: item.userVote === 'up' ? '#9ec0b6' : 'var(--text-secondary)',
                           borderRadius: 8,
                           padding: '0.2rem 0.45rem',
                           fontSize: '0.68rem',
@@ -376,9 +376,9 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
                         type="button"
                         onClick={() => onVote(item.id, 'down')}
                         style={{
-                          background: item.userVote === 'down' ? 'rgba(255, 112, 166, 0.22)' : 'rgba(255, 255, 255, 0.05)',
-                          border: item.userVote === 'down' ? '1px solid #ff70a6' : '1px solid rgba(255, 255, 255, 0.1)',
-                          color: item.userVote === 'down' ? '#ff70a6' : 'var(--text-secondary)',
+                          background: item.userVote === 'down' ? 'rgba(208, 168, 142, 0.22)' : 'rgba(255, 255, 255, 0.05)',
+                          border: item.userVote === 'down' ? '1px solid var(--accent-rose)' : '1px solid rgba(255, 255, 255, 0.1)',
+                          color: item.userVote === 'down' ? 'var(--accent-rose)' : 'var(--text-secondary)',
                           borderRadius: 8,
                           padding: '0.2rem 0.45rem',
                           fontSize: '0.68rem',
@@ -405,8 +405,8 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
         <div
           style={{
             padding: '0.75rem 1rem',
-            background: 'rgba(10, 4, 15, 0.95)',
-            borderTop: '1px solid rgba(255, 112, 166, 0.2)',
+            background: 'rgba(11,10,13,0.95)',
+            borderTop: '1px solid rgba(208, 168, 142, 0.2)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -418,16 +418,16 @@ export const SpecialPriceLeaderboardModal: React.FC<SpecialPriceLeaderboardModal
           {myStatus && myStatus.hasSubmitted ? (
             <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
               <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <Award size={13} color="#ffd180" />
-                <span>你的排名：第 <b style={{ color: '#ffd180', fontSize: '0.85rem' }}>{myStatus.rank}</b> 名</span>
+                <Award size={13} color="var(--accent-gold)" />
+                <span>你的排名：第 <b style={{ color: 'var(--accent-gold)', fontSize: '0.85rem' }}>{myStatus.rank}</b> 名</span>
               </div>
               <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                {priceLabel}：<b style={{ color: '#ffd180' }}>{formatPrice(myStatus.price || 0)}</b> ｜ 净获赞：<b style={{ color: '#80f3ff' }}>{myStatus.netScore > 0 ? `+${myStatus.netScore}` : myStatus.netScore}</b>
+                {priceLabel}：<b style={{ color: 'var(--accent-gold)' }}>{formatPrice(myStatus.price || 0)}</b> ｜ 净获赞：<b style={{ color: '#9ec0b6' }}>{myStatus.netScore > 0 ? `+${myStatus.netScore}` : myStatus.netScore}</b>
               </div>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#ff70a6' }}>
+              <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--accent-rose)' }}>
                 {unsubmittedText}
               </div>
               <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)' }}>

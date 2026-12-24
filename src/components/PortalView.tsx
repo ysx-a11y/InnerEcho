@@ -14,9 +14,19 @@ import { PortalHeaderBar } from './portal/PortalHeaderBar';
 import { PortalUserCard } from './portal/PortalUserCard';
 import { PortalFeaturedBanks } from './portal/PortalFeaturedBanks';
 import { PortalShortcuts } from './portal/PortalShortcuts';
+import { PortalMiniGamesStrip } from './portal/PortalMiniGamesStrip';
 
-// 登录弹窗按需加载：点登录/注册才拉取
+// 登录弹窗与小游戏浮层按需加载
 const AuthModal = React.lazy(() => import('./AuthModal').then((m) => ({ default: m.AuthModal })));
+const QuickChoiceGameModal = React.lazy(() =>
+  import('./minigames/QuickChoiceGameModal').then((m) => ({ default: m.QuickChoiceGameModal }))
+);
+const DailyDrawGameModal = React.lazy(() =>
+  import('./minigames/DailyDrawGameModal').then((m) => ({ default: m.DailyDrawGameModal }))
+);
+const MidnightContractModal = React.lazy(() =>
+  import('./minigames/MidnightContractModal').then((m) => ({ default: m.MidnightContractModal }))
+);
 
 interface PortalViewProps {
   /** 第一层：前往基础信息登记 */
@@ -75,6 +85,9 @@ export const PortalView: React.FC<PortalViewProps> = ({
   const [authMode, setAuthMode] = useState<'login' | 'register' | null>(null);
   const [mailboxOpen, setMailboxOpen] = useState(false);
   const [hasUnreadMail, setHasUnreadMail] = useState(false);
+  const [quickChoiceOpen, setQuickChoiceOpen] = useState(false);
+  const [dailyDrawOpen, setDailyDrawOpen] = useState(false);
+  const [contractOpen, setContractOpen] = useState(false);
 
   React.useEffect(() => {
     let isMounted = true;
@@ -161,6 +174,13 @@ export const PortalView: React.FC<PortalViewProps> = ({
         sealedPersonaCount={sealedPersonaCount}
       />
 
+      {/* 轻量横滑小游戏入口条（方案 A：不挤占首屏，点开即全屏沉浸） */}
+      <PortalMiniGamesStrip
+        onOpenContract={() => setContractOpen(true)}
+        onOpenQuickChoice={() => setQuickChoiceOpen(true)}
+        onOpenDailyDraw={() => setDailyDrawOpen(true)}
+      />
+
       {/* 第二层：精选三大爆款特辑题库 */}
       <PortalFeaturedBanks
         completedBankIds={completedBankIds}
@@ -216,8 +236,8 @@ export const PortalView: React.FC<PortalViewProps> = ({
             className="floating-mailbox-btn"
             title="投递回响或建言（1v1 私密）"
           >
-            <Mail size={13} color="#ff70a6" />
-            <span style={{ letterSpacing: '0.02em', color: '#ffb3d1' }}>暗室信箱</span>
+            <Mail size={13} color="var(--accent-rose)" />
+            <span style={{ letterSpacing: '0.02em', color: '#e6d3b3' }}>暗室信箱</span>
           </button>
           {hasUnreadMail && (
             <span
@@ -228,8 +248,8 @@ export const PortalView: React.FC<PortalViewProps> = ({
                 width: 8,
                 height: 8,
                 borderRadius: '50%',
-                background: '#ff70a6',
-                boxShadow: '0 0 8px #ff70a6',
+                background: 'var(--accent-rose)',
+                boxShadow: '0 0 8px var(--accent-rose)',
                 pointerEvents: 'none',
               }}
             />
@@ -244,6 +264,30 @@ export const PortalView: React.FC<PortalViewProps> = ({
         onMessagesRead={() => setHasUnreadMail(false)}
         userNickname={basicInfo?.nickname}
       />
+
+      {/* 小游戏全屏浮层（按需懒加载） */}
+      <Suspense fallback={null}>
+        {quickChoiceOpen && (
+          <QuickChoiceGameModal
+            isOpen={quickChoiceOpen}
+            onClose={() => setQuickChoiceOpen(false)}
+            onExploreBanks={handleBanksClick}
+          />
+        )}
+        {dailyDrawOpen && (
+          <DailyDrawGameModal
+            isOpen={dailyDrawOpen}
+            onClose={() => setDailyDrawOpen(false)}
+          />
+        )}
+        {contractOpen && (
+          <MidnightContractModal
+            isOpen={contractOpen}
+            onClose={() => setContractOpen(false)}
+            userNickname={basicInfo?.nickname}
+          />
+        )}
+      </Suspense>
     </div>
   );
 };

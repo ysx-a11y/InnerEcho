@@ -14,8 +14,8 @@ export const AudioWaveformVisualizer: React.FC<AudioWaveformVisualizerProps> = (
   isActive,
   height = 28,
   barCount = 20,
-  primaryColor = '#ff3377',
-  secondaryColor = '#80f3ff',
+  primaryColor = 'var(--accent-pink)',
+  secondaryColor = '#9ec0b6',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -41,7 +41,7 @@ export const AudioWaveformVisualizer: React.FC<AudioWaveformVisualizerProps> = (
 
     if (stream) {
       try {
-        const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+        const AudioCtx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         const analyser = ctx.createAnalyser();
@@ -72,7 +72,7 @@ export const AudioWaveformVisualizer: React.FC<AudioWaveformVisualizerProps> = (
 
           const gradient = canvasCtx.createLinearGradient(0, 0, w, 0);
           gradient.addColorStop(0, primaryColor);
-          gradient.addColorStop(0.5, '#c084fc');
+          gradient.addColorStop(0.5, 'var(--accent-purple)');
           gradient.addColorStop(1, secondaryColor);
 
           canvasCtx.fillStyle = gradient;
@@ -120,7 +120,7 @@ export const AudioWaveformVisualizer: React.FC<AudioWaveformVisualizerProps> = (
         const barWidth = Math.max(2, step * 0.55);
         const gradient = canvasCtx.createLinearGradient(0, 0, w, 0);
         gradient.addColorStop(0, primaryColor);
-        gradient.addColorStop(0.5, '#c084fc');
+        gradient.addColorStop(0.5, 'var(--accent-purple)');
         gradient.addColorStop(1, secondaryColor);
         canvasCtx.fillStyle = gradient;
         canvasCtx.shadowBlur = 6;

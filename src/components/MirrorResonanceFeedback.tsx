@@ -42,7 +42,7 @@ export const MirrorResonanceFeedback: React.FC<MirrorResonanceFeedbackProps> = (
   dossierId,
   initialLevel,
   initialText,
-  accentColor = '#ff70a6',
+  accentColor = 'var(--accent-rose)',
 }) => {
   const [selectedLevel, setSelectedLevel] = useState<ResonanceLevel | null>(initialLevel || null);
   const [customText, setCustomText] = useState(initialText || '');
@@ -137,9 +137,9 @@ export const MirrorResonanceFeedback: React.FC<MirrorResonanceFeedbackProps> = (
         margin: '1.25rem auto 0',
         padding: 'clamp(1rem, 3.5vw, 1.4rem)',
         borderRadius: 18,
-        background: 'linear-gradient(145deg, rgba(22, 10, 30, 0.95) 0%, rgba(12, 5, 18, 0.98) 100%)',
-        border: '1px solid rgba(255, 112, 166, 0.25)',
-        boxShadow: '0 12px 36px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 112, 166, 0.08)',
+        background: 'linear-gradient(145deg, rgba(20,18,22,0.95) 0%, rgba(16,15,18,0.98) 100%)',
+        border: '1px solid rgba(208, 168, 142, 0.25)',
+        boxShadow: '0 12px 36px rgba(0, 0, 0, 0.6), 0 0 20px rgba(208, 168, 142, 0.08)',
         boxSizing: 'border-box',
         wordBreak: 'break-word',
         overflowWrap: 'break-word',
@@ -156,8 +156,8 @@ export const MirrorResonanceFeedback: React.FC<MirrorResonanceFeedbackProps> = (
               width: 26,
               height: 26,
               borderRadius: '50%',
-              background: 'rgba(255, 112, 166, 0.15)',
-              border: '1px solid rgba(255, 112, 166, 0.3)',
+              background: 'rgba(208, 168, 142, 0.15)',
+              border: '1px solid rgba(208, 168, 142, 0.3)',
               color: accentColor,
             }}
           >
@@ -169,7 +169,7 @@ export const MirrorResonanceFeedback: React.FC<MirrorResonanceFeedbackProps> = (
         </div>
 
         {submitted && (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.72rem', color: '#80f3ff', fontWeight: 600 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.72rem', color: '#9ec0b6', fontWeight: 600 }}>
             <CheckCircle2 size={12} />
             <span>暗面已印记</span>
           </div>
@@ -182,9 +182,9 @@ export const MirrorResonanceFeedback: React.FC<MirrorResonanceFeedbackProps> = (
             marginTop: '0.75rem',
             padding: '0.55rem 0.75rem',
             borderRadius: 10,
-            background: 'rgba(255, 51, 119, 0.08)',
-            border: '1px solid rgba(255, 51, 119, 0.35)',
-            color: '#ff70a6',
+            background: 'rgba(223, 192, 138, 0.08)',
+            border: '1px solid rgba(223, 192, 138, 0.35)',
+            color: 'var(--accent-rose)',
             fontSize: '0.72rem',
             fontWeight: 600,
             lineHeight: 1.45,
@@ -227,12 +227,12 @@ export const MirrorResonanceFeedback: React.FC<MirrorResonanceFeedbackProps> = (
                 minHeight: 58,
                 borderRadius: 12,
                 background: isSelected
-                  ? 'linear-gradient(135deg, rgba(255, 112, 166, 0.25) 0%, rgba(170, 38, 218, 0.25) 100%)'
+                  ? 'linear-gradient(135deg, rgba(208, 168, 142, 0.25) 0%, rgba(186, 176, 192, 0.25) 100%)'
                   : 'rgba(255, 255, 255, 0.03)',
                 border: isSelected
-                  ? '1px solid rgba(255, 112, 166, 0.6)'
+                  ? '1px solid rgba(208, 168, 142, 0.6)'
                   : '1px solid rgba(255, 255, 255, 0.08)',
-                boxShadow: isSelected ? '0 0 16px rgba(255, 112, 166, 0.25)' : 'none',
+                boxShadow: isSelected ? '0 0 16px rgba(208, 168, 142, 0.25)' : 'none',
                 cursor: 'pointer',
                 textAlign: 'left',
                 transition: 'all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
@@ -283,8 +283,8 @@ export const MirrorResonanceFeedback: React.FC<MirrorResonanceFeedbackProps> = (
                 minHeight: 84,
                 padding: '0.75rem 0.85rem',
                 borderRadius: 12,
-                background: 'rgba(10, 4, 15, 0.85)',
-                border: '1px solid rgba(255, 112, 166, 0.35)',
+                background: 'rgba(11,10,13,0.85)',
+                border: '1px solid rgba(208, 168, 142, 0.35)',
                 color: '#fff',
                 fontSize: '0.78rem',
                 lineHeight: 1.55,
@@ -294,8 +294,8 @@ export const MirrorResonanceFeedback: React.FC<MirrorResonanceFeedbackProps> = (
                 fontFamily: 'inherit',
                 transition: 'border-color 0.2s ease',
               }}
-              onFocus={(e) => (e.target.style.borderColor = 'rgba(255, 112, 166, 0.7)')}
-              onBlur={(e) => (e.target.style.borderColor = 'rgba(255, 112, 166, 0.35)')}
+              onFocus={(e) => (e.target.style.borderColor = 'rgba(208, 168, 142, 0.7)')}
+              onBlur={(e) => (e.target.style.borderColor = 'rgba(208, 168, 142, 0.35)')}
             />
             <div
               style={{
@@ -303,7 +303,7 @@ export const MirrorResonanceFeedback: React.FC<MirrorResonanceFeedbackProps> = (
                 right: '0.65rem',
                 bottom: '0.65rem',
                 fontSize: '0.64rem',
-                color: customText.length >= 280 ? '#ff3377' : '#8d879e',
+                color: customText.length >= 280 ? 'var(--accent-pink)' : '#8d879e',
                 pointerEvents: 'none',
               }}
             >
@@ -322,7 +322,7 @@ export const MirrorResonanceFeedback: React.FC<MirrorResonanceFeedbackProps> = (
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.66rem', color: '#8d879e' }}>
-              <Shield size={11} color="#80f3ff" />
+              <Shield size={11} color="#9ec0b6" />
               <span>端到端私密封存 · 仅作暗面共振</span>
             </div>
 
@@ -337,7 +337,7 @@ export const MirrorResonanceFeedback: React.FC<MirrorResonanceFeedbackProps> = (
                 borderRadius: 999,
                 background: submitted && !isSubmitting
                   ? 'linear-gradient(135deg, #059669 0%, #10b981 100%)'
-                  : 'linear-gradient(135deg, #aa26da 0%, #ff70a6 100%)',
+                  : 'linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-rose) 100%)',
                 border: 'none',
                 color: '#fff',
                 fontSize: '0.74rem',
@@ -345,7 +345,7 @@ export const MirrorResonanceFeedback: React.FC<MirrorResonanceFeedbackProps> = (
                 cursor: 'pointer',
                 boxShadow: submitted
                   ? '0 4px 14px rgba(16, 185, 129, 0.3)'
-                  : '0 4px 14px rgba(255, 112, 166, 0.3)',
+                  : '0 4px 14px rgba(208, 168, 142, 0.3)',
                 transition: 'all 0.2s ease',
                 opacity: isSubmitting ? 0.7 : 1,
               }}

@@ -15,7 +15,7 @@ export interface AppModalsHostProps {
   onCloseQuickProfile: () => void;
   onConfirmQuickProfile: (profile: { nickname: string; gender: string; age: string }) => void | Promise<void>;
   dossierData: FullDossierData;
-  dossierSealState: { isOpen: boolean; payload?: any; bankId?: string | null; scores?: any };
+  dossierSealState: { isOpen: boolean; payload?: import('../types/quizEngine').DynamicQuizPayload | null; bankId?: string | null; scores?: Record<string, number> | null };
   onConfirmDossierSeal: (sealData: ChapterOneData) => void;
   onCancelDossierSeal: () => void;
   retestBank: { bankId: string; bankTitle: string } | null;

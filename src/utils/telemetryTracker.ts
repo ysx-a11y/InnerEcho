@@ -62,8 +62,9 @@ class TelemetryTracker {
   constructor() {
     this.onTouchStart = (e: TouchEvent) => {
       this.touchStartTime = Date.now();
-      if (e.touches && e.touches[0] && typeof (e.touches[0] as any).force === 'number') {
-        const force = (e.touches[0] as any).force;
+      const firstTouch = e.touches?.[0] as (Touch & { force?: number }) | undefined;
+      if (firstTouch && typeof firstTouch.force === 'number') {
+        const force = firstTouch.force;
         if (force > 0) this.touchForces.push(force);
       }
     };

@@ -118,7 +118,7 @@ export function TaskCompletionModal({
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(10, 4, 15, 0.55)',
+        background: 'rgba(11,10,13,0.55)',
         backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
@@ -143,7 +143,7 @@ export function TaskCompletionModal({
           maxWidth: 390,
           padding: '1.25rem',
           border: `1px solid ${level.color}40`,
-          background: '#1c0a24',
+          background: '#161318',
           boxShadow: '0 15px 40px rgba(0,0,0,0.6)',
           borderRadius: 20,
           position: 'relative',
@@ -206,9 +206,9 @@ export function TaskCompletionModal({
               borderRadius: '4px',
               fontSize: '0.62rem',
               fontWeight: 700,
-              background: 'rgba(255, 112, 166, 0.15)',
-              border: '1px solid rgba(255, 112, 166, 0.4)',
-              color: '#ff70a6',
+              background: 'rgba(208, 168, 142, 0.15)',
+              border: '1px solid rgba(208, 168, 142, 0.4)',
+              color: 'var(--accent-rose)',
             }}>
               🎙️ 必录语音成果
             </span>
@@ -229,7 +229,7 @@ export function TaskCompletionModal({
                 {task.requireAudio ? '成果记录（录制语音并写下感受）：' : '成果记录（写下文字，可配合录音/上传）：'}
               </label>
               {task.requireAudio && (
-                <span style={{ fontSize: '0.66rem', fontWeight: 700, color: hasAudioAttachment ? '#4fd1a1' : '#ff70a6' }}>
+                <span style={{ fontSize: '0.66rem', fontWeight: 700, color: hasAudioAttachment ? '#4fd1a1' : 'var(--accent-rose)' }}>
                   {hasAudioAttachment ? '✓ 语音已就绪' : '⚠️ 需录制语音'}
                 </span>
               )}
@@ -237,7 +237,7 @@ export function TaskCompletionModal({
             
             <div style={{
               borderRadius: 14,
-              background: 'rgba(18, 6, 24, 0.45)',
+              background: 'rgba(18, 16, 20, 0.45)',
               border: `1px solid ${level.color}30`,
               padding: '0.75rem',
               display: 'flex',
@@ -324,7 +324,7 @@ export function TaskCompletionModal({
                 fontSize: '0.82rem',
                 borderRadius: 12,
                 fontWeight: 700,
-                background: `linear-gradient(135deg, ${level.color} 0%, #ff3377 100%)`,
+                background: `linear-gradient(135deg, ${level.color} 0%, var(--accent-pink) 100%)`,
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',

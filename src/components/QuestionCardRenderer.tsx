@@ -74,7 +74,7 @@ export const QuestionCardRenderer: React.FC<QuestionCardRendererProps> = ({
             <div
               style={{
                 background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid rgba(255, 112, 166, 0.15)',
+                border: '1px solid rgba(208, 168, 142, 0.15)',
                 borderRadius: 16,
                 padding: '0.75rem 1.1rem 0.65rem',
                 position: 'relative',
@@ -94,10 +94,10 @@ export const QuestionCardRenderer: React.FC<QuestionCardRendererProps> = ({
                   fontWeight: 600,
                 }}
               >
-                <span style={{ color: selectedOptionIds.length > 0 && question.options[0] && selectedOptionIds.includes(question.options[0].id) ? '#ff70a6' : 'var(--text-muted)', transition: 'color 0.5s ease' }}>
+                <span style={{ color: selectedOptionIds.length > 0 && question.options[0] && selectedOptionIds.includes(question.options[0].id) ? 'var(--accent-rose)' : 'var(--text-muted)', transition: 'color 0.5s ease' }}>
                   ← {question.options[0]?.text || '不同意'}
                 </span>
-                <span style={{ color: selectedOptionIds.length > 0 && question.options[question.options.length - 1] && selectedOptionIds.includes(question.options[question.options.length - 1].id) ? '#ff70a6' : 'var(--text-muted)', transition: 'color 0.5s ease' }}>
+                <span style={{ color: selectedOptionIds.length > 0 && question.options[question.options.length - 1] && selectedOptionIds.includes(question.options[question.options.length - 1].id) ? 'var(--accent-rose)' : 'var(--text-muted)', transition: 'color 0.5s ease' }}>
                   {question.options[question.options.length - 1]?.text || '强烈同意'} →
                 </span>
               </div>
@@ -124,7 +124,7 @@ export const QuestionCardRenderer: React.FC<QuestionCardRendererProps> = ({
                       left: '8px',
                       right: '8px',
                       height: '2px',
-                      background: 'linear-gradient(90deg, rgba(255, 112, 166, 0.2) 0%, rgba(255, 112, 166, 0.6) 50%, rgba(255, 112, 166, 0.2) 100%)',
+                      background: 'linear-gradient(90deg, rgba(208, 168, 142, 0.2) 0%, rgba(208, 168, 142, 0.6) 50%, rgba(208, 168, 142, 0.2) 100%)',
                       zIndex: 1,
                       pointerEvents: 'none',
                     }}
@@ -156,11 +156,11 @@ export const QuestionCardRenderer: React.FC<QuestionCardRendererProps> = ({
                             height: isSelected ? 22 : 14,
                             borderRadius: '50%',
                             background: isSelected
-                              ? 'linear-gradient(135deg, #ff3377 0%, #ff70a6 100%)'
+                              ? 'linear-gradient(135deg, var(--accent-pink) 0%, var(--accent-rose) 100%)'
                               : 'rgba(255, 255, 255, 0.05)',
                             border: isSelected ? '1.5px solid #ffffff' : '1px solid rgba(255, 255, 255, 0.12)',
                             boxShadow: isSelected
-                              ? '0 0 18px rgba(255, 112, 166, 0.75)'
+                              ? '0 0 18px rgba(208, 168, 142, 0.75)'
                               : 'none',
                             display: 'flex',
                             alignItems: 'center',
@@ -204,7 +204,7 @@ export const QuestionCardRenderer: React.FC<QuestionCardRendererProps> = ({
                           style={{
                             fontSize: '0.74rem',
                             fontWeight: isSelected ? 700 : 500,
-                            color: isSelected ? '#ff70a6' : 'var(--text-muted)',
+                            color: isSelected ? 'var(--accent-rose)' : 'var(--text-muted)',
                             transition: 'color 0.5s cubic-bezier(0.25, 1, 0.5, 1)',
                             whiteSpace: 'nowrap',
                           }}
@@ -236,7 +236,7 @@ export const QuestionCardRenderer: React.FC<QuestionCardRendererProps> = ({
                     }}
                   >
                     <span>{opt.text}</span>
-                    {isSelected && <Check size={16} strokeWidth={2.5} color="#ff3377" style={{ flexShrink: 0 }} />}
+                    {isSelected && <Check size={16} strokeWidth={2.5} color="var(--accent-pink)" style={{ flexShrink: 0 }} />}
                   </button>
                 );
               })}
@@ -260,9 +260,9 @@ export const QuestionCardRenderer: React.FC<QuestionCardRendererProps> = ({
                   type="button"
                   onClick={() => handleMultipleToggle(opt.id)}
                   style={{
-                    background: isSelected ? 'rgba(225, 0, 255, 0.22)' : 'rgba(255, 255, 255, 0.04)',
-                    border: `1.5px solid ${isSelected ? '#e100ff' : 'rgba(255, 255, 255, 0.1)'}`,
-                    color: isSelected ? '#e100ff' : 'var(--text-secondary)',
+                    background: isSelected ? 'rgba(223, 192, 138, 0.22)' : 'rgba(255, 255, 255, 0.04)',
+                    border: `1.5px solid ${isSelected ? 'var(--accent-magenta)' : 'rgba(255, 255, 255, 0.1)'}`,
+                    color: isSelected ? 'var(--accent-magenta)' : 'var(--text-secondary)',
                     padding: '0.68rem 1.2rem',
                     borderRadius: 20,
                     fontSize: '0.84rem',
@@ -316,7 +316,7 @@ export const QuestionCardRenderer: React.FC<QuestionCardRendererProps> = ({
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#ff70a6',
+                  color: 'var(--accent-rose)',
                   fontSize: '0.76rem',
                   display: 'flex',
                   alignItems: 'center',

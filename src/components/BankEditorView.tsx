@@ -38,7 +38,7 @@ export const BankEditorView: React.FC<BankEditorViewProps> = ({
   const [subtitle, setSubtitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<'scientific' | 'direct' | 'scenario' | 'preference'>('direct');
-  const [badgeColor, setBadgeColor] = useState('#9333ea');
+  const [badgeColor, setBadgeColor] = useState('#b89c72');
   const [estimatedMinutes, setEstimatedMinutes] = useState<number | ''>('');
 
   // 题目列表
@@ -62,7 +62,7 @@ export const BankEditorView: React.FC<BankEditorViewProps> = ({
         setSubtitle(draft.subtitle ?? '');
         setDescription(draft.description ?? '');
         setCategory(draft.category ?? 'direct');
-        setBadgeColor(draft.badgeColor ?? '#9333ea');
+        setBadgeColor(draft.badgeColor ?? '#b89c72');
         setEstimatedMinutes(draft.estimatedMinutes ?? '');
         setQuestions(draft.questions ?? []);
       }
@@ -80,7 +80,7 @@ export const BankEditorView: React.FC<BankEditorViewProps> = ({
         setSubtitle(bank.subtitle);
         setDescription(bank.description);
         setCategory(bank.category);
-        setBadgeColor(bank.badgeColor ?? '#9333ea');
+        setBadgeColor(bank.badgeColor ?? '#b89c72');
         setEstimatedMinutes(bank.estimatedMinutes ?? '');
         setQuestions(bank.questions ?? []);
         setIsPublished(bank.isPublished);
@@ -230,7 +230,7 @@ export const BankEditorView: React.FC<BankEditorViewProps> = ({
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '40vh' }}>
-        <Loader2 size={28} className="animate-spin" style={{ color: '#ff70a6' }} />
+        <Loader2 size={28} className="animate-spin" style={{ color: 'var(--accent-rose)' }} />
       </div>
     );
   }
@@ -325,7 +325,7 @@ export const BankEditorView: React.FC<BankEditorViewProps> = ({
 
       {/* 题库元数据 */}
       <div style={{ marginBottom: '1rem' }}>
-        <label style={labelStyle}>题库名称 <span style={{ color: '#ff70a6' }}>*</span></label>
+        <label style={labelStyle}>题库名称 <span style={{ color: 'var(--accent-rose)' }}>*</span></label>
         <input
           type="text"
           value={title}
@@ -421,7 +421,7 @@ export const BankEditorView: React.FC<BankEditorViewProps> = ({
             type="button"
             onClick={handleAddQuestion}
             style={{
-              background: 'linear-gradient(135deg, #ff70a6, #e100ff)',
+              background: 'linear-gradient(135deg, var(--accent-rose), var(--accent-magenta))',
               border: 'none', color: '#fff', padding: '0.5rem 0.95rem', borderRadius: 12,
               display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer',
               fontSize: '0.84rem', fontWeight: 600,
@@ -456,7 +456,7 @@ export const BankEditorView: React.FC<BankEditorViewProps> = ({
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.7rem' }}>
                   <span style={{
                     width: 26, height: 26, borderRadius: '50%', flexShrink: 0,
-                    background: 'rgba(255, 112, 166, 0.15)', color: '#ff70a6',
+                    background: 'rgba(208, 168, 142, 0.15)', color: 'var(--accent-rose)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: '0.78rem', fontWeight: 700, marginTop: 2,
                   }}>
@@ -524,7 +524,7 @@ export const BankEditorView: React.FC<BankEditorViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleEditQuestion(q, idx)}
-                      style={iconBtnStyle(false, '#ff70a6')}
+                      style={iconBtnStyle(false, 'var(--accent-rose)')}
                       title="编辑"
                     >
                       <Edit3 size={14} />
@@ -591,7 +591,7 @@ export const BankEditorView: React.FC<BankEditorViewProps> = ({
             onClick={handlePublish}
             disabled={publishing}
             style={{
-              background: 'linear-gradient(135deg, #ff70a6, #e100ff)',
+              background: 'linear-gradient(135deg, var(--accent-rose), var(--accent-magenta))',
               border: 'none', color: '#fff',
               padding: '0.55rem 1.1rem', borderRadius: 12, cursor: publishing ? 'not-allowed' : 'pointer',
               display: 'flex', alignItems: 'center', gap: '0.35rem',
@@ -654,8 +654,8 @@ function typeLabel(t: QuestionType): string {
 
 function typeColor(t: QuestionType): { bg: string; fg: string } {
   switch (t) {
-    case 'single_choice': return { bg: 'rgba(255, 112, 166, 0.15)', fg: '#ff70a6' };
-    case 'multiple_choice': return { bg: 'rgba(225, 0, 255, 0.15)', fg: '#e100ff' };
+    case 'single_choice': return { bg: 'rgba(208, 168, 142, 0.15)', fg: 'var(--accent-rose)' };
+    case 'multiple_choice': return { bg: 'rgba(223, 192, 138, 0.15)', fg: 'var(--accent-magenta)' };
     case 'open_text': return { bg: 'rgba(99, 102, 241, 0.15)', fg: '#6366f1' };
     case 'media_upload': return { bg: 'rgba(245, 158, 11, 0.15)', fg: '#f59e0b' };
   }

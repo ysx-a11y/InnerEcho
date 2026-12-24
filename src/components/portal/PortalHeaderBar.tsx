@@ -38,7 +38,7 @@ export const PortalHeaderBar: React.FC<PortalHeaderBarProps> = ({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
         <Sparkles size={14} stroke="url(#rose-magenta-gradient)" className="animate-icon-pulse" />
-        <span style={{ fontSize: '0.78rem', color: '#ff70a6', fontWeight: 600, letterSpacing: '0.05em' }}>
+        <span style={{ fontSize: '0.78rem', color: 'var(--accent-rose)', fontWeight: 600, letterSpacing: '0.05em' }}>
           镜界自白 · 极密卷宗
         </span>
       </div>
@@ -48,8 +48,8 @@ export const PortalHeaderBar: React.FC<PortalHeaderBarProps> = ({
           type="button"
           onClick={onOpenPersonal || onContinue || onOpenBanks}
           style={{
-            background: 'rgba(255, 112, 166, 0.1)',
-            border: '1px solid rgba(255, 112, 166, 0.26)',
+            background: 'rgba(208, 168, 142, 0.1)',
+            border: '1px solid rgba(208, 168, 142, 0.26)',
             boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14)',
             borderRadius: 14,
             padding: '0.24rem 0.62rem',
@@ -116,7 +116,7 @@ export const PortalHeaderBar: React.FC<PortalHeaderBarProps> = ({
             onClick={onOpenAuth}
             style={{
               background: 'transparent',
-              border: '1px solid rgba(255, 112, 166, 0.25)',
+              border: '1px solid rgba(208, 168, 142, 0.25)',
               borderRadius: 14,
               padding: '0.22rem 0.55rem',
               minHeight: 28,

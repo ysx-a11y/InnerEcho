@@ -4,8 +4,8 @@
   "description": "以匿名反差人格问卷为主，探索支配臣服倾向与潜意识隐秘渴望，并在回声树洞留下匿名共鸣。",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#120716",
-  "theme_color": "#120716",
+  "background_color": "#0b0a0d",
+  "theme_color": "#0b0a0d",
   "icons": [
     {
       "src": "/icon-192.png",

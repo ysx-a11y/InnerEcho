@@ -77,3 +77,8 @@ skills-lock.json
 
 # 运维审计留痕（reanchor 等，本地/服务端运行时生成）
 server/data/audit/
+
+# 本地性能压测与基准测试（脚本、日志与可执行文件，不入 Git）
+.bench/
+*.log
+

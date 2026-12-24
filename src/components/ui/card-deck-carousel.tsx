@@ -106,9 +106,9 @@ function paintAmbientCard(seed: number, w = 800, h = 1000): string {
   if (!g) return ""
 
   const grad = g.createLinearGradient(0, 0, w, h)
-  grad.addColorStop(0, "#190824")
-  grad.addColorStop(0.45, "#0d0515")
-  grad.addColorStop(1, "#170a20")
+  grad.addColorStop(0, "#141216")
+  grad.addColorStop(0.45, "#100f12")
+  grad.addColorStop(1, "#141216")
   g.fillStyle = grad
   g.fillRect(0, 0, w, h)
 
@@ -116,8 +116,8 @@ function paintAmbientCard(seed: number, w = 800, h = 1000): string {
   const gx = w * (0.25 + r() * 0.5)
   const gy = h * (0.2 + r() * 0.4)
   const halo = g.createRadialGradient(gx, gy, 0, gx, gy, w * 0.55)
-  halo.addColorStop(0, "rgba(255, 112, 166, 0.28)")
-  halo.addColorStop(0.5, "rgba(170, 38, 218, 0.12)")
+  halo.addColorStop(0, "rgba(208, 168, 142, 0.28)")
+  halo.addColorStop(0.5, "rgba(186, 176, 192, 0.12)")
   halo.addColorStop(1, "rgba(0, 0, 0, 0)")
   g.fillStyle = halo
   g.fillRect(0, 0, w, h)
@@ -146,7 +146,7 @@ const CD_CSS = [
   ".cd-root{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,36px);overflow:hidden;background:var(--cd-bg);color:var(--cd-ink);outline:none;padding:12px 8px;box-sizing:border-box}",
   ".cd-root:focus-visible{box-shadow:inset 0 0 0 2px var(--cd-ink)}",
   ".cd-deck{position:relative;width:var(--cd-w);aspect-ratio:var(--cd-aspect);max-width:100%;max-height:calc(var(--cd-h) * .85);touch-action:pan-y}",
-  ".cd-card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#111217;border:1px solid rgba(255,112,166,0.25);box-shadow:0 1px 2px rgba(0,0,0,.15),0 30px 60px -30px rgba(0,0,0,.65);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s ease,filter .4s ease;will-change:transform}",
+  ".cd-card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#111217;border:1px solid rgba(208,168,142,0.25);box-shadow:0 1px 2px rgba(0,0,0,.15),0 30px 60px -30px rgba(0,0,0,.65);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s ease,filter .4s ease;will-change:transform}",
   ".cd-card[data-top='1']{cursor:grab}",
   ".cd-card[data-drag='1']{cursor:grabbing;transition:none}",
   ".cd-card[data-fly='1']{transition:transform .45s cubic-bezier(.3,.5,.3,1),opacity .45s ease}",

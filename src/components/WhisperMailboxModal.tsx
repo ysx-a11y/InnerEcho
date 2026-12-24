@@ -169,15 +169,15 @@ export const WhisperMailboxModal: React.FC<WhisperMailboxModalProps> = ({
           width: '100%',
           maxWidth: '540px',
           maxHeight: '90vh',
-          background: 'linear-gradient(145deg, #130d1e 0%, #0c0816 100%)',
-          border: '1px solid rgba(255, 112, 166, 0.28)',
+          background: 'linear-gradient(145deg, #141216 0%, #0f0e11 100%)',
+          border: '1px solid rgba(208, 168, 142, 0.28)',
           borderRadius: '20px',
           display: 'flex',
           flexDirection: 'column',
           position: 'relative',
           overflow: 'hidden',
           boxSizing: 'border-box',
-          boxShadow: '0 25px 70px rgba(0,0,0,0.85), 0 0 35px rgba(255, 112, 166, 0.12)',
+          boxShadow: '0 25px 70px rgba(0,0,0,0.85), 0 0 35px rgba(208, 168, 142, 0.12)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -198,14 +198,14 @@ export const WhisperMailboxModal: React.FC<WhisperMailboxModalProps> = ({
                 width: 34,
                 height: 34,
                 borderRadius: '50%',
-                background: 'rgba(255, 112, 166, 0.15)',
-                border: '1px solid rgba(255, 112, 166, 0.35)',
+                background: 'rgba(208, 168, 142, 0.15)',
+                border: '1px solid rgba(208, 168, 142, 0.35)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Mail size={17} color="#ff70a6" />
+              <Mail size={17} color="var(--accent-rose)" />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -270,9 +270,9 @@ export const WhisperMailboxModal: React.FC<WhisperMailboxModalProps> = ({
               flex: 1,
               padding: '0.5rem',
               borderRadius: 12,
-              border: activeTab === 'write' ? '1px solid rgba(255, 112, 166, 0.4)' : '1px solid transparent',
-              background: activeTab === 'write' ? 'rgba(255, 112, 166, 0.15)' : 'transparent',
-              color: activeTab === 'write' ? '#ff70a6' : 'rgba(255, 255, 255, 0.6)',
+              border: activeTab === 'write' ? '1px solid rgba(208, 168, 142, 0.4)' : '1px solid transparent',
+              background: activeTab === 'write' ? 'rgba(208, 168, 142, 0.15)' : 'transparent',
+              color: activeTab === 'write' ? 'var(--accent-rose)' : 'rgba(255, 255, 255, 0.6)',
               fontSize: '0.8rem',
               fontWeight: 700,
               cursor: 'pointer',
@@ -288,9 +288,9 @@ export const WhisperMailboxModal: React.FC<WhisperMailboxModalProps> = ({
               flex: 1,
               padding: '0.5rem',
               borderRadius: 12,
-              border: activeTab === 'history' ? '1px solid rgba(192, 132, 252, 0.4)' : '1px solid transparent',
-              background: activeTab === 'history' ? 'rgba(192, 132, 252, 0.15)' : 'transparent',
-              color: activeTab === 'history' ? '#c084fc' : 'rgba(255, 255, 255, 0.6)',
+              border: activeTab === 'history' ? '1px solid rgba(200, 194, 204, 0.4)' : '1px solid transparent',
+              background: activeTab === 'history' ? 'rgba(200, 194, 204, 0.15)' : 'transparent',
+              color: activeTab === 'history' ? 'var(--accent-purple)' : 'rgba(255, 255, 255, 0.6)',
               fontSize: '0.8rem',
               fontWeight: 700,
               cursor: 'pointer',
@@ -308,7 +308,7 @@ export const WhisperMailboxModal: React.FC<WhisperMailboxModalProps> = ({
                   fontSize: '0.65rem',
                   padding: '1px 6px',
                   borderRadius: 8,
-                  background: repliedCount > 0 ? 'rgba(255, 112, 166, 0.3)' : 'rgba(255, 255, 255, 0.15)',
+                  background: repliedCount > 0 ? 'rgba(208, 168, 142, 0.3)' : 'rgba(255, 255, 255, 0.15)',
                   color: '#fff',
                 }}
               >
@@ -333,8 +333,8 @@ export const WhisperMailboxModal: React.FC<WhisperMailboxModalProps> = ({
                 marginBottom: '1rem',
                 padding: '0.6rem 0.9rem',
                 borderRadius: 10,
-                background: 'rgba(255, 112, 166, 0.15)',
-                border: '1px solid rgba(255, 112, 166, 0.35)',
+                background: 'rgba(208, 168, 142, 0.15)',
+                border: '1px solid rgba(208, 168, 142, 0.35)',
                 color: '#fff',
                 fontSize: '0.78rem',
                 display: 'flex',
@@ -346,7 +346,7 @@ export const WhisperMailboxModal: React.FC<WhisperMailboxModalProps> = ({
               <button
                 type="button"
                 onClick={() => setToastMsg(null)}
-                style={{ background: 'none', border: 'none', color: '#ff70a6', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: 'var(--accent-rose)', cursor: 'pointer' }}
               >
                 ✕
               </button>
@@ -369,9 +369,9 @@ export const WhisperMailboxModal: React.FC<WhisperMailboxModalProps> = ({
                       style={{
                         padding: '0.45rem 0.2rem',
                         borderRadius: 10,
-                        border: category === key ? '1px solid #ff70a6' : '1px solid rgba(255, 255, 255, 0.08)',
-                        background: category === key ? 'rgba(255, 112, 166, 0.18)' : 'rgba(255, 255, 255, 0.03)',
-                        color: category === key ? '#ff70a6' : 'rgba(255, 255, 255, 0.65)',
+                        border: category === key ? '1px solid var(--accent-rose)' : '1px solid rgba(255, 255, 255, 0.08)',
+                        background: category === key ? 'rgba(208, 168, 142, 0.18)' : 'rgba(255, 255, 255, 0.03)',
+                        color: category === key ? 'var(--accent-rose)' : 'rgba(255, 255, 255, 0.65)',
                         fontSize: '0.74rem',
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -418,7 +418,7 @@ export const WhisperMailboxModal: React.FC<WhisperMailboxModalProps> = ({
                     outline: 'none',
                     fontFamily: 'inherit',
                   }}
-                  onFocus={(e) => (e.currentTarget.style.borderColor = 'rgba(255, 112, 166, 0.5)')}
+                  onFocus={(e) => (e.currentTarget.style.borderColor = 'rgba(208, 168, 142, 0.5)')}
                   onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)')}
                 />
               </div>
@@ -508,9 +508,9 @@ export const WhisperMailboxModal: React.FC<WhisperMailboxModalProps> = ({
                           fontSize: '0.68rem',
                           padding: '2px 7px',
                           borderRadius: 8,
-                          background: 'rgba(255, 112, 166, 0.12)',
-                          color: '#ff70a6',
-                          border: '1px solid rgba(255, 112, 166, 0.25)',
+                          background: 'rgba(208, 168, 142, 0.12)',
+                          color: 'var(--accent-rose)',
+                          border: '1px solid rgba(208, 168, 142, 0.25)',
                         }}
                       >
                         {CATEGORY_MAP[item.category]?.icon} {CATEGORY_MAP[item.category]?.label || '建议'}
@@ -540,13 +540,13 @@ export const WhisperMailboxModal: React.FC<WhisperMailboxModalProps> = ({
                           marginTop: '0.3rem',
                           padding: '0.75rem 0.85rem',
                           borderRadius: 12,
-                          background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.12) 0%, rgba(255, 112, 166, 0.08) 100%)',
-                          border: '1px solid rgba(192, 132, 252, 0.35)',
+                          background: 'linear-gradient(135deg, rgba(200, 194, 204, 0.12) 0%, rgba(208, 168, 142, 0.08) 100%)',
+                          border: '1px solid rgba(200, 194, 204, 0.35)',
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-                          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#c084fc', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                            <Sparkles size={12} color="#c084fc" />
+                          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-purple)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                            <Sparkles size={12} color="var(--accent-purple)" />
                             <span>专属回音</span>
                           </span>
                           {item.repliedAt && (

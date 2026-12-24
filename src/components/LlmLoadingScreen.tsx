@@ -102,12 +102,12 @@ export const LlmLoadingScreen: React.FC<LlmLoadingScreenProps> = ({ isReady, onC
       )}
       <style>{`
         @keyframes doubleHeartBeat {
-          0% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(255, 51, 119, 0.8)); }
-          14% { transform: scale(1.24); filter: drop-shadow(0 0 45px rgba(255, 51, 119, 0.98)); }
-          28% { transform: scale(1.04); filter: drop-shadow(0 0 22px rgba(255, 51, 119, 0.85)); }
-          42% { transform: scale(1.18); filter: drop-shadow(0 0 35px rgba(225, 0, 255, 0.92)); }
-          70% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(255, 51, 119, 0.8)); }
-          100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(255, 51, 119, 0.8)); }
+          0% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(223, 192, 138, 0.8)); }
+          14% { transform: scale(1.24); filter: drop-shadow(0 0 45px rgba(223, 192, 138, 0.98)); }
+          28% { transform: scale(1.04); filter: drop-shadow(0 0 22px rgba(223, 192, 138, 0.85)); }
+          42% { transform: scale(1.18); filter: drop-shadow(0 0 35px rgba(223, 192, 138, 0.92)); }
+          70% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(223, 192, 138, 0.8)); }
+          100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(223, 192, 138, 0.8)); }
         }
 
         @keyframes heartRingExpand {
@@ -135,8 +135,8 @@ export const LlmLoadingScreen: React.FC<LlmLoadingScreenProps> = ({ isReady, onC
             width: 100,
             height: 100,
             borderRadius: '50%',
-            border: '2px solid rgba(255, 51, 119, 0.65)',
-            boxShadow: '0 0 15px rgba(255, 51, 119, 0.4)',
+            border: '2px solid rgba(223, 192, 138, 0.65)',
+            boxShadow: '0 0 15px rgba(223, 192, 138, 0.4)',
             animation: 'heartRingExpand 1.5s infinite ease-out',
             pointerEvents: 'none',
             transformOrigin: 'center center',
@@ -148,8 +148,8 @@ export const LlmLoadingScreen: React.FC<LlmLoadingScreenProps> = ({ isReady, onC
             width: 100,
             height: 100,
             borderRadius: '50%',
-            border: '2px solid rgba(225, 0, 255, 0.45)',
-            boxShadow: '0 0 15px rgba(225, 0, 255, 0.3)',
+            border: '2px solid rgba(223, 192, 138, 0.45)',
+            boxShadow: '0 0 15px rgba(223, 192, 138, 0.3)',
             animation: 'heartRingExpand 1.5s infinite ease-out 0.5s',
             pointerEvents: 'none',
             transformOrigin: 'center center',
@@ -167,7 +167,7 @@ export const LlmLoadingScreen: React.FC<LlmLoadingScreenProps> = ({ isReady, onC
             zIndex: 2,
           }}
         >
-          <Heart size={92} strokeWidth={1.25} stroke="url(#rose-magenta-gradient)" fill="url(#rose-magenta-gradient)" style={{ filter: 'drop-shadow(0 0 35px rgba(255, 51, 119, 0.95))' }} />
+          <Heart size={92} strokeWidth={1.25} stroke="url(#rose-magenta-gradient)" fill="url(#rose-magenta-gradient)" style={{ filter: 'drop-shadow(0 0 35px rgba(223, 192, 138, 0.95))' }} />
         </div>
       </div>
 
@@ -179,9 +179,9 @@ export const LlmLoadingScreen: React.FC<LlmLoadingScreenProps> = ({ isReady, onC
           gap: '0.6rem',
           padding: '0.4rem 1.1rem',
           borderRadius: 20,
-          background: 'rgba(255, 51, 119, 0.14)',
-          border: '1px solid rgba(255, 112, 166, 0.35)',
-          color: '#ff70a6',
+          background: 'rgba(223, 192, 138, 0.14)',
+          border: '1px solid rgba(208, 168, 142, 0.35)',
+          color: 'var(--accent-rose)',
           fontSize: '0.85rem',
           fontWeight: 600,
           marginBottom: '1.25rem',
@@ -199,12 +199,12 @@ export const LlmLoadingScreen: React.FC<LlmLoadingScreenProps> = ({ isReady, onC
           maxWidth: 540,
           width: '100%',
           textAlign: 'center',
-          background: 'rgba(20, 8, 26, 0.88)',
+          background: 'rgba(18, 16, 20, 0.88)',
           borderRadius: 20,
           boxSizing: 'border-box',
         }}
       >
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.8rem', borderRadius: 20, background: 'rgba(225, 0, 255, 0.12)', border: '1px solid rgba(225, 0, 255, 0.3)', color: '#e100ff', fontSize: '0.78rem', fontWeight: 600, marginBottom: '1.1rem' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.8rem', borderRadius: 20, background: 'rgba(223, 192, 138, 0.12)', border: '1px solid rgba(223, 192, 138, 0.3)', color: 'var(--accent-magenta)', fontSize: '0.78rem', fontWeight: 600, marginBottom: '1.1rem' }}>
           <Sparkles size={14} strokeWidth={1.5} stroke="url(#rose-magenta-gradient)" className="animate-icon-pulse" />
           <span>大模型深度倾向模型推演中...</span>
         </div>
@@ -225,7 +225,7 @@ export const LlmLoadingScreen: React.FC<LlmLoadingScreenProps> = ({ isReady, onC
                 width: idx === stepIndex ? 22 : 8,
                 height: 8,
                 borderRadius: 4,
-                background: idx <= stepIndex ? 'linear-gradient(90deg, #ff3377, #e100ff)' : 'rgba(255, 255, 255, 0.1)',
+                background: idx <= stepIndex ? 'linear-gradient(90deg, var(--accent-pink), var(--accent-magenta))' : 'rgba(255, 255, 255, 0.1)',
                 transition: 'all 0.3s ease',
               }}
             />
@@ -247,7 +247,7 @@ export const LlmLoadingScreen: React.FC<LlmLoadingScreenProps> = ({ isReady, onC
             marginTop: '1.25rem',
           }}
         >
-          <Clock size={13} strokeWidth={1.75} style={{ color: '#ff70a6', flexShrink: 0 }} />
+          <Clock size={13} strokeWidth={1.75} style={{ color: 'var(--accent-rose)', flexShrink: 0 }} />
           <span>深度自白解构通常需 <strong style={{ color: '#ffd5e5', fontWeight: 600 }}>15 ~ 30 秒</strong> · 请静候潜意识回响</span>
         </div>
       </div>

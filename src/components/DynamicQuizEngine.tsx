@@ -196,36 +196,36 @@ export const DynamicQuizEngine: React.FC<DynamicQuizEngineProps> = ({
       return {
         stage: '阶段四 · 认知闭环',
         desc: '全维度印证完毕 · 即可封印生成卷宗',
-        badgeBg: 'rgba(255, 51, 119, 0.22)',
-        badgeBorder: 'rgba(255, 112, 166, 0.55)',
-        badgeColor: '#ff70a6',
+        badgeBg: 'rgba(223, 192, 138, 0.22)',
+        badgeBorder: 'rgba(208, 168, 142, 0.55)',
+        badgeColor: 'var(--accent-rose)',
       };
     }
     if (progressPercent >= 90) {
       return {
         stage: '阶段四 · 潜意识重构',
         desc: '潜意识重构临界 · 卷宗封印待启',
-        badgeBg: 'rgba(255, 51, 119, 0.18)',
-        badgeBorder: 'rgba(255, 112, 166, 0.45)',
-        badgeColor: '#ff70a6',
+        badgeBg: 'rgba(223, 192, 138, 0.18)',
+        badgeBorder: 'rgba(208, 168, 142, 0.45)',
+        badgeColor: 'var(--accent-rose)',
       };
     }
     if (progressPercent >= 60) {
       return {
         stage: '阶段三 · 直面暗面欲望',
         desc: '直面深层渴求 · 边界与安全觉察',
-        badgeBg: 'rgba(225, 0, 255, 0.16)',
-        badgeBorder: 'rgba(225, 0, 255, 0.4)',
-        badgeColor: '#e100ff',
+        badgeBg: 'rgba(223, 192, 138, 0.16)',
+        badgeBorder: 'rgba(223, 192, 138, 0.4)',
+        badgeColor: 'var(--accent-magenta)',
       };
     }
     if (progressPercent >= 25) {
       return {
         stage: '阶段二 · 深入隐秘潜流',
         desc: '深入潜意识回廊 · 触碰真实渴求',
-        badgeBg: 'rgba(192, 132, 252, 0.14)',
-        badgeBorder: 'rgba(192, 132, 252, 0.35)',
-        badgeColor: '#c084fc',
+        badgeBg: 'rgba(200, 194, 204, 0.14)',
+        badgeBorder: 'rgba(200, 194, 204, 0.35)',
+        badgeColor: 'var(--accent-purple)',
       };
     }
     return {
@@ -358,7 +358,7 @@ export const DynamicQuizEngine: React.FC<DynamicQuizEngineProps> = ({
               {flowStageInfo.stage}
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', whiteSpace: 'nowrap', flexShrink: 0 }}>
-              <ShieldCheck size={14} color="#ff70a6" />
+              <ShieldCheck size={14} color="var(--accent-rose)" />
               <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff' }}>
                 已回答 {answeredCount} / {allQuestions.length} 题
               </span>
@@ -390,7 +390,7 @@ export const DynamicQuizEngine: React.FC<DynamicQuizEngineProps> = ({
           >
             {flowStageInfo.desc}
           </span>
-          <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#ff70a6', whiteSpace: 'nowrap', marginLeft: '0.5rem', flexShrink: 0 }}>
+          <span style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--accent-rose)', whiteSpace: 'nowrap', marginLeft: '0.5rem', flexShrink: 0 }}>
             {progressPercent}%
           </span>
         </div>
@@ -410,10 +410,10 @@ export const DynamicQuizEngine: React.FC<DynamicQuizEngineProps> = ({
             style={{
               width: `${progressPercent}%`,
               height: '100%',
-              background: 'linear-gradient(90deg, #ff70a6, #e100ff)',
+              background: 'linear-gradient(90deg, var(--accent-rose), var(--accent-magenta))',
               borderRadius: 3,
               transition: 'width 0.35s ease',
-              boxShadow: '0 0 12px rgba(255, 112, 166, 0.65)',
+              boxShadow: '0 0 12px rgba(208, 168, 142, 0.65)',
             }}
           />
           {progressPercent > 0 && (
@@ -454,14 +454,14 @@ export const DynamicQuizEngine: React.FC<DynamicQuizEngineProps> = ({
                 width: '100%',
                 maxWidth: '100%',
                 border: isCurrentActive
-                  ? '1px solid rgba(255, 112, 166, 0.75)'
+                  ? '1px solid rgba(208, 168, 142, 0.75)'
                   : isAnswered
-                  ? '1px solid rgba(255, 112, 166, 0.22)'
+                  ? '1px solid rgba(208, 168, 142, 0.22)'
                   : '1px solid rgba(255, 255, 255, 0.08)',
                 background: isCurrentActive
-                  ? 'rgba(255, 51, 119, 0.05)'
+                  ? 'rgba(223, 192, 138, 0.05)'
                   : isAnswered
-                  ? 'rgba(255, 51, 119, 0.025)'
+                  ? 'rgba(223, 192, 138, 0.025)'
                   : 'rgba(255, 255, 255, 0.02)',
                 transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
               }}
@@ -483,14 +483,14 @@ export const DynamicQuizEngine: React.FC<DynamicQuizEngineProps> = ({
                       padding: '0.2rem 0.65rem',
                       borderRadius: 14,
                       background: isCurrentActive
-                        ? 'linear-gradient(135deg, #ff3377 0%, #ff70a6 100%)'
+                        ? 'linear-gradient(135deg, var(--accent-pink) 0%, var(--accent-rose) 100%)'
                         : isAnswered
-                        ? 'rgba(255, 51, 119, 0.7)'
+                        ? 'rgba(223, 192, 138, 0.7)'
                         : 'rgba(255, 255, 255, 0.1)',
                       color: '#fff',
                       whiteSpace: 'nowrap',
                       flexShrink: 0,
-                      boxShadow: isCurrentActive ? '0 0 12px rgba(255, 112, 166, 0.5)' : 'none',
+                      boxShadow: isCurrentActive ? '0 0 12px rgba(208, 168, 142, 0.5)' : 'none',
                     }}
                   >
                     第 {idx + 1} 题
@@ -500,7 +500,7 @@ export const DynamicQuizEngine: React.FC<DynamicQuizEngineProps> = ({
                       style={{
                         fontSize: '0.72rem',
                         fontWeight: 600,
-                        color: '#ff70a6',
+                        color: 'var(--accent-rose)',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '0.25rem',
@@ -515,7 +515,7 @@ export const DynamicQuizEngine: React.FC<DynamicQuizEngineProps> = ({
                 </div>
 
                 {isAnswered && (
-                  <span style={{ fontSize: '0.75rem', color: '#ff70a6', display: 'flex', alignItems: 'center', gap: '0.25rem', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--accent-rose)', display: 'flex', alignItems: 'center', gap: '0.25rem', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
                     <CheckCircle2 size={13} />
                     已记录
                   </span>
@@ -557,8 +557,8 @@ export const DynamicQuizEngine: React.FC<DynamicQuizEngineProps> = ({
             justifyContent: 'center',
             gap: '0.65rem',
             boxShadow: answeredCount === allQuestions.length
-              ? '0 0 35px rgba(255, 51, 119, 0.65)'
-              : '0 0 25px rgba(255, 51, 119, 0.4)',
+              ? '0 0 35px rgba(223, 192, 138, 0.65)'
+              : '0 0 25px rgba(223, 192, 138, 0.4)',
             transition: 'all 0.3s ease',
           }}
         >

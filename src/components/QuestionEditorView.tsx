@@ -182,7 +182,7 @@ export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
         <button
           onClick={handleSave}
           style={{
-            background: saved ? 'rgba(34, 197, 94, 0.15)' : 'linear-gradient(135deg, #ff70a6, #e100ff)',
+            background: saved ? 'rgba(34, 197, 94, 0.15)' : 'linear-gradient(135deg, var(--accent-rose), var(--accent-magenta))',
             border: 'none', color: '#fff', padding: '0.5rem 1rem', borderRadius: 12,
             display: 'flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600,
           }}
@@ -226,9 +226,9 @@ export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
                   flex: 1,
                   padding: '0.65rem 0.5rem',
                   borderRadius: 12,
-                  border: `1.5px solid ${active ? '#ff70a6' : 'rgba(255,255,255,0.1)'}`,
-                  background: active ? 'rgba(255, 112, 166, 0.12)' : 'rgba(255,255,255,0.03)',
-                  color: active ? '#ff70a6' : 'var(--text-secondary)',
+                  border: `1.5px solid ${active ? 'var(--accent-rose)' : 'rgba(255,255,255,0.1)'}`,
+                  background: active ? 'rgba(208, 168, 142, 0.12)' : 'rgba(255,255,255,0.03)',
+                  color: active ? 'var(--accent-rose)' : 'var(--text-secondary)',
                   cursor: 'pointer',
                   fontSize: '0.86rem',
                   fontWeight: 600,
@@ -244,7 +244,7 @@ export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
       {/* 题目标题 */}
       <div style={{ marginBottom: '1rem' }}>
         <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
-          题目标题 <span style={{ color: '#ff70a6' }}>*</span>
+          题目标题 <span style={{ color: 'var(--accent-rose)' }}>*</span>
         </label>
         <input
           type="text"
@@ -275,7 +275,7 @@ export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
             type="checkbox"
             checked={!!question.isRequired}
             onChange={(e) => setQuestion({ ...question, isRequired: e.target.checked })}
-            style={{ width: 16, height: 16, accentColor: '#ff70a6' }}
+            style={{ width: 16, height: 16, accentColor: 'var(--accent-rose)' }}
           />
           <span>必答题（不勾选则允许留白）</span>
         </label>
@@ -286,14 +286,14 @@ export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
         <div style={{ marginBottom: '1.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.6rem' }}>
             <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              选项列表 <span style={{ color: '#ff70a6' }}>*</span>
+              选项列表 <span style={{ color: 'var(--accent-rose)' }}>*</span>
             </label>
             <button
               type="button"
               onClick={handleAddOption}
               style={{
-                background: 'transparent', border: '1px dashed rgba(255, 112, 166, 0.4)',
-                color: '#ff70a6', padding: '0.35rem 0.7rem', borderRadius: 8, fontSize: '0.78rem',
+                background: 'transparent', border: '1px dashed rgba(208, 168, 142, 0.4)',
+                color: 'var(--accent-rose)', padding: '0.35rem 0.7rem', borderRadius: 8, fontSize: '0.78rem',
                 display: 'flex', alignItems: 'center', gap: '0.25rem', cursor: 'pointer',
               }}
             >
@@ -337,7 +337,7 @@ export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.45rem' }}>
                   <span style={{
                     width: 22, height: 22, borderRadius: '50%', flexShrink: 0,
-                    background: 'rgba(255, 112, 166, 0.15)', color: '#ff70a6',
+                    background: 'rgba(208, 168, 142, 0.15)', color: 'var(--accent-rose)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: '0.75rem', fontWeight: 700,
                   }}>
@@ -428,7 +428,7 @@ export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
           type="button"
           onClick={() => setShowPreview(!showPreview)}
           style={{
-            background: 'transparent', border: 'none', color: '#ff70a6',
+            background: 'transparent', border: 'none', color: 'var(--accent-rose)',
             display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer',
             fontSize: '0.85rem', fontWeight: 600,
           }}

@@ -89,7 +89,7 @@ export interface SingleQuestionLog {
   finalValue: {
     selectedOptions?: string[];
     textInput?: string;
-    mediaAttachments?: MediaAttachment[];
+    mediaAttachments?: Array<Omit<MediaAttachment, 'dataUrl'> & { dataUrl?: string }>;
   };
 }
 

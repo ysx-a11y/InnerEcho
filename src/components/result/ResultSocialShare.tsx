@@ -16,10 +16,10 @@ export const ResultSocialShare: React.FC<ResultSocialShareProps> = ({
   return (
     <LuxuryCard
       padding="none"
-      className="w-full max-w-[640px] px-3.5 py-2 rounded-xl mb-3 flex items-center justify-between flex-wrap gap-2 bg-white/[0.02] border-[rgba(255,112,166,0.2)]"
+      className="w-full max-w-[640px] px-3.5 py-2 rounded-xl mb-3 flex items-center justify-between flex-wrap gap-2 bg-white/[0.02] border-[rgba(208,168,142,0.2)]"
     >
       <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-        <Share2 size={12} color="#ff70a6" />
+        <Share2 size={12} color="var(--accent-rose)" />
         <span>契约自白分享：</span>
       </div>
       <div className="flex items-center gap-1.5">
@@ -48,7 +48,7 @@ export const ResultSocialShare: React.FC<ResultSocialShareProps> = ({
         <button
           type="button"
           onClick={onCopyLink}
-          className="inline-flex items-center gap-1 bg-[rgba(255,112,166,0.1)] border border-[rgba(255,112,166,0.3)] rounded-lg px-2.5 py-1 text-[#ff70a6] text-xs font-semibold cursor-pointer transition-colors hover:bg-[rgba(255,112,166,0.2)]"
+          className="inline-flex items-center gap-1 bg-[rgba(208,168,142,0.1)] border border-[rgba(208,168,142,0.3)] rounded-lg px-2.5 py-1 text-[var(--accent-rose)] text-xs font-semibold cursor-pointer transition-colors hover:bg-[rgba(208,168,142,0.2)]"
           title="复制自白链接"
         >
           <Copy size={11} />

@@ -95,7 +95,7 @@ export function summaryToMetadata(summary: UserBankSummaryDTO): QuestionBankMeta
     description: summary.description,
     category: summary.category,
     badge: '社区共创',
-    badgeColor: summary.badgeColor ?? '#9333ea',
+    badgeColor: summary.badgeColor ?? '#b89c72',
     estimatedMinutes: summary.estimatedMinutes ?? undefined,
     // 用户题库没有 dimensions 概念（不评分维度），保持空数组
     dimensions: [],

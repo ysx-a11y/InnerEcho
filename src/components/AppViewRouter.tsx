@@ -27,7 +27,7 @@ const InterrogationRoomView = React.lazy(() =>
 );
 
 const ViewLoadingFallback = (
-  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '55vh', color: '#ff70a6', gap: '0.6rem' }}>
+  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '55vh', color: 'var(--accent-rose)', gap: '0.6rem' }}>
     <Loader2 size={24} className="animate-spin" />
     <span>正在加载...</span>
   </div>
@@ -176,7 +176,7 @@ export const AppViewRouter: React.FC<AppViewRouterProps> = ({
       />
     )}
 
-    {viewState === 'interrogation' && (user ? (
+    {viewState === 'interrogation' && (user || import.meta.env.DEV ? (
       <InterrogationRoomView
         user={user}
         onBack={() => navigateTo('portal')}
@@ -260,8 +260,8 @@ export const AppViewRouter: React.FC<AppViewRouterProps> = ({
               margin: '0.75rem auto',
               padding: '0.75rem 1rem',
               borderRadius: 12,
-              border: `1px solid ${submissionSaved ? 'rgba(128, 243, 255, 0.35)' : 'rgba(251, 146, 60, 0.45)'}`,
-              background: submissionSaved ? 'rgba(128, 243, 255, 0.08)' : 'rgba(251, 146, 60, 0.1)',
+              border: `1px solid ${submissionSaved ? 'rgba(158,192,182, 0.35)' : 'rgba(251, 146, 60, 0.45)'}`,
+              background: submissionSaved ? 'rgba(158,192,182, 0.08)' : 'rgba(251, 146, 60, 0.1)',
               color: submissionSaved ? '#b9f8ff' : '#fed7aa',
               boxSizing: 'border-box',
               wordBreak: 'break-word',
@@ -275,7 +275,7 @@ export const AppViewRouter: React.FC<AppViewRouterProps> = ({
         <LlmRetryNotice state={llmRetry} onRetry={onRetryAnalysis} />
         <Suspense
           fallback={(
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', color: '#ff70a6', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', color: 'var(--accent-rose)', gap: '0.6rem' }}>
               <Loader2 size={24} className="animate-spin" />
               <span>正在加载高奢卷宗海报引擎...</span>
             </div>

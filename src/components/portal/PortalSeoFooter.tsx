@@ -18,10 +18,11 @@ export interface FeaturedBankItem {
   btnBackground?: string;
   btnBorder?: string;
   btnShadow?: string;
+  coverImage?: string;
 }
 
 /**
- * 首页第二层的运营精选题库（三套题库分别赋予绯红玫瑰 / 魅惑电光紫 / 炽烈红宝石三种高定珠宝色温）。
+ * 首页第二层的运营精选题库（黑曜香槟三色阶：香槟金 / 冷银铂 / 烟熏古铜）。
  */
 export const FEATURED_BANKS: FeaturedBankItem[] = [
   {
@@ -30,50 +31,53 @@ export const FEATURED_BANKS: FeaturedBankItem[] = [
     watermark: '01',
     rankLabel: 'TOP 1 · 首推',
     badge: '禁断觉醒 · 20题',
-    badgeColor: '#ff5c9e',
+    badgeColor: '#dfc08a',
     title: '体面人妻的聚会与婚房 · 背德日常编年史',
     subtitle: '餐桌布下的试探、地下车库密令到婚床沦陷与终极物化',
     time: '约 12 分钟',
     gradient:
-      'linear-gradient(135deg, rgba(255, 51, 119, 0.16) 0%, rgba(170, 38, 218, 0.08) 48%, rgba(18, 6, 24, 0.84) 100%)',
-    borderColor: 'rgba(255, 92, 158, 0.42)',
-    cornerOrbColor: 'rgba(255, 51, 119, 0.24)',
+      'linear-gradient(135deg, rgba(223,192,138,0.14) 0%, rgba(28,22,18,0.88) 100%)',
+    borderColor: 'rgba(223,192,138,0.38)',
+    cornerOrbColor: 'rgba(223,192,138,0.18)',
+    coverImage: '/images/cover-banquet.webp',
   },
   {
     id: 'normal_insulation_18',
     isHero: false,
     watermark: '02',
     badge: '温存厌恶 · 18题',
-    badgeColor: '#e879f9',
+    badgeColor: '#cfd3dc',
     title: '恋爱冷感与纯粹折辱沉沦：《常态绝缘》',
     subtitle: '听不进半句情话，却在被撕碎体面、剥夺意志的快感里彻底清醒',
     time: '约 10 分钟',
     gradient:
-      'linear-gradient(135deg, rgba(192, 132, 252, 0.15) 0%, rgba(236, 72, 153, 0.07) 48%, rgba(18, 6, 26, 0.84) 100%)',
-    borderColor: 'rgba(216, 115, 255, 0.36)',
-    cornerOrbColor: 'rgba(192, 38, 211, 0.22)',
+      'linear-gradient(135deg, rgba(190,196,208,0.11) 0%, rgba(16,15,19,0.9) 100%)',
+    borderColor: 'rgba(207,211,220,0.28)',
+    cornerOrbColor: 'rgba(207,211,220,0.12)',
     btnBackground:
-      'linear-gradient(135deg, rgba(168, 85, 247, 0.38) 0%, rgba(217, 70, 239, 0.44) 52%, rgba(236, 72, 153, 0.42) 100%)',
-    btnBorder: '1px solid rgba(232, 121, 249, 0.55)',
-    btnShadow: '0 4px 20px rgba(192, 38, 211, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28)',
+      'linear-gradient(135deg, rgba(44,46,54,0.88) 0%, rgba(26,27,32,0.92) 100%)',
+    btnBorder: '1px solid rgba(207,211,220,0.42)',
+    btnShadow: '0 6px 20px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.14)',
+    coverImage: '/images/cover-insulation.webp',
   },
   {
     id: 'ubk_1786761974188_kup9jc',
     isHero: false,
     watermark: '03',
     badge: '社死极刑 · 15题',
-    badgeColor: '#fb7185',
+    badgeColor: '#d8b8a4',
     title: '社会性死亡极刑与尊严崩溃试炼',
     subtitle: '当众失禁、众目睽睽下的检阅、把柄公开与终极羞耻抵抗力评估',
     time: '约 8 分钟',
     gradient:
-      'linear-gradient(135deg, rgba(244, 63, 94, 0.15) 0%, rgba(159, 18, 57, 0.09) 48%, rgba(20, 6, 22, 0.84) 100%)',
-    borderColor: 'rgba(251, 113, 133, 0.38)',
-    cornerOrbColor: 'rgba(244, 63, 94, 0.22)',
+      'linear-gradient(135deg, rgba(168,130,110,0.12) 0%, rgba(18,15,18,0.9) 100%)',
+    borderColor: 'rgba(208,168,142,0.3)',
+    cornerOrbColor: 'rgba(208,168,142,0.12)',
     btnBackground:
-      'linear-gradient(135deg, rgba(225, 29, 72, 0.4) 0%, rgba(244, 63, 94, 0.46) 52%, rgba(192, 38, 211, 0.38) 100%)',
-    btnBorder: '1px solid rgba(251, 113, 133, 0.56)',
-    btnShadow: '0 4px 20px rgba(225, 29, 72, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28)',
+      'linear-gradient(135deg, rgba(44,36,34,0.88) 0%, rgba(24,20,21,0.92) 100%)',
+    btnBorder: '1px solid rgba(208,168,142,0.42)',
+    btnShadow: '0 6px 20px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,236,220,0.12)',
+    coverImage: '/images/cover-spotlight.webp',
   },
 ];
 
@@ -131,11 +135,11 @@ export const PortalSeoFooter: React.FC = () => {
             gap: 5,
             fontSize: '0.73rem',
             fontWeight: 800,
-            color: '#ff9ec7',
+            color: '#e6d3b3',
             textDecoration: 'none',
           }}
         >
-          <Compass size={13} color="#ff70a6" />
+          <Compass size={13} color="var(--accent-rose)" />
           <span>全部测评题库卷宗索引</span>
         </a>
 
@@ -147,11 +151,11 @@ export const PortalSeoFooter: React.FC = () => {
             gap: 5,
             fontSize: '0.73rem',
             fontWeight: 800,
-            color: '#d8b4fe',
+            color: '#d8c8ae',
             textDecoration: 'none',
           }}
         >
-          <BookOpen size={13} color="#c084fc" />
+          <BookOpen size={13} color="var(--accent-purple)" />
           <span>心理探索指南专栏</span>
         </a>
       </div>

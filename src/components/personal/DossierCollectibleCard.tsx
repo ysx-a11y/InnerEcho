@@ -74,7 +74,7 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
         justifyContent: 'space-between',
         userSelect: 'none',
         boxShadow: '0 20px 48px rgba(0, 0, 0, 0.75), inset 0 0 1px 1px rgba(255, 255, 255, 0.1)',
-        border: '1px solid rgba(255, 112, 166, 0.28)',
+        border: '1px solid rgba(208, 168, 142, 0.28)',
       }}
     >
       {/* 顶部浮动胶囊导航条 */}
@@ -94,8 +94,8 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
       >
         <div
           style={{
-            background: 'rgba(12, 6, 18, 0.78)',
-            border: '1px solid rgba(255, 112, 166, 0.35)',
+            background: 'rgba(16,15,18,0.78)',
+            border: '1px solid rgba(208, 168, 142, 0.35)',
             backdropFilter: 'blur(8px)',
             WebkitBackdropFilter: 'blur(8px)',
             borderRadius: 20,
@@ -108,7 +108,7 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
             boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
           }}
         >
-          <Sparkles size={11} color="#ff70a6" style={{ flexShrink: 0 }} />
+          <Sparkles size={11} color="var(--accent-rose)" style={{ flexShrink: 0 }} />
           <span
             style={{
               fontSize: '0.74rem',
@@ -126,15 +126,15 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
 
         <div
           style={{
-            background: 'rgba(255, 112, 166, 0.14)',
-            border: '1px solid rgba(255, 112, 166, 0.35)',
+            background: 'rgba(208, 168, 142, 0.14)',
+            border: '1px solid rgba(208, 168, 142, 0.35)',
             backdropFilter: 'blur(8px)',
             WebkitBackdropFilter: 'blur(8px)',
             borderRadius: 20,
             padding: '3px 8px',
             fontSize: '0.7rem',
             fontWeight: 800,
-            color: '#ff70a6',
+            color: 'var(--accent-rose)',
             letterSpacing: '0.04em',
             whiteSpace: 'nowrap',
             flexShrink: 0,
@@ -179,7 +179,7 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
-              background: 'rgba(10, 4, 15, 0.55)',
+              background: 'rgba(11,10,13,0.55)',
             }}
           >
             <div
@@ -187,15 +187,15 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
                 width: 44,
                 height: 44,
                 borderRadius: '50%',
-                background: 'rgba(255, 112, 166, 0.15)',
-                border: '1px solid rgba(255, 112, 166, 0.4)',
+                background: 'rgba(208, 168, 142, 0.15)',
+                border: '1px solid rgba(208, 168, 142, 0.4)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 0 20px rgba(255, 112, 166, 0.3)',
+                boxShadow: '0 0 20px rgba(208, 168, 142, 0.3)',
               }}
             >
-              <Lock size={20} color="#ff70a6" />
+              <Lock size={20} color="var(--accent-rose)" />
             </div>
             <span style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.8)', fontWeight: 600 }}>
               待封印人格自白
@@ -218,7 +218,7 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(135deg, rgba(255, 112, 166, 0.16) 0%, rgba(192, 132, 252, 0.12) 40%, rgba(56, 189, 248, 0.14) 80%, transparent 100%)',
+            background: 'linear-gradient(135deg, rgba(208, 168, 142, 0.16) 0%, rgba(200, 194, 204, 0.12) 40%, rgba(158,192,182, 0.14) 80%, transparent 100%)',
             mixBlendMode: 'screen',
             pointerEvents: 'none',
           }}
@@ -320,7 +320,7 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
             {personaTrait && (
               <>
                 <span style={{ opacity: 0.35 }}>|</span>
-                <span style={{ color: '#ff70a6', fontWeight: 600 }}>{personaTrait}</span>
+                <span style={{ color: 'var(--accent-rose)', fontWeight: 600 }}>{personaTrait}</span>
               </>
             )}
           </div>
@@ -331,7 +331,7 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
           <div
             style={{
               background: 'rgba(255, 255, 255, 0.03)',
-              border: '1px dashed rgba(255, 112, 166, 0.35)',
+              border: '1px dashed rgba(208, 168, 142, 0.35)',
               borderRadius: 8,
               padding: '6px 8px',
               fontSize: '0.68rem',
@@ -352,8 +352,8 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
           >
             <div
               style={{
-                background: 'rgba(255, 112, 166, 0.08)',
-                border: '1px solid rgba(255, 112, 166, 0.22)',
+                background: 'rgba(208, 168, 142, 0.08)',
+                border: '1px solid rgba(208, 168, 142, 0.22)',
                 borderRadius: 6,
                 padding: '2px 6px',
                 display: 'flex',
@@ -362,13 +362,13 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
               }}
             >
               <span style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.7)' }}>DOM 支配</span>
-              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#ff70a6' }}>{dominance}%</span>
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--accent-rose)' }}>{dominance}%</span>
             </div>
 
             <div
               style={{
-                background: 'rgba(255, 112, 166, 0.08)',
-                border: '1px solid rgba(255, 112, 166, 0.22)',
+                background: 'rgba(208, 168, 142, 0.08)',
+                border: '1px solid rgba(208, 168, 142, 0.22)',
                 borderRadius: 6,
                 padding: '2px 6px',
                 display: 'flex',
@@ -377,13 +377,13 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
               }}
             >
               <span style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.7)' }}>SUB 臣服</span>
-              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#ff70a6' }}>{submission}%</span>
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--accent-rose)' }}>{submission}%</span>
             </div>
 
             <div
               style={{
-                background: 'rgba(255, 112, 166, 0.08)',
-                border: '1px solid rgba(255, 112, 166, 0.22)',
+                background: 'rgba(208, 168, 142, 0.08)',
+                border: '1px solid rgba(208, 168, 142, 0.22)',
                 borderRadius: 6,
                 padding: '2px 6px',
                 display: 'flex',
@@ -392,13 +392,13 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
               }}
             >
               <span style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.7)' }}>RES 克制</span>
-              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#ff70a6' }}>{restraint}%</span>
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--accent-rose)' }}>{restraint}%</span>
             </div>
 
             <div
               style={{
-                background: 'rgba(255, 112, 166, 0.08)',
-                border: '1px solid rgba(255, 112, 166, 0.22)',
+                background: 'rgba(208, 168, 142, 0.08)',
+                border: '1px solid rgba(208, 168, 142, 0.22)',
                 borderRadius: 6,
                 padding: '2px 6px',
                 display: 'flex',
@@ -407,7 +407,7 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
               }}
             >
               <span style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.7)' }}>SEN 感官</span>
-              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#ff70a6' }}>{sensory}%</span>
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--accent-rose)' }}>{sensory}%</span>
             </div>
           </div>
         )}
@@ -426,7 +426,7 @@ export const DossierCollectibleCard: React.FC<DossierCollectibleCardProps> = ({
           }}
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-            <ShieldCheck size={11} color="#ff70a6" style={{ opacity: 0.7 }} />
+            <ShieldCheck size={11} color="var(--accent-rose)" style={{ opacity: 0.7 }} />
             <span>镜界自白 · 绝密档案</span>
           </span>
           <span>{date}</span>

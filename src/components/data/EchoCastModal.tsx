@@ -61,11 +61,11 @@ export const EchoCastModal: React.FC<EchoCastModalProps> = ({
             style={{
               width: '100%',
               maxWidth: 480,
-              background: 'rgba(24, 8, 32, 0.96)',
-              border: '1px solid rgba(255, 112, 166, 0.35)',
+              background: 'rgba(20,18,22,0.96)',
+              border: '1px solid rgba(208, 168, 142, 0.35)',
               borderRadius: 20,
               padding: '1.4rem 1.5rem',
-              boxShadow: '0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(255, 51, 119, 0.2)',
+              boxShadow: '0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(223, 192, 138, 0.2)',
               boxSizing: 'border-box',
             }}
             onClick={(e) => e.stopPropagation()}
@@ -73,7 +73,7 @@ export const EchoCastModal: React.FC<EchoCastModalProps> = ({
             {/* 弹窗头部 */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '1rem', fontWeight: 800, color: '#fff' }}>
-                <Flame size={18} color="#ff70a6" />
+                <Flame size={18} color="var(--accent-rose)" />
                 <span>投掷自白心声</span>
               </div>
               <button
@@ -86,8 +86,8 @@ export const EchoCastModal: React.FC<EchoCastModalProps> = ({
             </div>
 
             {castSuccessMsg ? (
-              <div style={{ textAlign: 'center', padding: '2rem 0', color: '#80f3ff' }}>
-                <CheckCircle2 size={36} color="#80f3ff" style={{ margin: '0 auto 0.6rem' }} />
+              <div style={{ textAlign: 'center', padding: '2rem 0', color: '#9ec0b6' }}>
+                <CheckCircle2 size={36} color="#9ec0b6" style={{ margin: '0 auto 0.6rem' }} />
                 <div style={{ fontSize: '0.94rem', fontWeight: 700, marginBottom: 4 }}>投掷成功</div>
                 <div style={{ fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.7)' }}>{castSuccessMsg}</div>
               </div>
@@ -95,7 +95,7 @@ export const EchoCastModal: React.FC<EchoCastModalProps> = ({
               <form onSubmit={handleSubmitCast} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
                 {/* 职业面具 */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.76rem', color: '#ffd180', fontWeight: 700, marginBottom: 4 }}>
+                  <label style={{ display: 'block', fontSize: '0.76rem', color: 'var(--accent-gold)', fontWeight: 700, marginBottom: 4 }}>
                     白天的人前面具 / 职业
                   </label>
                   <input
@@ -141,7 +141,7 @@ export const EchoCastModal: React.FC<EchoCastModalProps> = ({
 
                 {/* 阴影倾向标签选择 */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.76rem', color: '#ff70a6', fontWeight: 700, marginBottom: 4 }}>
+                  <label style={{ display: 'block', fontSize: '0.76rem', color: 'var(--accent-rose)', fontWeight: 700, marginBottom: 4 }}>
                     所属阴影倾向
                   </label>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -153,9 +153,9 @@ export const EchoCastModal: React.FC<EchoCastModalProps> = ({
                         style={{
                           padding: '0.3rem 0.65rem',
                           borderRadius: 8,
-                          background: castTag === t ? 'rgba(255, 112, 166, 0.25)' : 'rgba(255, 255, 255, 0.04)',
-                          border: `1px solid ${castTag === t ? '#ff70a6' : 'rgba(255, 255, 255, 0.1)'}`,
-                          color: castTag === t ? '#ff70a6' : 'rgba(255, 255, 255, 0.6)',
+                          background: castTag === t ? 'rgba(208, 168, 142, 0.25)' : 'rgba(255, 255, 255, 0.04)',
+                          border: `1px solid ${castTag === t ? 'var(--accent-rose)' : 'rgba(255, 255, 255, 0.1)'}`,
+                          color: castTag === t ? 'var(--accent-rose)' : 'rgba(255, 255, 255, 0.6)',
                           fontSize: '0.72rem',
                           fontWeight: castTag === t ? 700 : 400,
                           cursor: 'pointer',
@@ -170,7 +170,7 @@ export const EchoCastModal: React.FC<EchoCastModalProps> = ({
                 {/* 暗面自白内容 */}
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                    <label style={{ fontSize: '0.76rem', color: '#ffd180', fontWeight: 700 }}>
+                    <label style={{ fontSize: '0.76rem', color: 'var(--accent-gold)', fontWeight: 700 }}>
                       隐秘暗面渴望 / 真实自白
                     </label>
                     <span style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.4)' }}>
@@ -200,7 +200,7 @@ export const EchoCastModal: React.FC<EchoCastModalProps> = ({
                 </div>
 
                 {castError && (
-                  <div style={{ fontSize: '0.74rem', color: '#ff70a6', background: 'rgba(255, 112, 166, 0.1)', padding: '6px 10px', borderRadius: 8 }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--accent-rose)', background: 'rgba(208, 168, 142, 0.1)', padding: '6px 10px', borderRadius: 8 }}>
                     {castError}
                   </div>
                 )}
@@ -234,7 +234,7 @@ export const EchoCastModal: React.FC<EchoCastModalProps> = ({
                       flex: 2,
                       padding: '0.65rem',
                       borderRadius: 10,
-                      background: 'linear-gradient(135deg, #ff70a6, #e100ff)',
+                      background: 'linear-gradient(135deg, var(--accent-rose), var(--accent-magenta))',
                       border: 'none',
                       color: '#fff',
                       fontSize: '0.82rem',

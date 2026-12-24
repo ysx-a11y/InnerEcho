@@ -149,7 +149,7 @@ export const DossierSealModal: React.FC<DossierSealModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: Z_LAYER.userModal,
-        background: 'rgba(8, 3, 12, 0.94)',
+        background: 'rgba(11,10,13,0.94)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
         display: 'flex',
@@ -166,11 +166,11 @@ export const DossierSealModal: React.FC<DossierSealModalProps> = ({
         style={{
           width: '100%',
           maxWidth: 480,
-          background: 'linear-gradient(150deg, rgba(26, 10, 36, 0.96) 0%, rgba(10, 4, 15, 0.98) 100%)',
-          border: '1px solid rgba(255, 112, 166, 0.4)',
+          background: 'linear-gradient(150deg, rgba(20,18,22,0.96) 0%, rgba(11,10,13,0.98) 100%)',
+          border: '1px solid rgba(208, 168, 142, 0.4)',
           borderRadius: 22,
           padding: '1.5rem 1.25rem',
-          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(255, 112, 166, 0.2)',
+          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(208, 168, 142, 0.2)',
           boxSizing: 'border-box',
           position: 'relative',
           margin: 'auto 0',
@@ -208,9 +208,9 @@ export const DossierSealModal: React.FC<DossierSealModalProps> = ({
               gap: '6px',
               padding: '4px 12px',
               borderRadius: 20,
-              background: 'rgba(255, 112, 166, 0.12)',
-              border: '1px solid rgba(255, 112, 166, 0.35)',
-              color: '#ff70a6',
+              background: 'rgba(208, 168, 142, 0.12)',
+              border: '1px solid rgba(208, 168, 142, 0.35)',
+              color: 'var(--accent-rose)',
               fontSize: '0.74rem',
               fontWeight: 800,
               letterSpacing: '0.08em',
@@ -310,7 +310,7 @@ export const DossierSealModal: React.FC<DossierSealModalProps> = ({
           <div style={{ marginBottom: '1rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
               <label style={{ fontSize: '0.8rem', color: '#fff', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Briefcase size={13} color="#ff70a6" />
+                <Briefcase size={13} color="var(--accent-rose)" />
                 <span>真实社会职业：</span>
               </label>
               <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>（用于解构表里反差）</span>
@@ -344,8 +344,8 @@ export const DossierSealModal: React.FC<DossierSealModalProps> = ({
                     padding: '2px 8px',
                     borderRadius: 6,
                     fontSize: '0.7rem',
-                    background: occupation === occ ? 'rgba(255, 112, 166, 0.25)' : 'rgba(255, 255, 255, 0.04)',
-                    border: occupation === occ ? '1px solid #ff70a6' : '1px solid rgba(255, 255, 255, 0.1)',
+                    background: occupation === occ ? 'rgba(208, 168, 142, 0.25)' : 'rgba(255, 255, 255, 0.04)',
+                    border: occupation === occ ? '1px solid var(--accent-rose)' : '1px solid rgba(255, 255, 255, 0.1)',
                     color: occupation === occ ? '#fff' : 'rgba(255, 255, 255, 0.65)',
                     cursor: 'pointer',
                   }}
@@ -360,7 +360,7 @@ export const DossierSealModal: React.FC<DossierSealModalProps> = ({
           <div style={{ marginBottom: '1.15rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
               <label style={{ fontSize: '0.8rem', color: '#fff', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <UserCheck size={13} color="#c084fc" />
+                <UserCheck size={13} color="var(--accent-purple)" />
                 <span>人前社交假面形象：</span>
               </label>
               <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>（大家眼中的你）</span>
@@ -394,8 +394,8 @@ export const DossierSealModal: React.FC<DossierSealModalProps> = ({
                     padding: '2px 8px',
                     borderRadius: 6,
                     fontSize: '0.7rem',
-                    background: personaTrait === p ? 'rgba(192, 132, 252, 0.25)' : 'rgba(255, 255, 255, 0.04)',
-                    border: personaTrait === p ? '1px solid #c084fc' : '1px solid rgba(255, 255, 255, 0.1)',
+                    background: personaTrait === p ? 'rgba(200, 194, 204, 0.25)' : 'rgba(255, 255, 255, 0.04)',
+                    border: personaTrait === p ? '1px solid var(--accent-purple)' : '1px solid rgba(255, 255, 255, 0.1)',
                     color: personaTrait === p ? '#fff' : 'rgba(255, 255, 255, 0.65)',
                     cursor: 'pointer',
                   }}
@@ -409,7 +409,7 @@ export const DossierSealModal: React.FC<DossierSealModalProps> = ({
           {/* 4. Bone Structure Photo Entry (ImageUploader) */}
           <div style={{ marginBottom: '1.25rem' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem', color: '#fff', fontWeight: 700, marginBottom: '0.45rem' }}>
-              <Camera size={13} color="#ff70a6" />
+              <Camera size={13} color="var(--accent-rose)" />
               <span>面具骨相录入 (1~{MAX_IMAGES} 张)：</span>
             </label>
             <ImageUploader
@@ -441,7 +441,7 @@ export const DossierSealModal: React.FC<DossierSealModalProps> = ({
               gap: '6px',
               border: 'none',
               cursor: isCompressing ? 'not-allowed' : 'pointer',
-              boxShadow: '0 8px 25px rgba(225, 0, 255, 0.35)',
+              boxShadow: '0 8px 25px rgba(223, 192, 138, 0.35)',
             }}
           >
             <span>签署封印 · 印铸 3D 自白卡与报告</span>

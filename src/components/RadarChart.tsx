@@ -18,7 +18,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({
   normalized = {},
   customAxes,
   scores,
-  accentColor = '#00f2fe',
+  accentColor = '#8ab0a5',
   size = 280,
 }) => {
   const center = size / 2;

@@ -88,8 +88,8 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
       {/* 骨相拟真度实时进度栏 */}
       <div
         style={{
-          background: 'rgba(255, 112, 166, 0.08)',
-          border: '1px solid rgba(255, 112, 166, 0.25)',
+          background: 'rgba(208, 168, 142, 0.08)',
+          border: '1px solid rgba(208, 168, 142, 0.25)',
           borderRadius: 12,
           padding: '9px 12px',
           marginBottom: '10px',
@@ -98,7 +98,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <Sparkles size={12} color="#ff70a6" />
+            <Sparkles size={12} color="var(--accent-rose)" />
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#fff' }}>
               骨相录入进度：{count}/{maxImages} 张
             </span>
@@ -107,16 +107,16 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                 fontSize: '0.68rem',
                 padding: '1px 6px',
                 borderRadius: 10,
-                background: count >= 2 ? 'rgba(168, 85, 247, 0.2)' : 'rgba(255, 255, 255, 0.08)',
-                border: count >= 2 ? '1px solid rgba(192, 132, 252, 0.4)' : '1px solid rgba(255, 255, 255, 0.15)',
-                color: count >= 2 ? '#c084fc' : 'rgba(255, 255, 255, 0.7)',
+                background: count >= 2 ? 'rgba(196, 190, 202, 0.2)' : 'rgba(255, 255, 255, 0.08)',
+                border: count >= 2 ? '1px solid rgba(200, 194, 204, 0.4)' : '1px solid rgba(255, 255, 255, 0.15)',
+                color: count >= 2 ? 'var(--accent-purple)' : 'rgba(255, 255, 255, 0.7)',
                 fontWeight: 600,
               }}
             >
               {badgeLevel}
             </span>
           </div>
-          <span style={{ fontSize: '0.78rem', color: '#ff70a6', fontFamily: 'Consolas, monospace', fontWeight: 700 }}>
+          <span style={{ fontSize: '0.78rem', color: 'var(--accent-rose)', fontFamily: 'Consolas, monospace', fontWeight: 700 }}>
             拟真度 {fidelity}%
           </span>
         </div>
@@ -136,7 +136,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
             style={{
               width: `${fidelity}%`,
               height: '100%',
-              background: 'linear-gradient(90deg, #aa26da 0%, #ff70a6 60%, #ffd166 100%)',
+              background: 'linear-gradient(90deg, var(--accent-violet) 0%, var(--accent-rose) 60%, #ffd166 100%)',
               transition: 'width 0.4s ease',
               borderRadius: 3,
             }}
@@ -159,7 +159,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
               height: 220,
               borderRadius: 16,
               overflow: 'hidden',
-              border: '1px solid rgba(255, 112, 166, 0.4)',
+              border: '1px solid rgba(208, 168, 142, 0.4)',
               boxShadow: '0 8px 25px rgba(0, 0, 0, 0.5)',
               background: 'rgba(0, 0, 0, 0.3)',
               boxSizing: 'border-box',
@@ -177,9 +177,9 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                 position: 'absolute',
                 top: 8,
                 left: 10,
-                background: 'rgba(10, 4, 15, 0.78)',
+                background: 'rgba(11,10,13,0.78)',
                 backdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255, 112, 166, 0.4)',
+                border: '1px solid rgba(208, 168, 142, 0.4)',
                 borderRadius: 20,
                 padding: '2px 8px',
                 fontSize: '0.72rem',
@@ -277,7 +277,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   height: 58,
                   borderRadius: 10,
                   overflow: 'hidden',
-                  border: i === activeImageIndex ? '2px solid #ff70a6' : '2px solid rgba(255, 255, 255, 0.12)',
+                  border: i === activeImageIndex ? '2px solid var(--accent-rose)' : '2px solid rgba(255, 255, 255, 0.12)',
                   cursor: 'pointer',
                   flexShrink: 0,
                   opacity: i === activeImageIndex ? 1 : 0.65,
@@ -317,7 +317,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                     position: 'absolute',
                     top: 2,
                     right: 2,
-                    background: 'rgba(255, 51, 119, 0.85)',
+                    background: 'rgba(223, 192, 138, 0.85)',
                     border: 'none',
                     borderRadius: '50%',
                     width: 20,
@@ -345,15 +345,15 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   width: 58,
                   height: 58,
                   borderRadius: 10,
-                  border: '2px dashed rgba(255, 112, 166, 0.45)',
-                  background: 'rgba(255, 112, 166, 0.05)',
+                  border: '2px dashed rgba(208, 168, 142, 0.45)',
+                  background: 'rgba(208, 168, 142, 0.05)',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
                   flexShrink: 0,
-                  color: '#ff70a6',
+                  color: 'var(--accent-rose)',
                   boxSizing: 'border-box',
                   gap: 2,
                 }}
@@ -410,7 +410,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
             width: '100%',
             height: 190,
             borderRadius: 16,
-            border: '2px dashed rgba(255, 112, 166, 0.35)',
+            border: '2px dashed rgba(208, 168, 142, 0.35)',
             background: 'rgba(255, 255, 255, 0.02)',
             display: 'flex',
             flexDirection: 'column',
@@ -426,8 +426,8 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         >
           {isCompressing ? (
             <>
-              <Loader2 size={28} color="#ff70a6" className="animate-spin" style={{ marginBottom: '0.5rem' }} />
-              <span style={{ fontSize: '0.82rem', color: '#ff70a6', fontWeight: 600 }}>正在压缩处理骨相切片...</span>
+              <Loader2 size={28} color="var(--accent-rose)" className="animate-spin" style={{ marginBottom: '0.5rem' }} />
+              <span style={{ fontSize: '0.82rem', color: 'var(--accent-rose)', fontWeight: 600 }}>正在压缩处理骨相切片...</span>
             </>
           ) : (
             <>
@@ -436,14 +436,14 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   width: 44,
                   height: 44,
                   borderRadius: '50%',
-                  background: 'rgba(255, 112, 166, 0.12)',
+                  background: 'rgba(208, 168, 142, 0.12)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   marginBottom: '0.6rem',
                 }}
               >
-                <UploadCloud size={24} color="#ff70a6" />
+                <UploadCloud size={24} color="var(--accent-rose)" />
               </div>
               <span style={{ fontSize: '0.88rem', color: '#ffffff', fontWeight: 700, marginBottom: '0.35rem' }}>
                 点击录入面具骨相 (支持 1~{maxImages} 张)
@@ -455,11 +455,11 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                 style={{
                   marginTop: '0.6rem',
                   fontSize: '0.68rem',
-                  color: '#ff70a6',
-                  background: 'rgba(255, 112, 166, 0.1)',
+                  color: 'var(--accent-rose)',
+                  background: 'rgba(208, 168, 142, 0.1)',
                   padding: '3px 10px',
                   borderRadius: 12,
-                  border: '1px solid rgba(255, 112, 166, 0.25)',
+                  border: '1px solid rgba(208, 168, 142, 0.25)',
                   fontWeight: 600,
                 }}
               >

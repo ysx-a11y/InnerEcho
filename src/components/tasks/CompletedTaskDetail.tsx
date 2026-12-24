@@ -56,7 +56,7 @@ export const CompletedTaskDetail: React.FC<CompletedTaskDetailProps> = ({
             className="glass-card"
             style={{
               padding: '1.25rem',
-              background: '#1c0a24',
+              background: '#161318',
               borderRadius: 20,
               border: '1px solid rgba(255, 255, 255, 0.05)'
             }}
@@ -152,9 +152,9 @@ export const CompletedTaskDetail: React.FC<CompletedTaskDetailProps> = ({
                             width: 24,
                             height: 24,
                             borderRadius: '50%',
-                            background: 'rgba(255, 112, 166, 0.12)',
-                            border: '1px solid rgba(255, 112, 166, 0.25)',
-                            color: '#ff70a6',
+                            background: 'rgba(208, 168, 142, 0.12)',
+                            border: '1px solid rgba(208, 168, 142, 0.25)',
+                            color: 'var(--accent-rose)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -188,9 +188,9 @@ export const CompletedTaskDetail: React.FC<CompletedTaskDetailProps> = ({
                             width: 24,
                             height: 24,
                             borderRadius: '50%',
-                            background: 'rgba(128, 243, 255, 0.12)',
-                            border: '1px solid rgba(128, 243, 255, 0.25)',
-                            color: '#80f3ff',
+                            background: 'rgba(158,192,182, 0.12)',
+                            border: '1px solid rgba(158,192,182, 0.25)',
+                            color: '#9ec0b6',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',

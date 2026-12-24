@@ -67,45 +67,45 @@ export const BackgroundStars: React.FC = () => {
 
     updateCanvasSize();
 
-    // 浪漫深邃的三色星云呼吸光场（魅惑玫红 + 电光紫罗兰 + 暖粉香槟）
-    // 保持深邃暗夜基调，移动端仅微调边缘锚点与约 15% 呼吸光感，绝不刺眼过曝
+    // 克制沉稳的黑曜香槟微光场（暖香槟金 + 柔雾玫瑰金 + 深炭灰微晕）
+    // 彻底移除旧版高饱和玫红/电光紫霓虹光，让黑曜实拍封面成为视觉主角
     const isNarrowScreen = width <= 640;
     const nebulae: NebulaOrb[] = [
       {
-        anchorX: isNarrowScreen ? 0.18 : 0.24,
-        anchorY: isNarrowScreen ? 0.14 : 0.16,
-        radiusRatio: isNarrowScreen ? 0.6 : 0.54,
-        maxRadiusPx: 560,
-        rgb: '255, 51, 119', // 顶部偏左：绯红玫瑰主光场
-        baseAlpha: isNarrowScreen ? 0.19 : 0.16,
-        alphaVariation: 0.038,
-        periodMs: 10500,
+        anchorX: isNarrowScreen ? 0.2 : 0.24,
+        anchorY: isNarrowScreen ? 0.12 : 0.14,
+        radiusRatio: isNarrowScreen ? 0.56 : 0.5,
+        maxRadiusPx: 520,
+        rgb: '223, 192, 138', // 顶部偏左：暖香槟金微光
+        baseAlpha: isNarrowScreen ? 0.085 : 0.07,
+        alphaVariation: 0.018,
+        periodMs: 11500,
         phaseOffset: 0.3,
-        driftPx: 24,
+        driftPx: 20,
       },
       {
-        anchorX: isNarrowScreen ? 0.84 : 0.78,
-        anchorY: 0.5,
-        radiusRatio: isNarrowScreen ? 0.62 : 0.56,
-        maxRadiusPx: 580,
-        rgb: '210, 30, 255', // 中右：魅惑紫罗兰星云
-        baseAlpha: isNarrowScreen ? 0.155 : 0.125,
-        alphaVariation: 0.032,
-        periodMs: 13200,
+        anchorX: isNarrowScreen ? 0.85 : 0.78,
+        anchorY: 0.52,
+        radiusRatio: isNarrowScreen ? 0.58 : 0.52,
+        maxRadiusPx: 540,
+        rgb: '168, 138, 118', // 中右：暗铜琥珀雾晕
+        baseAlpha: isNarrowScreen ? 0.065 : 0.055,
+        alphaVariation: 0.015,
+        periodMs: 14200,
         phaseOffset: 2.4,
-        driftPx: 26,
+        driftPx: 22,
       },
       {
         anchorX: isNarrowScreen ? 0.26 : 0.35,
         anchorY: 0.88,
-        radiusRatio: isNarrowScreen ? 0.54 : 0.48,
-        maxRadiusPx: 500,
-        rgb: '255, 112, 166', // 底部：暖粉香槟柔光
-        baseAlpha: isNarrowScreen ? 0.13 : 0.1,
-        alphaVariation: 0.028,
-        periodMs: 11800,
+        radiusRatio: isNarrowScreen ? 0.5 : 0.46,
+        maxRadiusPx: 480,
+        rgb: '230, 184, 162', // 底部：极淡丝绒玫瑰金
+        baseAlpha: isNarrowScreen ? 0.06 : 0.045,
+        alphaVariation: 0.012,
+        periodMs: 12800,
         phaseOffset: 4.2,
-        driftPx: 20,
+        driftPx: 18,
       },
     ];
 
@@ -115,9 +115,9 @@ export const BackgroundStars: React.FC = () => {
     const midCount = Math.floor(totalCount * 0.4);
     const farCount = Math.max(24, totalCount - nearCount - midCount);
 
-    const farColors = ['#ff9ec4', '#dfb8cf', '#d8b4fe', '#ffffff'];
-    const midColors = ['#ff3377', '#ff70a6', '#e100ff', '#ffd180', '#ffffff'];
-    const nearColors = ['255, 80, 145', '225, 40, 255', '255, 160, 200', '192, 132, 252'];
+    const farColors = ['#f5efe9', '#d8cfc4', '#c9bcb0', '#dfc08a'];
+    const midColors = ['#dfc08a', '#e6b8a2', '#f5efe9', '#cbb796', '#d8d2c8'];
+    const nearColors = ['223, 192, 138', '230, 184, 162', '196, 178, 152', '212, 168, 148'];
 
     /**
      * 初始坐标生成：首帧即让粒子均匀分布在屏幕四周（上/下/左/右边缘环带）与全局空间，
@@ -231,7 +231,7 @@ export const BackgroundStars: React.FC = () => {
         const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
         grad.addColorStop(0, `rgba(${orb.rgb}, ${currentAlpha.toFixed(3)})`);
         grad.addColorStop(0.5, `rgba(${orb.rgb}, ${(currentAlpha * 0.44).toFixed(3)})`);
-        grad.addColorStop(1, 'rgba(18, 7, 22, 0)');
+        grad.addColorStop(1, 'rgba(11, 10, 13, 0)');
 
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -323,12 +323,12 @@ export const BackgroundStars: React.FC = () => {
         overflow: 'hidden',
         userSelect: 'none',
         zIndex: 0,
-        background: '#120716',
+        background: '#0b0a0d',
       }}
       aria-hidden="true"
     >
       {/* 
-        克制幽暗的底层环境微光兜底（仅提供极低饱和度的暗夜冷暖层次，不与 Canvas 星云叠加过曝）
+        克制幽暗的底层环境微光兜底（黑曜香槟色温，绝不泛粉泛紫）
       */}
       <div
         style={{
@@ -340,9 +340,9 @@ export const BackgroundStars: React.FC = () => {
           height: '48vh',
           maxHeight: '480px',
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(255, 51, 119, 0.14) 0%, rgba(210, 30, 255, 0.06) 48%, transparent 70%)',
-          filter: 'blur(60px)',
-          WebkitFilter: 'blur(60px)',
+          background: 'radial-gradient(circle, rgba(223, 192, 138, 0.065) 0%, rgba(168, 138, 118, 0.025) 48%, transparent 70%)',
+          filter: 'blur(64px)',
+          WebkitFilter: 'blur(64px)',
           transform: 'translateZ(0)',
           pointerEvents: 'none',
         }}
@@ -357,9 +357,9 @@ export const BackgroundStars: React.FC = () => {
           height: '46vh',
           maxHeight: '450px',
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(170, 38, 218, 0.12) 0%, rgba(255, 112, 166, 0.05) 48%, transparent 70%)',
-          filter: 'blur(65px)',
-          WebkitFilter: 'blur(65px)',
+          background: 'radial-gradient(circle, rgba(168, 138, 118, 0.055) 0%, rgba(223, 192, 138, 0.02) 48%, transparent 70%)',
+          filter: 'blur(68px)',
+          WebkitFilter: 'blur(68px)',
           transform: 'translateZ(0)',
           pointerEvents: 'none',
         }}
@@ -374,9 +374,9 @@ export const BackgroundStars: React.FC = () => {
           height: '42vh',
           maxHeight: '420px',
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(255, 112, 166, 0.1) 0%, rgba(138, 43, 226, 0.04) 50%, transparent 70%)',
-          filter: 'blur(60px)',
-          WebkitFilter: 'blur(60px)',
+          background: 'radial-gradient(circle, rgba(230, 184, 162, 0.045) 0%, rgba(223, 192, 138, 0.015) 50%, transparent 70%)',
+          filter: 'blur(64px)',
+          WebkitFilter: 'blur(64px)',
           transform: 'translateZ(0)',
           pointerEvents: 'none',
         }}

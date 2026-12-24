@@ -58,8 +58,8 @@ export const ResultModals: React.FC<ResultModalsProps> = ({
       {/* 沉浸式全屏卷宗阅读器 */}
       {isFullscreenModal &&
         createPortal(
-          <div className="fixed inset-0 z-[1000] bg-[rgba(12,5,18,0.98)] backdrop-blur-[25px] flex flex-col overflow-y-auto p-2 sm:p-4 box-border animate-fade-in">
-            <div className="sticky top-0 z-10 flex items-center justify-between p-2.5 sm:px-4 bg-[rgba(24,9,30,0.92)] border border-[rgba(255,112,166,0.35)] rounded-xl mb-3.5 backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.7)] w-full box-border">
+          <div className="fixed inset-0 z-[1000] bg-[rgba(16,15,18,0.98)] backdrop-blur-[25px] flex flex-col overflow-y-auto p-2 sm:p-4 box-border animate-fade-in">
+            <div className="sticky top-0 z-10 flex items-center justify-between p-2.5 sm:px-4 bg-[rgba(20,17,22,0.92)] border border-[rgba(208,168,142,0.35)] rounded-xl mb-3.5 backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.7)] w-full box-border">
               <div className="flex items-center gap-2">
                 <Sparkles size={14} stroke={accentColor} />
                 <span className="font-bold text-sm text-white">
@@ -92,7 +92,7 @@ export const ResultModals: React.FC<ResultModalsProps> = ({
 
             <div className="w-full max-w-[720px] mx-auto flex flex-col gap-4">
               <div className="text-center py-4">
-                <span className="text-xs tracking-[0.15em] font-extrabold text-[#ff70a6]">
+                <span className="text-xs tracking-[0.15em] font-extrabold text-[var(--accent-rose)]">
                   【镜界自白 · 潜意识深度解构报告】
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-black text-white mt-2 mb-1">
@@ -105,13 +105,13 @@ export const ResultModals: React.FC<ResultModalsProps> = ({
                 )}
               </div>
 
-              <div className="glass-card p-4 sm:p-5 rounded-2xl border-[rgba(255,112,166,0.2)] bg-white/[0.03]">
+              <div className="glass-card p-4 sm:p-5 rounded-2xl border-[rgba(208,168,142,0.2)] bg-white/[0.03]">
                 <h3 className="text-sm sm:text-base font-bold text-white mb-1.5">✦ 表象社交人格</h3>
                 <p className="text-sm text-white/85 leading-relaxed">{personaDeconstruction}</p>
               </div>
 
-              <div className="glass-card p-4 sm:p-5 rounded-2xl border-[rgba(255,112,166,0.35)] bg-[rgba(255,112,166,0.05)]">
-                <h3 className="text-sm sm:text-base font-bold text-[#ff70a6] mb-1.5">✦ 潜意识暗面渴望</h3>
+              <div className="glass-card p-4 sm:p-5 rounded-2xl border-[rgba(208,168,142,0.35)] bg-[rgba(208,168,142,0.05)]">
+                <h3 className="text-sm sm:text-base font-bold text-[var(--accent-rose)] mb-1.5">✦ 潜意识暗面渴望</h3>
                 <p className="text-sm text-white/90 leading-relaxed">{shadowDeconstruction}</p>
               </div>
 
@@ -120,7 +120,7 @@ export const ResultModals: React.FC<ResultModalsProps> = ({
                   <BdsmDedicatedChart scores={aggregatedScores} />
                 ) : (
                   <RadarChart
-                    normalized={scoresData as any}
+                    normalized={scoresData}
                     customAxes={completedBankDimensions}
                     scores={aggregatedScores}
                     accentColor={accentColor}
@@ -155,7 +155,7 @@ export const ResultModals: React.FC<ResultModalsProps> = ({
             onClick={onClosePreviewModal}
           >
             <div
-              className="max-w-[420px] w-full bg-[#120a1a] border border-[rgba(255,112,166,0.3)] rounded-2xl p-4 flex flex-col items-center gap-3 shadow-[0_20px_50px_rgba(0,0,0,0.8)] box-border"
+              className="max-w-[420px] w-full bg-[#141116] border border-[rgba(208,168,142,0.3)] rounded-2xl p-4 flex flex-col items-center gap-3 shadow-[0_20px_50px_rgba(0,0,0,0.8)] box-border"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="w-full flex justify-between items-center">
@@ -207,7 +207,7 @@ export const ResultModals: React.FC<ResultModalsProps> = ({
 
       {/* 轻量 Toast 浮层 */}
       {exportToast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10001] px-5 py-2.5 rounded-xl text-white text-xs font-semibold shadow-[0_8px_32px_rgba(0,0,0,0.6)] backdrop-blur-md pointer-events-none flex items-center gap-2 animate-fade-in bg-black/80 border border-[rgba(255,112,166,0.4)]">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10001] px-5 py-2.5 rounded-xl text-white text-xs font-semibold shadow-[0_8px_32px_rgba(0,0,0,0.6)] backdrop-blur-md pointer-events-none flex items-center gap-2 animate-fade-in bg-black/80 border border-[rgba(208,168,142,0.4)]">
           <span>{exportToast.type === 'success' ? '✓' : '⚠️'}</span>
           <span>{exportToast.text}</span>
         </div>

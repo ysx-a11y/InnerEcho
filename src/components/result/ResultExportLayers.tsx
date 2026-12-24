@@ -82,12 +82,12 @@ export const ResultExportLayers: React.FC<ResultExportLayersProps> = ({
             )}
           </div>
 
-          <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '1.2rem', borderRadius: 14, border: '1px solid rgba(255, 112, 166, 0.2)' }}>
+          <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '1.2rem', borderRadius: 14, border: '1px solid rgba(208, 168, 142, 0.2)' }}>
             <h3 style={{ color: '#fff', fontSize: '1rem', marginBottom: '0.4rem' }}>✦ 表象社交人格</h3>
             <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: '0.88rem', lineHeight: 1.6 }}>{personaDeconstruction}</p>
           </div>
 
-          <div style={{ background: 'rgba(255, 112, 166, 0.05)', padding: '1.2rem', borderRadius: 14, border: '1px solid rgba(255, 112, 166, 0.35)' }}>
+          <div style={{ background: 'rgba(208, 168, 142, 0.05)', padding: '1.2rem', borderRadius: 14, border: '1px solid rgba(208, 168, 142, 0.35)' }}>
             <h3 style={{ color: theme.accentColor, fontSize: '1rem', marginBottom: '0.4rem' }}>✦ 潜意识暗面渴望</h3>
             <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.88rem', lineHeight: 1.6 }}>{shadowDeconstruction}</p>
           </div>
@@ -97,7 +97,7 @@ export const ResultExportLayers: React.FC<ResultExportLayersProps> = ({
               <BdsmDedicatedChart scores={aggregatedScores} />
             ) : (
               <RadarChart
-                normalized={scoresData as any}
+                normalized={scoresData}
                 customAxes={completedBankDimensions}
                 scores={aggregatedScores}
                 accentColor={theme.accentColor}
@@ -148,7 +148,7 @@ export const ResultExportLayers: React.FC<ResultExportLayersProps> = ({
               <BdsmDedicatedChart scores={aggregatedScores} variant="simple" />
             ) : (
               <RadarChart
-                normalized={scoresData as any}
+                normalized={scoresData}
                 customAxes={completedBankDimensions}
                 scores={aggregatedScores}
                 accentColor={theme.accentColor}
@@ -158,7 +158,7 @@ export const ResultExportLayers: React.FC<ResultExportLayersProps> = ({
           </div>
 
           <div style={{ width: '100%', background: 'rgba(0,0,0,0.5)', padding: '1rem', borderRadius: 12, border: `1px solid ${theme.accentColor}30`, textAlign: 'center' }}>
-            <p style={{ fontSize: '0.85rem', color: '#fff0f5', fontStyle: 'italic', margin: 0 }}>
+            <p style={{ fontSize: '0.85rem', color: '#f5efe9', fontStyle: 'italic', margin: 0 }}>
               “{chapter1.innerDesire || '留白防线'}”
             </p>
             <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.5rem', display: 'block' }}>

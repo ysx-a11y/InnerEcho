@@ -17,7 +17,7 @@ export const MyBankItem: React.FC<MyBankItemProps> = ({ bank, onClick }) => {
     }
   };
 
-  const dynamicBorder = hovered ? '#c084fc' : 'rgba(255, 255, 255, 0.08)';
+  const dynamicBorder = hovered ? 'var(--accent-purple)' : 'rgba(255, 255, 255, 0.08)';
 
   return (
     <div

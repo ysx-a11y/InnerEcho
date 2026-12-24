@@ -55,7 +55,7 @@ export const Card3DStudioModal: React.FC<Card3DStudioModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: Z_LAYER.userModal,
-        background: 'rgba(10, 4, 15, 0.94)',
+        background: 'rgba(11,10,13,0.94)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
         display: 'flex',
@@ -77,12 +77,12 @@ export const Card3DStudioModal: React.FC<Card3DStudioModalProps> = ({
           alignItems: 'center',
           marginBottom: '1rem',
           paddingBottom: '0.65rem',
-          borderBottom: '1px solid rgba(255, 112, 166, 0.2)',
+          borderBottom: '1px solid rgba(208, 168, 142, 0.2)',
           boxSizing: 'border-box',
           position: 'sticky',
           top: 0,
           zIndex: 10,
-          background: 'rgba(10, 4, 15, 0.85)',
+          background: 'rgba(11,10,13,0.85)',
           backdropFilter: 'blur(10px)',
         }}
       >
@@ -92,14 +92,14 @@ export const Card3DStudioModal: React.FC<Card3DStudioModalProps> = ({
               width: 28,
               height: 28,
               borderRadius: '50%',
-              background: 'rgba(255, 112, 166, 0.15)',
-              border: '1px solid rgba(255, 112, 166, 0.35)',
+              background: 'rgba(208, 168, 142, 0.15)',
+              border: '1px solid rgba(208, 168, 142, 0.35)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Sparkles size={14} color="#ff70a6" />
+            <Sparkles size={14} color="#dfc08a" />
           </span>
           <div>
             <h3 style={{ fontSize: '0.95rem', fontWeight: 800, color: '#fff', margin: 0, fontFamily: 'var(--font-heading)' }}>
@@ -185,11 +185,11 @@ export const Card3DStudioModal: React.FC<Card3DStudioModalProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.4rem',
-                borderColor: 'rgba(192, 132, 252, 0.4)',
-                background: 'rgba(192, 132, 252, 0.08)',
+                borderColor: 'rgba(200, 194, 204, 0.4)',
+                background: 'rgba(200, 194, 204, 0.08)',
               }}
             >
-              <Layers size={14} color="#c084fc" />
+              <Layers size={14} color="#c8c2cc" />
               <span>{isExportingDualCard ? '生成双面卡中...' : '保存表里双面对开卡 (16:9)'}</span>
             </button>
           )}
@@ -207,7 +207,7 @@ export const Card3DStudioModal: React.FC<Card3DStudioModalProps> = ({
               gap: '0.4rem',
             }}
           >
-            <Smartphone size={14} color="#80f3ff" />
+            <Smartphone size={14} color="#9ec0b6" />
             <span>{isExportingWallpaper ? '生成壁纸中...' : '保存手机壁纸 (16:9)'}</span>
           </button>
         </div>

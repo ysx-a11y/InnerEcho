@@ -62,12 +62,13 @@ const mockEchoList = {
 describe('DataView Midnight Echo Well Component Test Suite', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    (apiGet as any).mockImplementation((url: string) => {
+    vi.mocked(apiGet).mockImplementation((url: string) => {
       if (url.startsWith('/api/echoes')) {
-        return Promise.resolve({ data: mockEchoList });
+        return Promise.resolve({ response: new Response(), data: mockEchoList });
       }
       if (url.startsWith('/api/stats/global')) {
         return Promise.resolve({
+          response: new Response(),
           data: {
             success: true,
             totalDossiers: '1.2k+',
@@ -79,12 +80,13 @@ describe('DataView Midnight Echo Well Component Test Suite', () => {
           },
         });
       }
-      return Promise.resolve({ data: {} });
+      return Promise.resolve({ response: new Response(), data: {} });
     });
 
-    (apiPost as any).mockImplementation((url: string) => {
+    vi.mocked(apiPost).mockImplementation((url: string) => {
       if (url.includes('/resonate')) {
         return Promise.resolve({
+          response: new Response(),
           data: {
             success: true,
             isResonated: true,
@@ -95,6 +97,7 @@ describe('DataView Midnight Echo Well Component Test Suite', () => {
       }
       if (url === '/api/echoes') {
         return Promise.resolve({
+          response: new Response(),
           data: {
             success: true,
             echo: {
@@ -112,7 +115,7 @@ describe('DataView Midnight Echo Well Component Test Suite', () => {
           },
         });
       }
-      return Promise.resolve({ data: {} });
+      return Promise.resolve({ response: new Response(), data: {} });
     });
   });
 

@@ -52,13 +52,13 @@ export const PublishTaskPage: React.FC<PublishTaskPageProps> = ({
             className="glass-card"
             style={{
               padding: '1.25rem',
-              border: '1px solid rgba(255, 112, 166, 0.25)',
-              background: '#1c0a24',
+              border: '1px solid rgba(208, 168, 142, 0.25)',
+              background: '#161318',
               borderRadius: 20,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '1rem' }}>
-              <FileText size={18} color="#ff70a6" />
+              <FileText size={18} color="var(--accent-rose)" />
               <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#fff', margin: 0, fontFamily: 'var(--font-heading)' }} className="text-gradient">
                 发布新任务
               </h3>
@@ -73,8 +73,8 @@ export const PublishTaskPage: React.FC<PublishTaskPageProps> = ({
                 {/* Modern Pill Grid Selector */}
                 <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.35rem' }}>
                   {[
-                    { value: 'subconscious', label: '日常记录', icon: <Compass size={14} />, activeColor: '#ff70a6', activeBg: 'rgba(255, 112, 166, 0.08)' },
-                    { value: 'dream', label: '隐秘想法', icon: <Eye size={14} />, activeColor: '#80f3ff', activeBg: 'rgba(128, 243, 255, 0.08)' }
+                    { value: 'subconscious', label: '日常记录', icon: <Compass size={14} />, activeColor: 'var(--accent-rose)', activeBg: 'rgba(208,168,142,0.08)' },
+                    { value: 'dream', label: '隐秘想法', icon: <Eye size={14} />, activeColor: '#9ec0b6', activeBg: 'rgba(158,192,182,0.08)' }
                   ].map(item => {
                     const isActive = publishCategory === item.value;
                     return (
@@ -123,8 +123,8 @@ export const PublishTaskPage: React.FC<PublishTaskPageProps> = ({
                     width: '100%',
                     padding: '0.55rem 0.65rem',
                     borderRadius: 10,
-                    background: 'rgba(18, 6, 24, 0.4)',
-                    border: '1px solid rgba(255, 112, 166, 0.25)',
+                    background: 'rgba(18, 16, 20, 0.4)',
+                    border: '1px solid rgba(208, 168, 142, 0.25)',
                     color: '#fff',
                     fontSize: '0.78rem',
                     outline: 'none',
@@ -147,8 +147,8 @@ export const PublishTaskPage: React.FC<PublishTaskPageProps> = ({
                     height: 100,
                     padding: '0.6rem 0.7rem',
                     borderRadius: 12,
-                    background: 'rgba(18, 6, 24, 0.4)',
-                    border: '1px solid rgba(255, 112, 166, 0.25)',
+                    background: 'rgba(18, 16, 20, 0.4)',
+                    border: '1px solid rgba(208, 168, 142, 0.25)',
                     color: '#fff',
                     fontSize: '0.78rem',
                     fontFamily: 'inherit',

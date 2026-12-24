@@ -30,12 +30,12 @@ export const SpecialPriceTaskCard: React.FC<SpecialPriceTaskCardProps> = ({
   submitButtonText = '自评',
 }) => {
   const isBetrothal = pricePrefix.includes('彩礼');
-  const accentColor = isBetrothal ? '#e879f9' : '#ff70a6';
-  const cornerOrb = isBetrothal ? 'rgba(217, 70, 239, 0.22)' : 'rgba(255, 51, 119, 0.22)';
+  const accentColor = isBetrothal ? '#dfc08a' : '#e6b8a2';
+  const cornerOrb = isBetrothal ? 'rgba(217, 181, 120, 0.2)' : 'rgba(212, 150, 138, 0.2)';
   const cardBg = isBetrothal
-    ? 'linear-gradient(135deg, rgba(192, 132, 252, 0.14) 0%, rgba(236, 72, 153, 0.06) 50%, rgba(18, 7, 24, 0.88) 100%)'
-    : 'linear-gradient(135deg, rgba(255, 51, 119, 0.14) 0%, rgba(170, 38, 218, 0.06) 50%, rgba(18, 7, 24, 0.88) 100%)';
-  const borderColor = isBetrothal ? 'rgba(232, 121, 249, 0.36)' : 'rgba(255, 112, 166, 0.36)';
+    ? 'linear-gradient(135deg, rgba(217, 181, 120, 0.12) 0%, rgba(212, 150, 138, 0.05) 50%, rgba(19, 17, 22, 0.9) 100%)'
+    : 'linear-gradient(135deg, rgba(212, 150, 138, 0.12) 0%, rgba(158, 138, 156, 0.06) 50%, rgba(19, 17, 22, 0.9) 100%)';
+  const borderColor = isBetrothal ? 'rgba(217, 181, 120, 0.34)' : 'rgba(230, 184, 162, 0.34)';
 
   return (
     <div
@@ -102,7 +102,7 @@ export const SpecialPriceTaskCard: React.FC<SpecialPriceTaskCardProps> = ({
             style={{
               fontSize: '0.65rem',
               fontWeight: 800,
-              color: '#ffd180',
+              color: 'var(--accent-gold)',
               display: 'flex',
               alignItems: 'center',
               gap: '0.2rem',
@@ -112,7 +112,7 @@ export const SpecialPriceTaskCard: React.FC<SpecialPriceTaskCardProps> = ({
               border: '1px solid rgba(255, 209, 128, 0.35)',
             }}
           >
-            <Award size={11} color="#ffd180" />
+            <Award size={11} color="var(--accent-gold)" />
             No. {evaluation.rank} · 击败 {evaluation.defeatedPercentage}%
           </span>
         ) : (
@@ -193,12 +193,12 @@ export const SpecialPriceTaskCard: React.FC<SpecialPriceTaskCardProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             gap: '0.3rem',
-            color: '#ffd180',
+            color: 'var(--accent-gold)',
             borderColor: 'rgba(255, 209, 128, 0.38)',
             background: 'rgba(255, 209, 128, 0.1)',
           }}
         >
-          <Crown size={12} color="#ffd180" />
+          <Crown size={12} color="var(--accent-gold)" />
           <span>{leaderboardButtonText}</span>
         </button>
 
@@ -218,9 +218,9 @@ export const SpecialPriceTaskCard: React.FC<SpecialPriceTaskCardProps> = ({
             ...(isBetrothal
               ? {
                   background:
-                    'linear-gradient(135deg, rgba(168, 85, 247, 0.45) 0%, rgba(217, 70, 239, 0.52) 52%, rgba(236, 72, 153, 0.48) 100%)',
-                  border: '1px solid rgba(232, 121, 249, 0.55)',
-                  boxShadow: '0 4px 16px rgba(192, 38, 211, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+                    'linear-gradient(135deg, rgba(196, 190, 202, 0.45) 0%, rgba(208, 168, 142, 0.52) 52%, rgba(208, 168, 142, 0.48) 100%)',
+                  border: '1px solid rgba(200,194,204, 0.55)',
+                  boxShadow: '0 4px 16px rgba(196, 190, 202, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
                 }
               : {}),
           }}

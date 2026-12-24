@@ -85,7 +85,7 @@ export const CardWorkshopView: React.FC<CardWorkshopViewProps> = ({
     stampY: 62,
     stampRotation: 345,
     stampScale: 1.05,
-    accentColor: '#ff70a6',
+    accentColor: 'var(--accent-rose)',
   });
 
   useEffect(() => {
@@ -209,7 +209,7 @@ export const CardWorkshopView: React.FC<CardWorkshopViewProps> = ({
       }
 
       const dataUrl = await toPng(wallpaperCaptureRef.current, {
-        backgroundColor: '#0a040f',
+        backgroundColor: '#0b0a0d',
         pixelRatio: 3.0,
         cacheBust: false,
       });
@@ -281,7 +281,7 @@ export const CardWorkshopView: React.FC<CardWorkshopViewProps> = ({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
           <span className="icon-badge">
-            <Sparkles size={13} stroke="#ff70a6" />
+            <Sparkles size={13} stroke="var(--accent-rose)" />
           </span>
           <span style={{ fontSize: '0.85rem', color: '#fff', fontWeight: 800 }}>
             3D 实体角色卡 · 定制工坊
@@ -332,8 +332,8 @@ export const CardWorkshopView: React.FC<CardWorkshopViewProps> = ({
             height: 800,
             boxSizing: 'border-box',
             padding: '2.5rem 2rem',
-            background: 'linear-gradient(145deg, #180920 0%, #0a040f 60%, #1c0826 100%)',
-            border: '1px solid rgba(255, 112, 166, 0.35)',
+            background: 'linear-gradient(145deg, #141216 0%, #0b0a0d 60%, #141216 100%)',
+            border: '1px solid rgba(208, 168, 142, 0.35)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -342,7 +342,7 @@ export const CardWorkshopView: React.FC<CardWorkshopViewProps> = ({
           }}
         >
           <div style={{ textAlign: 'center' }}>
-            <span style={{ fontSize: '0.7rem', color: '#ff70a6', letterSpacing: '0.15em', fontWeight: 800 }}>
+            <span style={{ fontSize: '0.7rem', color: 'var(--accent-rose)', letterSpacing: '0.15em', fontWeight: 800 }}>
               【镜界自白 · 3D 绝密实体卡】
             </span>
             <h1 style={{ fontSize: '2.2rem', color: '#fff', margin: '0.8rem 0 0.3rem 0', fontWeight: 900 }}>
@@ -359,7 +359,7 @@ export const CardWorkshopView: React.FC<CardWorkshopViewProps> = ({
               height: 280,
               borderRadius: 16,
               overflow: 'hidden',
-              border: '2px solid rgba(255, 112, 166, 0.4)',
+              border: '2px solid rgba(208, 168, 142, 0.4)',
               boxShadow: '0 10px 30px rgba(0,0,0,0.6)',
             }}
           >
@@ -370,8 +370,8 @@ export const CardWorkshopView: React.FC<CardWorkshopViewProps> = ({
             />
           </div>
 
-          <div style={{ width: '100%', background: 'rgba(0,0,0,0.5)', padding: '1rem', borderRadius: 12, border: '1px solid rgba(255, 112, 166, 0.25)', textAlign: 'center' }}>
-            <p style={{ fontSize: '0.85rem', color: '#fff0f5', fontStyle: 'italic', margin: 0 }}>
+          <div style={{ width: '100%', background: 'rgba(0,0,0,0.5)', padding: '1rem', borderRadius: 12, border: '1px solid rgba(208, 168, 142, 0.25)', textAlign: 'center' }}>
+            <p style={{ fontSize: '0.85rem', color: '#f5efe9', fontStyle: 'italic', margin: 0 }}>
               “{cardConfig.innerDesire || '在表里假面之间寻找真实的自洽。'}”
             </p>
             <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.5rem', display: 'block' }}>
@@ -409,8 +409,8 @@ export const CardWorkshopView: React.FC<CardWorkshopViewProps> = ({
             style={{
               maxWidth: 420,
               width: '100%',
-              background: '#120a1a',
-              border: '1px solid rgba(255, 112, 166, 0.3)',
+              background: '#141116',
+              border: '1px solid rgba(208, 168, 142, 0.3)',
               borderRadius: 16,
               padding: '16px',
               display: 'flex',

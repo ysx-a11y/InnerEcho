@@ -234,13 +234,13 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
       return {
         level: 1,
         label: 'L1 · 日常记录',
-        color: '#ff70a6',
+        color: 'var(--accent-rose)',
       };
     }
     return {
       level: 2,
       label: 'L2 · 隐秘想法',
-      color: '#80f3ff',
+      color: '#9ec0b6',
     };
   };
 
@@ -253,18 +253,18 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
         return {
           icon: <Compass size={12} stroke="url(#rose-magenta-gradient)" />,
           label: '日常记录',
-          color: 'rgba(255, 112, 166, 0.05)',
-          border: 'rgba(255, 112, 166, 0.15)',
-          textColor: '#ff70a6',
+          color: 'rgba(208, 168, 142, 0.05)',
+          border: 'rgba(208, 168, 142, 0.15)',
+          textColor: 'var(--accent-rose)',
         };
       case 'dream':
       case 'shadow':
         return {
           icon: <Eye size={12} stroke="url(#cyan-blue-gradient)" />,
           label: '隐秘想法',
-          color: 'rgba(128, 243, 255, 0.05)',
-          border: 'rgba(128, 243, 255, 0.15)',
-          textColor: '#80f3ff',
+          color: 'rgba(158,192,182, 0.05)',
+          border: 'rgba(158,192,182, 0.15)',
+          textColor: '#9ec0b6',
         };
     }
   };
@@ -281,45 +281,14 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
   const activeTasks = tasks.filter((t) => t.status === 'accepted');
 
   return (
-    <div 
-      style={{ 
-        maxWidth: 440, 
-        margin: '0 auto', 
-        padding: '0.75rem 0.75rem 2.5rem',
-        boxSizing: 'border-box',
-        wordBreak: 'break-word',
-        overflowWrap: 'break-word'
-      }}
-      className="animate-fade-in"
-    >
+    <div className="animate-fade-in mx-auto box-border max-w-[440px] px-3 pb-10 pt-3 break-words [overflow-wrap:break-word]">
       {tasksStatus === 'error' && tasks.length > 0 && (
-        <div style={{
-          padding: '0.5rem 0.85rem',
-          borderRadius: 12,
-          background: 'rgba(251, 146, 60, 0.1)',
-          border: '1px solid rgba(251, 146, 60, 0.25)',
-          color: '#fed7aa',
-          fontSize: '0.74rem',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '0.75rem',
-          marginBottom: '0.75rem',
-        }}>
+        <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-[#fb923c]/25 bg-[#fb923c]/10 px-3.5 py-2 text-[0.74rem] text-[#fed7aa]">
           <span>{tasksError || '最新任务刷新失败，已显示缓存记录'}</span>
           <button
             type="button"
             onClick={() => { void fetchTasks(); }}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: '#fb923c',
-              fontSize: '0.74rem',
-              cursor: 'pointer',
-              textDecoration: 'underline',
-              fontWeight: 600,
-              flexShrink: 0,
-            }}
+            className="shrink-0 cursor-pointer border-0 bg-transparent text-[0.74rem] font-semibold text-[#fb923c] underline hover:opacity-80"
           >
             重试
           </button>
@@ -330,9 +299,9 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
       {subPage === 'list' && (
         <>
           {/* Header Row */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', padding: '0 0.25rem' }}>
+          <div className="mb-3.5 flex items-center justify-between px-1">
             <div>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fff', margin: 0, fontFamily: 'var(--font-heading)' }} className="text-gradient">
+              <h2 className="text-gradient m-0 font-[var(--font-heading)] text-[1.25rem] font-extrabold text-white">
                 我的任务清单
               </h2>
             </div>
@@ -349,13 +318,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
                 setPublishError(null);
                 setSubPage('publish');
               }}
-              className="btn-secondary"
-              style={{
-                padding: '0.35rem 0.75rem',
-                fontSize: '0.74rem',
-                borderRadius: 14,
-                gap: '0.2rem'
-              }}
+              className="btn-secondary gap-1 rounded-[14px] px-3 py-1.5 text-[0.74rem]"
             >
               <Plus size={12} />
               <span>发布新任务</span>
@@ -363,55 +326,27 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
           </div>
 
           {/* Top Dashboard Metrics */}
-          <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.85rem' }}>
+          <div className="mb-3.5 flex gap-2">
             {/* 1. 已接取 */}
             <button
               onClick={() => setSubPage('accepted_list')}
-              className="portal-base-card"
-              style={{
-                flex: 1,
-                padding: '0.58rem 0.5rem',
-                borderRadius: 14,
-                textAlign: 'center',
-                background: 'linear-gradient(135deg, rgba(255, 112, 166, 0.12) 0%, rgba(18, 6, 24, 0.78) 100%)',
-                border: '1px solid rgba(255, 112, 166, 0.32)',
-                cursor: 'pointer',
-                outline: 'none',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '0.12rem',
-              }}
+              className="portal-base-card flex flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-[14px] border border-[#e6b8a2]/32 bg-gradient-to-br from-[#e6b8a2]/12 to-[#100f12]/78 px-2 py-2.5 text-center outline-none transition-colors hover:border-[#e6b8a2]/60"
             >
-              <span style={{ fontSize: '0.64rem', color: '#ff70a6', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+              <span className="inline-flex items-center gap-0.5 text-[0.64rem] font-bold text-[var(--accent-rose)]">
                 <span>已接取</span>
                 <ChevronRight size={11} />
               </span>
-              <span style={{ fontSize: '1.02rem', fontWeight: 800, color: '#fff' }}>
+              <span className="text-[1.02rem] font-extrabold text-white">
                 {activeTasks.length} / 2
               </span>
             </button>
 
             {/* 2. 接取次数 */}
-            <div
-              className="portal-base-card"
-              style={{
-                flex: 1,
-                padding: '0.58rem 0.5rem',
-                borderRadius: 14,
-                textAlign: 'center',
-                background: 'rgba(18, 6, 24, 0.68)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '0.12rem',
-              }}
-            >
-              <span style={{ fontSize: '0.64rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+            <div className="portal-base-card flex flex-1 flex-col items-center gap-0.5 rounded-[14px] border border-white/10 bg-[#100f12]/68 px-2 py-2.5 text-center">
+              <span className="text-[0.64rem] font-semibold text-[var(--text-muted)]">
                 接取次数
               </span>
-              <span style={{ fontSize: '1.02rem', fontWeight: 800, color: 'var(--text-secondary)' }}>
+              <span className="text-[1.02rem] font-extrabold text-[var(--text-secondary)]">
                 {totalAcceptedCount} 次
               </span>
             </div>
@@ -419,27 +354,13 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
             {/* 3. 已完成 */}
             <button
               onClick={() => setSubPage('completed_list')}
-              className="portal-base-card"
-              style={{
-                flex: 1,
-                padding: '0.58rem 0.5rem',
-                borderRadius: 14,
-                textAlign: 'center',
-                background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.12) 0%, rgba(18, 6, 24, 0.78) 100%)',
-                border: '1px solid rgba(192, 132, 252, 0.34)',
-                cursor: 'pointer',
-                outline: 'none',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '0.12rem',
-              }}
+              className="portal-base-card flex flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-[14px] border border-[#d0b892]/34 bg-gradient-to-br from-[#d0b892]/12 to-[#100f12]/78 px-2 py-2.5 text-center outline-none transition-colors hover:border-[#d0b892]/60"
             >
-              <span style={{ fontSize: '0.64rem', color: '#c084fc', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+              <span className="inline-flex items-center gap-0.5 text-[0.64rem] font-bold text-[var(--accent-purple)]">
                 <span>已完成</span>
                 <ChevronRight size={11} />
               </span>
-              <span style={{ fontSize: '1.02rem', fontWeight: 800, color: '#fff' }}>
+              <span className="text-[1.02rem] font-extrabold text-white">
                 {completedCount} 次
               </span>
             </button>
@@ -488,42 +409,41 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
           />
 
           {/* List Section Title */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.65rem', padding: '0 0.2rem' }}>
-            <Bookmark size={13} color="#ffd180" />
-            <h4 style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--text-secondary)', margin: 0, fontFamily: 'var(--font-heading)' }}>
+          <div className="mb-2.5 flex items-center gap-1.5 px-1">
+            <Bookmark size={13} color="var(--accent-gold)" />
+            <h4 className="m-0 font-[var(--font-heading)] text-[0.8rem] font-extrabold text-[var(--text-secondary)]">
               全部回响任务
             </h4>
           </div>
 
           {/* List all tasks */}
           {tasksStatus === 'loading' && tasks.length === 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '15dvh', color: '#ff70a6', gap: '0.5rem' }}>
+            <div className="flex min-h-[15dvh] flex-col items-center justify-center gap-2 text-[var(--accent-rose)]">
               <Loader2 className="animate-spin" size={16} />
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>加载中...</span>
+              <span className="text-[0.72rem] text-[var(--text-muted)]">加载中...</span>
             </div>
           ) : tasksStatus === 'error' && tasks.length === 0 ? (
-            <div className="glass-card" style={{ padding: '2rem', textAlign: 'center', boxSizing: 'border-box' }}>
-              <div style={{ color: '#ef4444', fontSize: '0.82rem', marginBottom: '0.75rem' }}>
+            <div className="glass-card box-border p-8 text-center">
+              <div className="mb-3 text-[0.82rem] text-[#ef4444]">
                 {tasksError || '任务列表加载失败'}
               </div>
               <button
                 onClick={() => { void fetchTasks(); }}
-                className="btn-secondary"
-                style={{ padding: '0.4rem 1.2rem', fontSize: '0.78rem', borderRadius: 14 }}
+                className="btn-secondary rounded-[14px] px-5 py-1.5 text-[0.78rem]"
               >
                 点击重试
               </button>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div className="flex flex-col gap-2.5">
               {tasksStatus === 'refreshing' && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.2rem 0.5rem', color: '#ff70a6', fontSize: '0.72rem' }}>
+                <div className="flex items-center gap-1.5 px-2 py-1 text-[0.72rem] text-[var(--accent-rose)]">
                   <Loader2 className="animate-spin" size={12} />
                   <span>正在刷新...</span>
                 </div>
               )}
               {tasks.length === 0 ? (
-                <div className="glass-card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+                <div className="glass-card p-8 text-center text-[0.8rem] text-[var(--text-muted)]">
                   暂无可用任务
                 </div>
               ) : (
@@ -552,49 +472,49 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
                   let statusColor = 'rgba(255,255,255,0.4)';
                   if (task.status === 'accepted') {
                     statusText = '进行中';
-                    statusColor = '#ffd180';
+                    statusColor = 'var(--accent-gold)';
                   } else if (task.status === 'completed') {
                     statusText = '已完成';
-                    statusColor = '#ff70a6';
+                    statusColor = 'var(--accent-rose)';
                   }
 
                   return (
                     <div
                       key={task.id}
                       onClick={handleTaskCardClick}
-                      className="glass-card portal-base-card"
-                      style={{
-                        padding: '0.78rem 0.95rem',
-                        borderRadius: 16,
-                        borderLeft: `3.5px solid ${lvl.color}`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '0.75rem',
-                        cursor: 'pointer',
-                      }}
+                      className="glass-card portal-base-card flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 py-3 transition-transform hover:-translate-y-0.5"
+                      style={{ borderLeft: `3.5px solid ${lvl.color}` }}
                     >
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.25rem', flexWrap: 'wrap' }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', padding: '0.06rem 0.42rem', borderRadius: 6, fontSize: '0.6rem', fontWeight: 700, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', color: statusColor }}>
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                          <span
+                            className="inline-flex items-center rounded-md border border-white/10 bg-white/4 px-1.5 py-0.5 text-[0.6rem] font-bold"
+                            style={{ color: statusColor }}
+                          >
                             {statusText}
                           </span>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', padding: '0.06rem 0.42rem', borderRadius: 6, fontSize: '0.6rem', fontWeight: 700, background: `${lvl.color}20`, border: `1px solid ${lvl.color}48`, color: lvl.color }}>
+                          <span
+                            className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[0.6rem] font-bold"
+                            style={{ background: `${lvl.color}20`, border: `1px solid ${lvl.color}48`, color: lvl.color }}
+                          >
                             {lvl.label}
                           </span>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem', padding: '0.06rem 0.42rem', borderRadius: 6, fontSize: '0.6rem', fontWeight: 700, background: cat.color, border: `1px solid ${cat.border}`, color: cat.textColor }}>
+                          <span
+                            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.6rem] font-bold"
+                            style={{ background: cat.color, border: `1px solid ${cat.border}`, color: cat.textColor }}
+                          >
                             {cat.icon}
                             {cat.label}
                           </span>
                         </div>
-                        <h4 style={{ fontSize: '0.86rem', fontWeight: 800, color: '#fff', margin: 0, fontFamily: 'var(--font-heading)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <h4 className="m-0 truncate font-[var(--font-heading)] text-[0.86rem] font-extrabold text-white">
                           {task.title}
                         </h4>
-                        <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', lineHeight: 1.35, margin: '0.16rem 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <p className="mt-0.5 truncate text-[0.72rem] leading-snug text-[var(--text-secondary)]">
                           {task.description}
                         </p>
                       </div>
-                      <ChevronRight size={15} color="rgba(255,255,255,0.35)" style={{ flexShrink: 0 }} />
+                      <ChevronRight size={15} color="rgba(255,255,255,0.35)" className="shrink-0" />
                     </div>
                   );
                 })
@@ -606,45 +526,21 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
 
       {/* ===================== SUB-PAGE 2: ACCEPTED TASKS LIST ===================== */}
       {subPage === 'accepted_list' && (
-        <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.25rem' }}>
-            <button
-              onClick={() => setSubPage('list')}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-secondary)',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.3rem',
-                fontSize: '0.8rem',
-                padding: 0
-              }}
-            >
+        <div className="animate-fade-in flex flex-col gap-3.5">
+          <div className="mb-1 flex items-center">
+            <button onClick={() => setSubPage('list')} className="ie-back-btn">
               <ChevronLeft size={16} />
               <span>返回任务清单</span>
             </button>
           </div>
 
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#fff', margin: '0 0 0.2rem 0', fontFamily: 'var(--font-heading)' }} className="text-gradient">
+          <h3 className="text-gradient m-0 mb-1 font-[var(--font-heading)] text-[1.1rem] font-extrabold text-white">
             进行中的任务 ({activeTasks.length} / 2)
           </h3>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+          <div className="flex flex-col gap-2.5">
             {activeTasks.length === 0 ? (
-              <div 
-                className="glass-card" 
-                style={{ 
-                  padding: '2.5rem 1.5rem', 
-                  borderRadius: 18, 
-                  textAlign: 'center', 
-                  fontSize: '0.8rem', 
-                  color: 'var(--text-muted)',
-                  border: '1px dashed var(--glass-border)',
-                  background: 'rgba(255,255,255,0.01)'
-                }}
-              >
+              <div className="ie-empty ie-empty--compact rounded-[18px] px-6 py-10 text-[0.8rem]">
                 您当前没有正在进行中的任务。请在主页面接取新任务。
               </div>
             ) : (
@@ -662,35 +558,30 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
                       setFormError(null);
                       setIsCompletionModalOpen(true); // Open completion modal!
                     }}
-                    className="glass-card"
-                    style={{
-                      padding: '0.8rem 0.9rem',
-                      borderRadius: 16,
-                      borderLeft: `4px solid ${lvl.color}`,
-                      borderTopLeftRadius: 4,
-                      borderBottomLeftRadius: 4,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '0.75rem',
-                      cursor: 'pointer',
-                    }}
+                    className="glass-card flex cursor-pointer items-center justify-between gap-3 rounded-2xl rounded-l px-3.5 py-3 transition-transform hover:-translate-y-0.5"
+                    style={{ borderLeft: `4px solid ${lvl.color}` }}
                   >
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ display: 'flex', gap: '0.35rem', marginBottom: '0.25rem' }}>
-                        <span style={{ fontSize: '0.58rem', background: lvl.color, color: '#000', padding: '0.05rem 0.35rem', borderRadius: 4, fontWeight: 800 }}>
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-1 flex gap-1.5">
+                        <span
+                          className="rounded px-1.5 py-0.5 text-[0.58rem] font-extrabold text-black"
+                          style={{ background: lvl.color }}
+                        >
                           {lvl.label}
                         </span>
-                        <span style={{ fontSize: '0.58rem', background: cat.color, border: `1px solid ${cat.border}`, color: cat.textColor, padding: '0.05rem 0.35rem', borderRadius: 4, fontWeight: 750 }}>
+                        <span
+                          className="rounded px-1.5 py-0.5 text-[0.58rem] font-bold"
+                          style={{ background: cat.color, border: `1px solid ${cat.border}`, color: cat.textColor }}
+                        >
                           {cat.label}
                         </span>
                       </div>
-                      <h4 style={{ fontSize: '0.84rem', fontWeight: 800, color: '#fff', margin: 0 }}>{task.title}</h4>
-                      <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', margin: '0.15rem 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <h4 className="m-0 text-[0.84rem] font-extrabold text-white">{task.title}</h4>
+                      <p className="mt-0.5 truncate text-[0.72rem] text-[var(--text-secondary)]">
                         {task.description}
                       </p>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+                    <div className="flex shrink-0 items-center gap-2">
                       <button
                         type="button"
                         onClick={(e) => {
@@ -698,22 +589,12 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
                           handleAbandonTask(task.id);
                         }}
                         disabled={abandoningId === task.id}
-                        style={{
-                          background: 'rgba(255, 255, 255, 0.04)',
-                          border: '1px solid rgba(255, 255, 255, 0.1)',
-                          color: '#8d879e',
-                          borderRadius: '6px',
-                          padding: '3px 8px',
-                          fontSize: '0.68rem',
-                          cursor: abandoningId === task.id ? 'not-allowed' : 'pointer',
-                          transition: 'all 0.2s ease',
-                        }}
-                        className="hover:text-[#ff4d4d] hover:border-[#ff4d4d]/40"
+                        className="cursor-pointer rounded-md border border-white/10 bg-white/4 px-2 py-0.5 text-[0.68rem] text-[#8d879e] transition-all hover:border-[#ff4d4d]/40 hover:text-[#ff4d4d] disabled:cursor-not-allowed"
                       >
                         {abandoningId === task.id ? '放弃中...' : '放弃'}
                       </button>
-                      <span style={{ fontSize: '0.72rem', color: '#ff70a6', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '2px' }}>
-                        提交 <ChevronRight size={14} color="#ff70a6" />
+                      <span className="flex items-center gap-0.5 text-[0.72rem] font-semibold text-[var(--accent-rose)]">
+                        提交 <ChevronRight size={14} color="var(--accent-rose)" />
                       </span>
                     </div>
                   </div>
@@ -726,45 +607,21 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
 
       {/* ===================== SUB-PAGE 3: COMPLETED TASKS LIST ===================== */}
       {subPage === 'completed_list' && (
-        <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.25rem' }}>
-            <button
-              onClick={() => setSubPage('list')}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-secondary)',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.3rem',
-                fontSize: '0.8rem',
-                padding: 0
-              }}
-            >
+        <div className="animate-fade-in flex flex-col gap-3.5">
+          <div className="mb-1 flex items-center">
+            <button onClick={() => setSubPage('list')} className="ie-back-btn">
               <ChevronLeft size={16} />
               <span>返回任务清单</span>
             </button>
           </div>
 
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#fff', margin: '0 0 0.2rem 0', fontFamily: 'var(--font-heading)' }} className="text-gradient">
+          <h3 className="text-gradient m-0 mb-1 font-[var(--font-heading)] text-[1.1rem] font-extrabold text-white">
             已完成任务历史
           </h3>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+          <div className="flex flex-col gap-2.5">
             {completedHistory.length === 0 ? (
-              <div 
-                className="glass-card" 
-                style={{ 
-                  padding: '2.5rem 1.5rem', 
-                  borderRadius: 18, 
-                  textAlign: 'center', 
-                  fontSize: '0.8rem', 
-                  color: 'var(--text-muted)',
-                  border: '1px dashed var(--glass-border)',
-                  background: 'rgba(255,255,255,0.01)'
-                }}
-              >
+              <div className="ie-empty ie-empty--compact rounded-[18px] px-6 py-10 text-[0.8rem]">
                 您暂无已完成的成果档案。
               </div>
             ) : (
@@ -780,31 +637,25 @@ export const TasksView: React.FC<TasksViewProps> = ({ user, onLoginClick, onSess
                       setBackTarget('completed_list');
                       setSubPage('completed_detail');
                     }}
-                    className="glass-card"
-                    style={{
-                      padding: '0.8rem 0.9rem',
-                      borderRadius: 16,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '0.75rem',
-                      cursor: 'pointer',
-                    }}
+                    className="glass-card flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-3.5 py-3 transition-transform hover:-translate-y-0.5"
                   >
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="min-w-0 flex-1">
                       {cat && (
-                        <div style={{ display: 'flex', gap: '0.35rem', marginBottom: '0.25rem' }}>
-                          <span style={{ fontSize: '0.58rem', background: cat.color, border: `1px solid ${cat.border}`, color: cat.textColor, padding: '0.05rem 0.35rem', borderRadius: 4, fontWeight: 750 }}>
+                        <div className="mb-1 flex gap-1.5">
+                          <span
+                            className="rounded px-1.5 py-0.5 text-[0.58rem] font-bold"
+                            style={{ background: cat.color, border: `1px solid ${cat.border}`, color: cat.textColor }}
+                          >
                             {cat.label}
                           </span>
                         </div>
                       )}
-                      <h4 style={{ fontSize: '0.84rem', fontWeight: 800, color: '#fff', margin: 0 }}>{record.title}</h4>
-                      <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', margin: '0.15rem 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <h4 className="m-0 text-[0.84rem] font-extrabold text-white">{record.title}</h4>
+                      <p className="mt-0.5 truncate text-[0.72rem] text-[var(--text-secondary)]">
                         {record.textContent}
                       </p>
                     </div>
-                    <ChevronRight size={14} color="rgba(255,255,255,0.25)" />
+                    <ChevronRight size={14} color="rgba(255,255,255,0.25)" className="shrink-0" />
                   </div>
                 );
               })

@@ -148,8 +148,9 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
           dataUrl: finalDataUrl,
         };
         newAttachments.push(attachment);
-      } catch (err: any) {
-        setErrorMsg(`处理文件 "${file.name}" 失败: ${err.message || '格式异常'}`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : '格式异常';
+        setErrorMsg(`处理文件 "${file.name}" 失败: ${msg}`);
         hasError = true;
         break;
       }
@@ -319,8 +320,8 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
               style={{
                 padding: '0.5rem 1rem',
                 borderRadius: 20,
-                background: isRecording ? 'rgba(239, 68, 68, 0.15)' : 'rgba(255, 112, 166, 0.08)',
-                border: isRecording ? '1px solid #ef4444' : '1px solid rgba(255, 112, 166, 0.35)',
+                background: isRecording ? 'rgba(239, 68, 68, 0.15)' : 'rgba(208, 168, 142, 0.08)',
+                border: isRecording ? '1px solid #ef4444' : '1px solid rgba(208, 168, 142, 0.35)',
                 color: isRecording ? '#ef4444' : 'var(--text-primary)',
                 fontSize: '0.76rem',
                 fontWeight: 600,
@@ -330,9 +331,9 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                 gap: '0.35rem',
                 transition: 'all 0.2s',
               }}
-              className={isRecording ? 'animate-pulse' : 'hover:bg-[rgba(255,112,166,0.15)]'}
+              className={isRecording ? 'animate-pulse' : 'hover:bg-[rgba(208,168,142,0.15)]'}
             >
-              <Mic size={13} color={isRecording ? '#ef4444' : '#ff70a6'} />
+              <Mic size={13} color={isRecording ? '#ef4444' : 'var(--accent-rose)'} />
               <span>{isRecording ? `录音中... 点击停止 (${recordingSeconds}s)` : '点击录音对话'}</span>
             </button>
 
@@ -342,7 +343,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                 alignItems: 'center',
                 gap: '0.4rem',
                 background: 'rgba(14, 11, 26, 0.9)',
-                border: '1px solid rgba(255, 112, 166, 0.3)',
+                border: '1px solid rgba(208, 168, 142, 0.3)',
                 borderRadius: 18,
                 padding: '2px 8px',
               }}>
@@ -351,8 +352,8 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                   isActive={isRecording}
                   height={22}
                   barCount={16}
-                  primaryColor="#ff3377"
-                  secondaryColor="#80f3ff"
+                  primaryColor="var(--accent-pink)"
+                  secondaryColor="#9ec0b6"
                 />
               </div>
             )}
@@ -377,12 +378,12 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                     width: 30, 
                     height: 30, 
                     borderRadius: '50%', 
-                    background: 'rgba(255, 112, 166, 0.1)', 
+                    background: 'rgba(208, 168, 142, 0.1)', 
                     display: 'flex', 
                     alignItems: 'center', 
                     justifyContent: 'center', 
-                    color: '#ff70a6', 
-                    border: '1px solid rgba(255, 112, 166, 0.2)',
+                    color: 'var(--accent-rose)', 
+                    border: '1px solid rgba(208, 168, 142, 0.2)',
                     flexShrink: 0
                   }}>
                     <Mic size={12} />
@@ -391,8 +392,8 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                   {/* Speech Bubble */}
                   <div 
                     style={{
-                      background: 'linear-gradient(135deg, rgba(225, 0, 255, 0.2) 0%, rgba(28, 10, 36, 0.8) 100%)',
-                      border: '1px solid rgba(225, 0, 255, 0.25)',
+                      background: 'linear-gradient(135deg, rgba(223, 192, 138, 0.2) 0%, rgba(20,17,22, 0.8) 100%)',
+                      border: '1px solid rgba(223, 192, 138, 0.25)',
                       padding: '0.45rem 0.8rem',
                       borderRadius: '4px 14px 14px 14px',
                       display: 'inline-flex',
@@ -408,9 +409,9 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                     onClick={() => toggleAudioPlay(item)}
                   >
                     {playingAudioId === item.id ? (
-                      <Pause size={10} style={{ color: '#ff70a6' }} />
+                      <Pause size={10} style={{ color: 'var(--accent-rose)' }} />
                     ) : (
-                      <Play size={10} style={{ color: '#ff70a6', marginLeft: 1 }} />
+                      <Play size={10} style={{ color: 'var(--accent-rose)', marginLeft: 1 }} />
                     )}
                     
                     {/* soundwave bars */}
@@ -419,15 +420,15 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                         isActive={true}
                         height={14}
                         barCount={10}
-                        primaryColor="#ff70a6"
-                        secondaryColor="#80f3ff"
+                        primaryColor="var(--accent-rose)"
+                        secondaryColor="#9ec0b6"
                       />
                     ) : (
                       <div style={{ display: 'flex', gap: '2px', alignItems: 'center' }}>
-                        <span style={{ width: 1.5, height: 6, background: '#ff70a6', opacity: 0.4 }} />
-                        <span style={{ width: 1.5, height: 10, background: '#ff70a6', opacity: 0.4 }} />
-                        <span style={{ width: 1.5, height: 4, background: '#ff70a6', opacity: 0.4 }} />
-                        <span style={{ width: 1.5, height: 8, background: '#ff70a6', opacity: 0.4 }} />
+                        <span style={{ width: 1.5, height: 6, background: 'var(--accent-rose)', opacity: 0.4 }} />
+                        <span style={{ width: 1.5, height: 10, background: 'var(--accent-rose)', opacity: 0.4 }} />
+                        <span style={{ width: 1.5, height: 4, background: 'var(--accent-rose)', opacity: 0.4 }} />
+                        <span style={{ width: 1.5, height: 8, background: 'var(--accent-rose)', opacity: 0.4 }} />
                       </div>
                     )}
                     
@@ -516,17 +517,17 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
               style={{
                 aspectRatio: '1 / 1',
                 borderRadius: 12,
-                border: '1.5px dashed rgba(255, 112, 166, 0.35)',
+                border: '1.5px dashed rgba(208, 168, 142, 0.35)',
                 background: 'rgba(255,255,255,0.02)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                color: 'rgba(255,112,166,0.6)',
+                color: 'rgba(208, 168, 142,0.6)',
                 gap: '0.2rem'
               }}
-              className="hover:border-[#ff70a6] hover:bg-[rgba(255,112,166,0.04)]"
+              className="hover:border-[var(--accent-rose)] hover:bg-[rgba(208,168,142,0.04)]"
             >
               <Plus size={20} />
               <span style={{ fontSize: '0.58rem' }}>
@@ -554,7 +555,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', overflow: 'hidden' }}>
-                <FileText size={14} color="#ff70a6" />
+                <FileText size={14} color="var(--accent-rose)" />
                 <div style={{ overflow: 'hidden' }}>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {item.name}
@@ -600,7 +601,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                 />
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '80%', display: 'inline-flex', alignItems: 'center', gap: '0.2rem' }}>
-                    <Video size={12} color="#80f3ff" />
+                    <Video size={12} color="#9ec0b6" />
                     {item.name}
                   </span>
                   <button

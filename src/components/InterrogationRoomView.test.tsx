@@ -53,7 +53,7 @@ beforeEach(() => {
 });
 
 describe('InterrogationRoomView', () => {
-  it('对话到上限后显示「暂未开放更多对话」与总结按钮，点击生成总结', async () => {
+  it('对话到上限后显示「本次提审已封存」与总结按钮，点击生成审讯裁定书', async () => {
     apiGetMock.mockResolvedValue({ data: exhaustedState });
     apiPostMock.mockResolvedValue({
       data: {
@@ -65,10 +65,10 @@ describe('InterrogationRoomView', () => {
 
     render(<InterrogationRoomView user={user} onBack={vi.fn()} onGoBanks={vi.fn()} />);
 
-    expect(await screen.findByText('暂未开放更多对话')).toBeDefined();
-    expect(screen.getByText('测试功能')).toBeDefined();
+    expect(await screen.findByText('本次提审已封存')).toBeDefined();
+    expect(screen.getByText('测试')).toBeDefined();
 
-    fireEvent.click(screen.getByText('生成审讯总结'));
+    fireEvent.click(screen.getByText('生成笔录总结'));
 
     await waitFor(() => {
       expect(screen.getByText('你反复绕开了那个最简单的问题。')).toBeDefined();
@@ -117,12 +117,12 @@ describe('InterrogationRoomView', () => {
 
     const textarea = await screen.findByPlaceholderText('写下你的供词…');
     fireEvent.change(textarea, { target: { value: '我在想怎么回答。' } });
-    fireEvent.click(screen.getByText('递过去'));
+    fireEvent.click(screen.getByText('呈交'));
 
     await waitFor(() => {
       expect(screen.getByText('那你为什么停在这里？')).toBeDefined();
     });
-    expect(screen.getByText(/已进行 2 \/ 5 轮/)).toBeDefined();
+    expect(screen.getByTitle('提审进度：2 / 5')).toBeDefined();
   });
 
   it('第一次进门、还没有会话时给出输入框，而不是直接显示到上限', async () => {
@@ -148,14 +148,14 @@ describe('InterrogationRoomView', () => {
     render(<InterrogationRoomView user={user} onBack={vi.fn()} onGoBanks={vi.fn()} />);
 
     const textarea = await screen.findByPlaceholderText('写下你的供词…');
-    expect(screen.queryByText('暂未开放更多对话')).toBeNull();
+    expect(screen.queryByText('本次提审已封存')).toBeNull();
 
     fireEvent.change(textarea, { target: { value: '刚才。' } });
-    fireEvent.click(screen.getByText('递过去'));
+    fireEvent.click(screen.getByText('呈交'));
 
     await waitFor(() => {
       expect(screen.getByText('你最近一次对别人说真话，是什么时候？')).toBeDefined();
     });
-    expect(screen.getByText('已进行 1 / 5 轮 · 还剩 4 轮')).toBeDefined();
+    expect(screen.getByTitle('提审进度：1 / 5')).toBeDefined();
   });
 });

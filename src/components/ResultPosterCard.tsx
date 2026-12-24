@@ -112,7 +112,7 @@ export const ResultPosterCard: React.FC<ResultPosterCardProps> = ({
               width: 350,
               height: 350,
               borderRadius: '50%',
-              background: `radial-gradient(circle, ${archetype.glowColor || 'rgba(255, 112, 166, 0.35)'} 0%, transparent 70%)`,
+              background: `radial-gradient(circle, ${archetype.glowColor || 'rgba(208, 168, 142, 0.35)'} 0%, transparent 70%)`,
               pointerEvents: 'none',
               transform: 'translateZ(-5px)',
             }}
@@ -126,14 +126,14 @@ export const ResultPosterCard: React.FC<ResultPosterCardProps> = ({
               top: 15,
               right: 15,
               transform: 'rotate(-10deg) translateZ(30px)',
-              border: '2px double rgba(255, 112, 166, 0.5)',
+              border: '2px double rgba(208, 168, 142, 0.5)',
               borderRadius: 8,
               padding: '0.15rem 0.5rem',
-              color: '#ff70a6',
+              color: '#dfc08a',
               fontSize: '0.62rem',
               fontWeight: 800,
               letterSpacing: '0.1em',
-              background: 'rgba(255, 51, 119, 0.08)',
+              background: 'rgba(223, 192, 138, 0.08)',
               pointerEvents: 'none',
               zIndex: 2,
               whiteSpace: 'nowrap',
@@ -160,8 +160,8 @@ export const ResultPosterCard: React.FC<ResultPosterCardProps> = ({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
-              <span className="icon-badge" style={{ width: 34, height: 34, border: `1px solid ${archetype.accentColor || '#ff70a6'}40`, background: 'rgba(255, 255, 255, 0.03)' }}>
-                <Compass size={18} strokeWidth={1.5} stroke={archetype.accentColor || '#ff70a6'} style={{ flexShrink: 0 }} />
+              <span className="icon-badge" style={{ width: 34, height: 34, border: `1px solid ${archetype.accentColor || '#dfc08a'}40`, background: 'rgba(255, 255, 255, 0.03)' }}>
+                <Compass size={18} strokeWidth={1.5} stroke={archetype.accentColor || '#dfc08a'} style={{ flexShrink: 0 }} />
               </span>
               <div style={{ minWidth: 0 }}>
                 <span style={{ fontWeight: 800, letterSpacing: '0.04em', fontSize: '0.98rem', color: '#ffffff', textShadow: `0 0 10px ${currentThemeConfig.accentColor}50`, whiteSpace: 'nowrap', flexShrink: 0 }}>
@@ -181,7 +181,7 @@ export const ResultPosterCard: React.FC<ResultPosterCardProps> = ({
                   autoFocus
                   style={{
                     background: 'rgba(255, 255, 255, 0.12)',
-                    border: '1px solid #ff70a6',
+                    border: '1px solid #dfc08a',
                     color: '#fff',
                     padding: '0.2rem 0.5rem',
                     borderRadius: 8,
@@ -211,7 +211,7 @@ export const ResultPosterCard: React.FC<ResultPosterCardProps> = ({
                   title="点击修改代号"
                 >
                   <span>卷宗代号: <strong style={{ color: '#fff' }}>{username}</strong></span>
-                  <Edit3 size={11} strokeWidth={1.75} stroke="#ff70a6" />
+                  <Edit3 size={11} strokeWidth={1.75} stroke="#dfc08a" />
                 </div>
               )}
             </div>
@@ -230,8 +230,8 @@ export const ResultPosterCard: React.FC<ResultPosterCardProps> = ({
                     height: 88,
                     borderRadius: '50%',
                     objectFit: 'cover',
-                    border: '2px solid #ff70a6',
-                    boxShadow: '0 0 20px rgba(255, 112, 166, 0.5)',
+                    border: '2px solid #dfc08a',
+                    boxShadow: '0 0 20px rgba(208, 168, 142, 0.5)',
                   }}
                 />
               </div>
@@ -298,10 +298,10 @@ export const ResultPosterCard: React.FC<ResultPosterCardProps> = ({
             )}
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.45rem', flexWrap: 'wrap', transform: 'translateZ(5px)' }}>
-              <span style={{ background: archetype.glowColor || 'rgba(255, 112, 166, 0.3)', border: `1px solid ${archetype.accentColor || '#ff70a6'}`, color: archetype.accentColor || '#ff70a6', padding: '0.2rem 0.7rem', borderRadius: 12, fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>
+              <span style={{ background: archetype.glowColor || 'rgba(208, 168, 142, 0.3)', border: `1px solid ${archetype.accentColor || '#dfc08a'}`, color: archetype.accentColor || '#dfc08a', padding: '0.2rem 0.7rem', borderRadius: 12, fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>
                 {archetype.depthRatingLabel || '中度沉浸'}
               </span>
-              <span style={{ background: 'rgba(255, 51, 119, 0.12)', border: '1px solid rgba(255, 112, 166, 0.35)', color: '#ff70a6', padding: '0.2rem 0.7rem', borderRadius: 12, fontSize: '0.75rem', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
+              <span style={{ background: 'rgba(223, 192, 138, 0.12)', border: '1px solid rgba(208, 168, 142, 0.35)', color: '#dfc08a', padding: '0.2rem 0.7rem', borderRadius: 12, fontSize: '0.75rem', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
                 {behavior.opennessTrait}
               </span>
               <span style={{ background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#ffffff', padding: '0.2rem 0.7rem', borderRadius: 12, fontSize: '0.75rem', whiteSpace: 'nowrap', flexShrink: 0 }}>
@@ -312,11 +312,11 @@ export const ResultPosterCard: React.FC<ResultPosterCardProps> = ({
 
           {/* Hidden desires card */}
           {chapter1.innerDesire && (
-            <div style={{ background: 'rgba(255, 255, 255, 0.025)', border: '1px solid rgba(255, 112, 166, 0.2)', borderRadius: 14, padding: '0.9rem 1.1rem', marginBottom: '1.25rem', width: '100%', boxSizing: 'border-box', overflow: 'hidden', transform: 'translateZ(30px)' }}>
+            <div style={{ background: 'rgba(255, 255, 255, 0.025)', border: '1px solid rgba(208, 168, 142, 0.2)', borderRadius: 14, padding: '0.9rem 1.1rem', marginBottom: '1.25rem', width: '100%', boxSizing: 'border-box', overflow: 'hidden', transform: 'translateZ(30px)' }}>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>
                 表里对立与无人时的潜意识渴望：
               </div>
-              <div style={{ color: '#fff0f5', fontSize: '0.85rem', fontStyle: 'italic', background: 'rgba(255, 51, 119, 0.05)', padding: '0.45rem 0.65rem', borderRadius: 8, border: '1px solid rgba(255, 51, 119, 0.15)', boxSizing: 'border-box', overflow: 'hidden' }}>
+              <div style={{ color: '#f5efe9', fontSize: '0.85rem', fontStyle: 'italic', background: 'rgba(223, 192, 138, 0.05)', padding: '0.45rem 0.65rem', borderRadius: 8, border: '1px solid rgba(223, 192, 138, 0.15)', boxSizing: 'border-box', overflow: 'hidden' }}>
                 “{chapter1.innerDesire}”
               </div>
             </div>
@@ -354,7 +354,7 @@ export const ResultPosterCard: React.FC<ResultPosterCardProps> = ({
                 </p>
               )}
               {llmAnalysis.shadowDeconstruction && (
-                <p style={{ color: '#fff0f5', fontSize: '0.78rem', lineHeight: 1.7, textIndent: '1.5em', letterSpacing: '0.015em', wordBreak: 'break-word', overflowWrap: 'break-word' }}>
+                <p style={{ color: '#f5efe9', fontSize: '0.78rem', lineHeight: 1.7, textIndent: '1.5em', letterSpacing: '0.015em', wordBreak: 'break-word', overflowWrap: 'break-word' }}>
                   {llmAnalysis.shadowDeconstruction}
                 </p>
               )}
@@ -393,8 +393,8 @@ export const ResultPosterCard: React.FC<ResultPosterCardProps> = ({
               <BdsmDedicatedChart scores={dossierData?.aggregatedScores} />
             ) : (
               <RadarChart
-                normalized={scoresData as any}
-                customAxes={dossierData?.completedBanks?.[0]?.dimensions?.map((d: any) => ({ name: d.name, key: d.key }))}
+                normalized={scoresData}
+                customAxes={dossierData?.completedBanks?.[0]?.dimensions?.map((d) => ({ name: d.name, key: d.key }))}
                 scores={dossierData?.aggregatedScores}
                 accentColor={currentThemeConfig.accentColor}
                 size={290}
@@ -405,7 +405,7 @@ export const ResultPosterCard: React.FC<ResultPosterCardProps> = ({
           {/* Tags Footer */}
           <div style={{ paddingTop: '1.1rem', borderTop: '1px solid rgba(255, 105, 180, 0.14)', display: 'flex', flexWrap: 'wrap', gap: '0.4rem', justifyContent: 'center', width: '100%', boxSizing: 'border-box', transform: 'translateZ(25px)' }}>
             {selectedShadowTags.map((tag: string, idx: number) => (
-              <span key={idx} style={{ background: archetype.glowColor || 'rgba(255, 112, 166, 0.3)', border: `1px solid ${archetype.accentColor || '#ff70a6'}`, color: archetype.accentColor || '#ff70a6', padding: '0.22rem 0.65rem', borderRadius: 12, fontSize: '0.75rem', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
+              <span key={idx} style={{ background: archetype.glowColor || 'rgba(208, 168, 142, 0.3)', border: `1px solid ${archetype.accentColor || '#dfc08a'}`, color: archetype.accentColor || '#dfc08a', padding: '0.22rem 0.65rem', borderRadius: 12, fontSize: '0.75rem', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
                 #{tag}
               </span>
             ))}

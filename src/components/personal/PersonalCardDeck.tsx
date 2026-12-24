@@ -89,7 +89,7 @@ export const PersonalCardDeck: React.FC<PersonalCardDeckProps> = ({
     <div
       style={{
         background: 'rgba(255, 255, 255, 0.025)',
-        border: '1px solid rgba(255, 112, 166, 0.22)',
+        border: '1px solid rgba(208, 168, 142, 0.22)',
         borderRadius: 20,
         padding: '1.25rem 0.85rem 1rem',
         boxSizing: 'border-box',
@@ -118,14 +118,14 @@ export const PersonalCardDeck: React.FC<PersonalCardDeckProps> = ({
             gap: '0.3rem',
           }}
         >
-          <Layers size={13} color="#ff70a6" />
+          <Layers size={13} color="var(--accent-rose)" />
           <span>轻滑 / 抛掷翻阅自白角色卡组（支持拖拽飞牌）</span>
         </span>
 
         <span
           style={{
             fontSize: '0.72rem',
-            color: '#ff70a6',
+            color: 'var(--accent-rose)',
             fontWeight: 700,
             whiteSpace: 'nowrap',
           }}
@@ -167,7 +167,7 @@ export const PersonalCardDeck: React.FC<PersonalCardDeckProps> = ({
               gap: '0.45rem',
               cursor: 'pointer',
               border: 'none',
-              boxShadow: '0 0 20px rgba(255, 51, 119, 0.45)',
+              boxShadow: '0 0 20px rgba(223, 192, 138, 0.45)',
             }}
           >
             <Eye size={15} />
@@ -192,7 +192,7 @@ export const PersonalCardDeck: React.FC<PersonalCardDeckProps> = ({
               gap: '0.45rem',
               cursor: 'pointer',
               border: 'none',
-              boxShadow: '0 0 20px rgba(255, 51, 119, 0.45)',
+              boxShadow: '0 0 20px rgba(223, 192, 138, 0.45)',
             }}
           >
             <Sparkles size={15} />

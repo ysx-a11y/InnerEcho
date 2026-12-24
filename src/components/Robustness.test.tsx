@@ -69,12 +69,13 @@ describe('PersonalView robustness', () => {
   });
 
   it('displays stats error and dossiers success independently', async () => {
-    (apiGet as any).mockImplementation((url: string) => {
+    vi.mocked(apiGet).mockImplementation((url: string) => {
       if (url === '/api/auth/stats') {
         return Promise.reject(new Error('Stats failed'));
       }
       if (url === '/api/dossiers') {
         return Promise.resolve({
+          response: new Response(),
           data: {
             success: true,
             dossiers: [
@@ -103,15 +104,16 @@ describe('PersonalView robustness', () => {
 
   it('allows dossiers to be retried successfully after failure', async () => {
     let failDossier = true;
-    (apiGet as any).mockImplementation((url: string) => {
+    vi.mocked(apiGet).mockImplementation((url: string) => {
       if (url === '/api/auth/stats') {
-        return Promise.resolve({ data: { success: true, stats: { dossierCount: 5 } } });
+        return Promise.resolve({ response: new Response(), data: { success: true, stats: { dossierCount: 5 } } });
       }
       if (url === '/api/dossiers') {
         if (failDossier) {
           return Promise.reject(new Error('Dossiers connection failed'));
         }
         return Promise.resolve({
+          response: new Response(),
           data: {
             success: true,
             dossiers: [
@@ -145,11 +147,12 @@ describe('PersonalView robustness', () => {
 
   it('passes only the selected dossier summary to the detail loader', async () => {
     const onViewDossier = vi.fn();
-    (apiGet as any).mockImplementation((url: string) => {
+    vi.mocked(apiGet).mockImplementation((url: string) => {
       if (url === '/api/auth/stats') {
-        return Promise.resolve({ data: { success: true, stats: { dossierCount: 1 } } });
+        return Promise.resolve({ response: new Response(), data: { success: true, stats: { dossierCount: 1 } } });
       }
       return Promise.resolve({
+        response: new Response(),
         data: {
           success: true,
           dossiers: [{ id: 'summary-1', bankIds: ['bank-a'], createdAt: '2026-08-13T06:00:00Z' }],
@@ -174,7 +177,7 @@ describe('PersonalView robustness', () => {
     const firstUserExpired = vi.fn();
     let statsCallCount = 0;
 
-    (apiGet as any).mockImplementation((url: string) => {
+    vi.mocked(apiGet).mockImplementation((url: string) => {
       statsCallCount++;
       return new Promise(() => {});
     });
@@ -207,7 +210,7 @@ describe('TasksView robustness', () => {
   });
 
   it('shows error state instead of empty state on initial load failure', async () => {
-    (apiGet as any).mockRejectedValue(new Error('Task listing connection error'));
+    vi.mocked(apiGet).mockRejectedValue(new Error('Task listing connection error'));
 
     render(
       <TasksView
@@ -225,11 +228,12 @@ describe('TasksView robustness', () => {
 
   it('retains old data on refreshing failure with error warning', async () => {
     let shouldFail = false;
-    (apiGet as any).mockImplementation(() => {
+    vi.mocked(apiGet).mockImplementation(() => {
       if (shouldFail) {
         return Promise.reject(new Error('Refresh failed'));
       }
       return Promise.resolve({
+        response: new Response(),
         data: {
           success: true,
           tasks: [{ id: 't1', title: 'Task A', description: 'Desc A', category: 'subconscious', status: 'available' }],
@@ -240,7 +244,7 @@ describe('TasksView robustness', () => {
       });
     });
 
-    (apiPost as any).mockResolvedValue({ data: { success: true } });
+    vi.mocked(apiPost).mockResolvedValue({ response: new Response(), data: { success: true } });
 
     render(
       <TasksView
@@ -281,7 +285,7 @@ describe('TasksView robustness', () => {
   it('triggers session expiration callback on 401 response', async () => {
     const sessionExpired = vi.fn();
 
-    (apiGet as any).mockImplementation((url: string, options: any) => {
+    vi.mocked(apiGet).mockImplementation((_url, options) => {
       if (options && options.onUnauthorized) {
         options.onUnauthorized();
       }
@@ -303,10 +307,11 @@ describe('TasksView robustness', () => {
 
   it('shows a refresh warning on the accepted-task subpage after a successful action', async () => {
     let listRequestCount = 0;
-    (apiGet as any).mockImplementation(() => {
+    vi.mocked(apiGet).mockImplementation(() => {
       listRequestCount += 1;
       if (listRequestCount > 1) return Promise.reject(new Error('Refresh failed'));
       return Promise.resolve({
+        response: new Response(),
         data: {
           success: true,
           tasks: [{ id: 't1', title: 'Task A', description: 'Desc A', category: 'subconscious', status: 'available' }],
@@ -316,7 +321,7 @@ describe('TasksView robustness', () => {
         },
       });
     });
-    (apiPost as any).mockResolvedValue({ data: { success: true } });
+    vi.mocked(apiPost).mockResolvedValue({ response: new Response(), data: { success: true } });
 
     render(
       <TasksView
@@ -337,7 +342,7 @@ describe('TasksView robustness', () => {
   });
 
   it('displays 500 safety error message correctly', async () => {
-    (apiGet as any).mockRejectedValue(new ApiError('服务器崩溃', 500));
+    vi.mocked(apiGet).mockRejectedValue(new ApiError('服务器崩溃', 500));
 
     render(
       <TasksView

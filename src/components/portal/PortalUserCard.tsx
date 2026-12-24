@@ -21,8 +21,8 @@ export const PortalUserCard: React.FC<PortalUserCardProps> = ({
   const hasMissingDetails = isRegistered && (!occupation || !innerDesire);
 
   const accentColor = isRegistered
-    ? (hasMissingDetails ? '#34d399' : '#c084fc')
-    : '#ff70a6';
+    ? (hasMissingDetails ? '#7fc2a3' : '#d0b892')
+    : '#e6b8a2';
 
   return (
     <button
@@ -30,8 +30,11 @@ export const PortalUserCard: React.FC<PortalUserCardProps> = ({
       onClick={onGoToBasicInfo}
       className="glass-card portal-base-card"
       style={{
+        position: 'relative',
+        overflow: 'hidden',
         width: '100%',
-        padding: '0.8rem 1rem',
+        minHeight: 86,
+        padding: '0.95rem 1rem',
         borderRadius: 18,
         display: 'flex',
         alignItems: 'center',
@@ -39,19 +42,45 @@ export const PortalUserCard: React.FC<PortalUserCardProps> = ({
         gap: '0.75rem',
         cursor: 'pointer',
         border: isRegistered
-          ? (hasMissingDetails ? '1px solid rgba(52, 211, 153, 0.38)' : '1px solid rgba(192, 132, 252, 0.4)')
-          : '1px solid rgba(255, 112, 166, 0.34)',
-        background: isRegistered
-          ? (hasMissingDetails
-              ? 'linear-gradient(135deg, rgba(52, 211, 153, 0.11) 0%, rgba(18, 6, 24, 0.78) 100%)'
-              : 'linear-gradient(135deg, rgba(192, 132, 252, 0.13) 0%, rgba(255, 51, 119, 0.06) 50%, rgba(18, 6, 24, 0.8) 100%)')
-          : 'linear-gradient(135deg, rgba(255, 51, 119, 0.12) 0%, rgba(18, 6, 24, 0.76) 100%)',
+          ? (hasMissingDetails ? '1px solid rgba(127, 194, 163, 0.36)' : '1px solid rgba(208, 184, 146, 0.38)')
+          : '1px solid rgba(230, 184, 162, 0.36)',
+        background: '#0e0b10',
+        boxShadow: '0 14px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
         marginBottom: '0.85rem',
         boxSizing: 'border-box',
         textAlign: 'left',
         fontFamily: 'inherit',
       }}
     >
+      {/* 黑曜香槟 Hero 实拍底图 + 左侧阅读暗角遮罩 */}
+      <img
+        src="/images/hero-obsidian.webp"
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition: '76% 48%',
+          opacity: 0.72,
+          pointerEvents: 'none',
+        }}
+      />
+      <span
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'linear-gradient(95deg, rgba(12, 10, 14, 0.92) 0%, rgba(12, 10, 14, 0.72) 52%, rgba(12, 10, 14, 0.28) 100%)',
+          pointerEvents: 'none',
+        }}
+      />
+
       {/* 右上角环境微光斑 */}
       <span
         aria-hidden="true"
@@ -62,26 +91,27 @@ export const PortalUserCard: React.FC<PortalUserCardProps> = ({
           width: 110,
           height: 110,
           borderRadius: '50%',
-          background: `radial-gradient(circle, ${accentColor}28 0%, transparent 70%)`,
+          background: `radial-gradient(circle, ${accentColor}26 0%, transparent 70%)`,
           pointerEvents: 'none',
         }}
       />
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', minWidth: 0, position: 'relative' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', minWidth: 0, position: 'relative', zIndex: 1 }}>
         <span
           style={{
             width: 36,
             height: 36,
             borderRadius: '50%',
             background: isRegistered
-              ? (hasMissingDetails ? 'rgba(52, 211, 153, 0.16)' : 'rgba(192, 132, 252, 0.18)')
-              : 'rgba(255, 112, 166, 0.18)',
+              ? (hasMissingDetails ? 'rgba(127, 194, 163, 0.16)' : 'rgba(208, 184, 146, 0.16)')
+              : 'rgba(230, 184, 162, 0.16)',
+            backdropFilter: 'blur(8px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
             border: `1px solid ${accentColor}66`,
-            boxShadow: `0 0 14px ${accentColor}30, inset 0 1px 0 rgba(255, 255, 255, 0.25)`,
+            boxShadow: `0 0 14px ${accentColor}30, inset 0 1px 0 rgba(255, 255, 255, 0.22)`,
           }}
         >
           {isRegistered ? (

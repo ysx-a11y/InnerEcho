@@ -29,7 +29,7 @@ export const BdsmDedicatedChart: React.FC<BdsmDedicatedChartProps> = ({ scores =
       name: 'Dominant (支配者)',
       enName: 'Dominant',
       score: getScore(['dominant', 'dominance', 'dom']),
-      color: '#ff70a6',
+      color: 'var(--accent-rose)',
       description: '引导秩序、制定法则与主导气场的心理倾向',
     },
     {
@@ -37,7 +37,7 @@ export const BdsmDedicatedChart: React.FC<BdsmDedicatedChartProps> = ({ scores =
       name: 'Submissive (顺从者)',
       enName: 'Submissive',
       score: getScore(['submissive', 'submission', 'sub']),
-      color: '#e100ff',
+      color: 'var(--accent-magenta)',
       description: '托付信任、接纳指令与沉浸臣服的心理渴望',
     },
     {
@@ -53,7 +53,7 @@ export const BdsmDedicatedChart: React.FC<BdsmDedicatedChartProps> = ({ scores =
       name: 'Masochist (受虐倾向)',
       enName: 'Masochist',
       score: getScore(['masochist', 'm']),
-      color: '#a855f7',
+      color: '#b8a282',
       description: '在受控的边界感中释放压力与精神升华的能力',
     },
     {
@@ -137,7 +137,7 @@ export const BdsmDedicatedChart: React.FC<BdsmDedicatedChartProps> = ({ scores =
     <div
       style={{
         background: 'rgba(255, 255, 255, 0.02)',
-        border: '1px solid rgba(255, 112, 166, 0.2)',
+        border: '1px solid rgba(208, 168, 142, 0.2)',
         borderRadius: 16,
         padding: '1.2rem 1.4rem',
         marginTop: '1rem',

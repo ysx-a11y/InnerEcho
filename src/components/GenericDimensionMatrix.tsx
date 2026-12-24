@@ -15,9 +15,9 @@ interface GenericDimensionMatrixProps {
 
 // 预设的高奢渐变色系库，自动轮播分配给未来 100 个题库的任意维度
 const COLOR_PALETTE = [
-  '#ff70a6', '#e100ff', '#ef4444', '#a855f7',
+  'var(--accent-rose)', 'var(--accent-magenta)', '#ef4444', '#b8a282',
   '#eab308', '#3b82f6', '#14b8a6', '#f97316',
-  '#10b981', '#ec4899', '#6366f1', '#06b6d4',
+  '#10b981', '#d49a9f', '#6366f1', '#8ab0a5',
 ];
 
 export const GenericDimensionMatrix: React.FC<GenericDimensionMatrixProps> = ({
@@ -71,7 +71,7 @@ export const GenericDimensionMatrix: React.FC<GenericDimensionMatrixProps> = ({
     <div
       style={{
         background: 'rgba(255, 255, 255, 0.02)',
-        border: '1px solid rgba(255, 112, 166, 0.2)',
+        border: '1px solid rgba(208, 168, 142, 0.2)',
         borderRadius: 16,
         padding: '1.2rem 1.4rem',
         marginTop: '1rem',

@@ -175,10 +175,10 @@
   height: 100%;
   background: linear-gradient(
     135deg,
-    rgba(255, 112, 166, 0.12) 0%,
+    rgba(208, 168, 142, 0.12) 0%,
     rgba(14, 165, 233, 0.12) 35%,
     rgba(245, 158, 11, 0.12) 65%,
-    rgba(225, 0, 255, 0.12) 100%
+    rgba(223, 192, 138, 0.12) 100%
   );
   background-size: 200% 200%;
   background-position: var(--sheen-x, 50%) var(--sheen-y, 50%);
@@ -223,7 +223,7 @@
   height: 100%;
   color: var(--text-muted, #94a3b8);
   gap: 10px;
-  background: radial-gradient(circle at center, rgba(255, 112, 166, 0.06) 0%, transparent 80%);
+  background: radial-gradient(circle at center, rgba(208, 168, 142, 0.06) 0%, transparent 80%);
 }
 
 /* Image Filters */
@@ -283,7 +283,7 @@
 }
 
 .card-body-meta-tag {
-  color: var(--card-accent, #ff70a6);
+  color: var(--card-accent, #dfc08a);
   font-weight: 600;
 }
 
@@ -334,7 +334,7 @@
 
 .card-dim-value {
   font-weight: 700;
-  color: var(--card-accent, #ff70a6);
+  color: var(--card-accent, #dfc08a);
 }
 
 /* Shadow Desire Quote snippet */
@@ -352,7 +352,7 @@
   background: rgba(255, 255, 255, 0.02);
   padding: 3px 6px;
   border-radius: 4px;
-  border-left: 2px solid var(--card-accent, #ff70a6);
+  border-left: 2px solid var(--card-accent, #dfc08a);
 }
 
 /* QR Code Scan Area */
@@ -429,7 +429,7 @@
   height: 20px;
   border-radius: 50%;
   background: #ffffff;
-  border: 2px solid var(--card-accent, #ff70a6);
+  border: 2px solid var(--card-accent, #dfc08a);
   cursor: grab;
   display: flex;
   justify-content: center;
@@ -453,7 +453,7 @@
   transform: translateX(-50%);
   width: 1px;
   height: 8px;
-  background: var(--card-accent, #ff70a6);
+  background: var(--card-accent, #dfc08a);
 }
 
 /* Ink Stamp Styles */
@@ -515,7 +515,7 @@
 
 /* ================= CARD BACK ================= */
 .card-back {
-  background: linear-gradient(145deg, #180920 0%, #0c0410 60%, #15071d 100%);
+  background: linear-gradient(145deg, #141216 0%, #0b0a0d 60%, #141216 100%);
   transform: rotateY(180deg);
   display: flex;
   flex-direction: column;
@@ -538,7 +538,7 @@
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.2em;
-  color: var(--card-accent, #ff70a6);
+  color: var(--card-accent, #dfc08a);
 }
 
 .card-back-sub {
@@ -641,20 +641,20 @@
 }
 
 .card3d-btn-primary {
-  background: linear-gradient(135deg, #aa26da 0%, #ff70a6 100%);
-  border-color: rgba(255, 112, 166, 0.4);
-  box-shadow: 0 4px 16px rgba(225, 0, 255, 0.3);
+  background: linear-gradient(135deg, #a6824c 0%, #dfc08a 100%);
+  border-color: rgba(208, 168, 142, 0.4);
+  box-shadow: 0 4px 16px rgba(223, 192, 138, 0.3);
 }
 
 .card3d-btn-primary:hover {
-  background: linear-gradient(135deg, #b93de5 0%, #ff85b3 100%);
-  box-shadow: 0 6px 20px rgba(225, 0, 255, 0.45);
+  background: linear-gradient(135deg, #c29c62 0%, #e8cfa0 100%);
+  box-shadow: 0 6px 20px rgba(223, 192, 138, 0.45);
 }
 
 /* Modal Drawer for Customizing */
 .card3d-drawer {
-  background: rgba(18, 10, 26, 0.95);
-  border: 1px solid rgba(255, 112, 166, 0.25);
+  background: rgba(18,15,20, 0.95);
+  border: 1px solid rgba(208, 168, 142, 0.25);
   border-radius: 16px;
   padding: 16px;
   backdrop-filter: blur(20px);

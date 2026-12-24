@@ -29,7 +29,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onTabChange }) 
         maxWidth: 460,
         height: 54,
         borderRadius: 18,
-        background: 'rgba(18, 6, 24, 0.55)',
+        background: 'rgba(18, 16, 20, 0.55)',
         backdropFilter: 'blur(24px) saturate(1.4)',
         WebkitBackdropFilter: 'blur(24px) saturate(1.4)',
         border: '1px solid rgba(255, 255, 255, 0.06)',
@@ -37,7 +37,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onTabChange }) 
         alignItems: 'center',
         justifyContent: 'space-around',
         zIndex: 40,
-        boxShadow: '0 12px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 112, 166, 0.04)',
+        boxShadow: '0 12px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(208, 168, 142, 0.04)',
       }}
     >
       {TABS.map((tab) => {
@@ -60,7 +60,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onTabChange }) 
               background: 'transparent',
               border: 'none',
               cursor: 'pointer',
-              color: isActive ? '#ff70a6' : 'rgba(255, 255, 255, 0.35)',
+              color: isActive ? 'var(--accent-rose)' : 'rgba(255, 255, 255, 0.35)',
               transition: 'color 0.25s ease, transform 0.15s ease',
               position: 'relative',
             }}
@@ -82,8 +82,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onTabChange }) 
                   width: 18,
                   height: 2,
                   borderRadius: 1,
-                  background: '#ff70a6',
-                  boxShadow: '0 0 8px rgba(255, 112, 166, 0.8)',
+                  background: 'var(--accent-rose)',
+                  boxShadow: '0 0 8px rgba(208, 168, 142, 0.8)',
                 }}
               />
             )}

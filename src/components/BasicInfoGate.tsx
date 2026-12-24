@@ -35,8 +35,8 @@ export const BasicInfoGate: React.FC<BasicInfoGateProps> = ({
         display: 'grid',
         placeItems: 'center',
         borderRadius: '50%',
-        background: 'linear-gradient(135deg, rgba(255,112,166,0.2), rgba(225,0,255,0.2))',
-        color: '#ff70a6',
+        background: 'linear-gradient(135deg, rgba(208, 168, 142,0.2), rgba(223, 192, 138,0.2))',
+        color: 'var(--accent-rose)',
       }}
     >
       <Lock size={20} />
@@ -54,7 +54,7 @@ export const BasicInfoGate: React.FC<BasicInfoGateProps> = ({
         padding: '0.55rem 1.1rem',
         borderRadius: 10,
         border: 'none',
-        background: 'linear-gradient(135deg, #ff70a6, #e100ff)',
+        background: 'linear-gradient(135deg, var(--accent-rose), var(--accent-magenta))',
         color: '#fff',
         fontWeight: 700,
         fontSize: '0.84rem',

@@ -7,12 +7,12 @@ export const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-[rgba(255,112,166,0.14)] text-[#ffeaf4] border border-[rgba(255,112,166,0.32)]',
-        pink: 'bg-[rgba(255,51,119,0.18)] text-[#ff70a6] border border-[rgba(255,51,119,0.4)] shadow-[0_0_12px_rgba(255,51,119,0.25)]',
-        purple: 'bg-[rgba(192,132,252,0.16)] text-[#e9d5ff] border border-[rgba(192,132,252,0.35)]',
-        gold: 'bg-[rgba(255,209,128,0.15)] text-[#ffd180] border border-[rgba(255,209,128,0.35)]',
+        default: 'bg-[rgba(208,168,142,0.14)] text-[#f5efe9] border border-[rgba(208,168,142,0.32)]',
+        pink: 'bg-[rgba(223,192,138,0.18)] text-[var(--accent-rose)] border border-[rgba(223,192,138,0.4)] shadow-[0_0_12px_rgba(223,192,138,0.25)]',
+        purple: 'bg-[rgba(200,194,204,0.16)] text-[#e2dce6] border border-[rgba(200,194,204,0.34)]',
+        gold: 'bg-[rgba(255,209,128,0.15)] text-[var(--accent-gold)] border border-[rgba(255,209,128,0.35)]',
         emerald: 'bg-[rgba(52,211,153,0.15)] text-[#6ee7b7] border border-[rgba(52,211,153,0.35)]',
-        outline: 'bg-transparent text-[var(--text-secondary)] border border-[rgba(255,112,166,0.22)]',
+        outline: 'bg-transparent text-[var(--text-secondary)] border border-[rgba(208,168,142,0.22)]',
         subtle: 'bg-white/[0.04] text-[var(--text-secondary)] border border-white/10',
       },
       size: {

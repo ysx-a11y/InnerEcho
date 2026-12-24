@@ -111,7 +111,7 @@ function userBankRecordToDefinition(record: {
     subtitle: record.subtitle ?? '',
     description: record.description ?? '',
     category: (record.category === 'scientific' || record.category === 'scenario' ? record.category : 'direct'),
-    badgeColor: record.badgeColor ?? '#9333ea',
+    badgeColor: record.badgeColor ?? '#b89c72',
     estimatedMinutes: record.estimatedMinutes ?? undefined,
   };
 

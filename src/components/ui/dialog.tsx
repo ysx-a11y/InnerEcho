@@ -32,7 +32,7 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 rounded-2xl border border-[rgba(255,112,166,0.35)] bg-[rgba(16,6,22,0.95)] p-5 sm:p-6 shadow-[0_16px_48px_-8px_rgba(0,0,0,0.8),0_0_32px_rgba(255,51,119,0.2)] backdrop-blur-xl duration-200 box-border overflow-hidden [word-break:break-word] text-[#fff0f5] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]',
+        'fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 rounded-2xl border border-[rgba(208,168,142,0.35)] bg-[rgba(15,13,18,0.95)] p-5 sm:p-6 shadow-[0_16px_48px_-8px_rgba(0,0,0,0.8),0_0_32px_rgba(223,192,138,0.2)] backdrop-blur-xl duration-200 box-border overflow-hidden [word-break:break-word] text-[#f5efe9] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]',
         className
       )}
       {...props}
@@ -82,7 +82,7 @@ export const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      'text-lg sm:text-xl font-bold tracking-tight text-[#fff0f5] [word-break:break-word]',
+      'text-lg sm:text-xl font-bold tracking-tight text-[#f5efe9] [word-break:break-word]',
       className
     )}
     {...props}

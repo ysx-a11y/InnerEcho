@@ -28,6 +28,7 @@ export interface ChapterThreeData {
 }
 
 import { TelemetryMetrics } from '../utils/telemetryTracker';
+import type { MediaAttachment, QuestionBankDefinition, SingleQuestionLog } from '../types/quizEngine';
 
 export interface FullDossierData {
   chapter1: ChapterOneData;
@@ -37,13 +38,14 @@ export interface FullDossierData {
   depthRating: 'light' | 'medium' | 'deep';
   telemetry?: TelemetryMetrics;
   selectedBankIds?: string[];
-  completedBanks?: any[];
+  completedBanks?: QuestionBankDefinition[];
   aggregatedScores?: Record<string, number>;
   collectedTags?: string[];
-  questionLogs?: any[];
+  questionLogs?: SingleQuestionLog[];
   userTextAnswers?: Record<string, string>;
-  userMediaAttachments?: Record<string, any[]>;
+  userMediaAttachments?: Record<string, MediaAttachment[]>;
   totalDurationSeconds?: number;
+  id?: string;
 }
 
 // Calculate Openness & Defense Index based on filled vs empty inputs

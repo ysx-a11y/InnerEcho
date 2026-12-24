@@ -245,22 +245,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       <button
         type="button"
         onClick={() => { setPanel('main'); setErrorMsg(''); setSuccessMsg(''); }}
-        style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.78rem', marginBottom: '0.8rem', padding: 0 }}
+        className="ie-back-btn mb-3 px-0"
       >
         <ChevronLeft size={14} />
         <span>返回个人中心</span>
       </button>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
-        <KeyRound size={20} color="#ff70a6" />
-        <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }} className="text-gradient">修改密码</h3>
+      <div className="mb-4 flex items-center gap-2.5">
+        <KeyRound size={20} color="var(--accent-rose)" />
+        <h3 className="text-gradient text-[1.2rem] font-bold">修改密码</h3>
       </div>
-      <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '1.1rem', lineHeight: 1.5 }}>
-        修改成功后，<b style={{ color: '#ff70a6' }}>其他设备的登录态将立即失效</b>，当前设备保持登录。
+      <p className="mb-4.5 text-[0.78rem] leading-relaxed text-[var(--text-muted)]">
+        修改成功后，<b className="text-[var(--accent-rose)]">其他设备的登录态将立即失效</b>，当前设备保持登录。
       </p>
 
-      {errorMsg && <div style={errorBoxStyle}>{errorMsg}</div>}
-      {successMsg && <div style={successBoxStyle}>{successMsg}</div>}
+      {errorMsg && <div className={ERROR_BOX_CLASS}>{errorMsg}</div>}
+      {successMsg && <div className={SUCCESS_BOX_CLASS}>{successMsg}</div>}
 
       <PasswordField
         label="旧密码"
@@ -294,8 +294,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       <button
         type="submit"
         disabled={pwLoading}
-        className="btn-glow"
-        style={{ width: '100%', padding: '0.7rem', fontSize: '0.88rem', marginTop: '0.4rem', opacity: pwLoading ? 0.7 : 1 }}
+        className="btn-glow mt-1.5 w-full py-2.5 text-[0.88rem] disabled:opacity-70"
       >
         {pwLoading ? '处理中...' : '确认修改'}
       </button>
@@ -308,28 +307,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       <button
         type="button"
         onClick={() => { setPanel('main'); setErrorMsg(''); setSuccessMsg(''); setDeleteConfirmEmail(''); }}
-        style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.78rem', marginBottom: '0.8rem', padding: 0 }}
+        className="ie-back-btn mb-3 px-0"
       >
         <ChevronLeft size={14} />
         <span>返回个人中心</span>
       </button>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
+      <div className="mb-4 flex items-center gap-2.5">
         <AlertTriangle size={20} color="#fb923c" />
-        <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fb923c' }}>注销账号</h3>
+        <h3 className="text-[1.2rem] font-bold text-[#fb923c]">注销账号</h3>
       </div>
 
-      <div style={{ background: 'rgba(251, 146, 60, 0.08)', border: '1px solid rgba(251, 146, 60, 0.3)', borderRadius: 12, padding: '0.85rem 1rem', marginBottom: '1rem' }}>
-        <ul style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.7, paddingLeft: '1rem', margin: 0 }}>
+      <div className="mb-4 rounded-xl border border-[#fb923c]/30 bg-[#fb923c]/8 px-4 py-3.5">
+        <ul className="m-0 pl-4 text-[0.78rem] leading-[1.7] text-[var(--text-secondary)]">
           <li>账号注销后，您将无法再使用该账号登录系统；</li>
           <li>注销完成后，我们会停止为该账号提供服务，相关信息将按产品规则妥善处理。</li>
         </ul>
       </div>
 
-      {errorMsg && <div style={errorBoxStyle}>{errorMsg}</div>}
-      {successMsg && <div style={successBoxStyle}>{successMsg}</div>}
+      {errorMsg && <div className={ERROR_BOX_CLASS}>{errorMsg}</div>}
+      {successMsg && <div className={SUCCESS_BOX_CLASS}>{successMsg}</div>}
 
-      <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+      <label className="mb-1.5 flex items-center gap-1.5 text-[0.82rem] text-[var(--text-secondary)]">
         <User size={14} color="#fb923c" />
         <span>请输入您的账号名以确认：</span>
       </label>
@@ -342,26 +341,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         placeholder={user?.email ?? ''}
         value={deleteConfirmEmail}
         onChange={(e) => setDeleteConfirmEmail(e.target.value)}
-        style={inputStyle('#fb923c')}
+        className="ie-input rounded-[10px] border-[#fb923c] px-3.5 py-2.5 text-white focus:border-[#fb923c]"
       />
 
       <button
         type="submit"
         disabled={deleteLoading}
-        style={{
-          width: '100%',
-          padding: '0.7rem',
-          fontSize: '0.88rem',
-          marginTop: '1rem',
-          background: 'linear-gradient(135deg, #ef4444 0%, #fb923c 100%)',
-          color: '#fff',
-          border: 'none',
-          borderRadius: 10,
-          cursor: deleteLoading ? 'wait' : 'pointer',
-          opacity: deleteLoading ? 0.7 : 1,
-          fontWeight: 600,
-          boxShadow: '0 6px 20px rgba(239, 68, 68, 0.35)',
-        }}
+        className="mt-4 w-full cursor-pointer rounded-[10px] border-0 bg-gradient-to-br from-[#ef4444] to-[#fb923c] py-2.5 text-[0.88rem] font-semibold text-white shadow-[0_6px_20px_rgba(239,68,68,0.35)] transition-opacity hover:opacity-92 disabled:cursor-wait disabled:opacity-70"
       >
         {deleteLoading ? '处理中...' : '我已了解，确认注销'}
       </button>
@@ -369,75 +355,62 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   );
 
   // ============ 已登录态：主面板（精简 — 仅账号 + 继续使用） ============
-  // 账号管理（修改密码/退出/注销/统计）已移至 PersonalView 个人页面
-  const renderLoggedInMain = () => {
-    return (
-      <div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.2rem' }}>
-          <User size={22} color="#ff70a6" />
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 700 }} className="text-gradient">
-            已登录
-          </h3>
-        </div>
-
-        {/* 账号信息（仅邮箱，无头像/统计/云端标识） */}
-        <div style={{ background: 'rgba(255, 51, 119, 0.06)', border: '1px solid rgba(255, 112, 166, 0.2)', borderRadius: 12, padding: '1rem', marginBottom: '1.2rem' }}>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>当前账号</div>
-          <div style={{ fontSize: '0.96rem', fontWeight: 600, color: '#fff', wordBreak: 'break-all' }}>
-            {user?.email}
-          </div>
-        </div>
-
-        <button
-          onClick={() => { onContinue?.(); onClose(); }}
-          className="btn-glow"
-          style={{ width: '100%', padding: '0.7rem', fontSize: '0.9rem' }}
-        >
-          <span>继续使用</span>
-        </button>
+  const renderLoggedInMain = () => (
+    <div>
+      <div className="mb-5 flex items-center gap-2.5">
+        <User size={22} color="var(--accent-rose)" />
+        <h3 className="text-gradient text-[1.25rem] font-bold">
+          已登录
+        </h3>
       </div>
-    );
-  };
+
+      <div className="mb-5 rounded-xl border border-[#e6b8a2]/20 bg-[#d4968a]/6 p-4">
+        <div className="mb-1 text-[0.74rem] text-[var(--text-muted)]">当前账号</div>
+        <div className="break-all text-[0.96rem] font-semibold text-white">
+          {user?.email}
+        </div>
+      </div>
+
+      <button
+        onClick={() => { onContinue?.(); onClose(); }}
+        className="btn-glow w-full py-2.5 text-[0.9rem]"
+      >
+        <span>继续使用</span>
+      </button>
+    </div>
+  );
 
   // ============ 未登录态：登录/注册表单 ============
   const renderAuthForm = () => (
     <form onSubmit={handleSubmit}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.35rem' }}>
-        {isRegisterMode ? <UserPlus size={20} color="#ff70a6" /> : <LogIn size={20} color="#ff70a6" />}
-        <h3 style={{ fontSize: '1.25rem', fontWeight: 700 }} className="text-gradient">
+      <div className="mb-1.5 flex items-center gap-2.5">
+        {isRegisterMode ? <UserPlus size={20} color="var(--accent-rose)" /> : <LogIn size={20} color="var(--accent-rose)" />}
+        <h3 className="text-gradient text-[1.25rem] font-bold">
           {isRegisterMode ? '注册新账号' : '登录《镜界自白》'}
         </h3>
       </div>
 
-      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '1.25rem', lineHeight: 1.5 }}>
+      <p className="mb-5 text-[0.8rem] leading-relaxed text-[var(--text-secondary)]">
         {isRegisterMode
           ? '无需真实邮箱验证，填入唯一账号名即可注册并登录。'
           : '登录后可自动恢复您上一次生成的专属私密诊断卷宗。'}
       </p>
 
-      {errorMsg && <div style={errorBoxStyle}>{errorMsg}</div>}
-      {successMsg && <div style={successBoxStyle}>{successMsg}</div>}
+      {errorMsg && <div className={ERROR_BOX_CLASS}>{errorMsg}</div>}
+      {successMsg && <div className={SUCCESS_BOX_CLASS}>{successMsg}</div>}
 
       {/* Account Field */}
-      <div style={{ marginBottom: '1rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-          <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.35rem', margin: 0 }}>
-            <User size={14} color="#ff70a6" />
+      <div className="mb-4">
+        <div className="mb-1.5 flex items-center justify-between">
+          <label className="m-0 flex items-center gap-1.5 text-[0.82rem] text-[var(--text-secondary)]">
+            <User size={14} color="var(--accent-rose)" />
             <span>账号名：</span>
           </label>
           {isRegisterMode && (
             <button
               type="button"
               onClick={handleGenerateQuickAccount}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#ff70a6',
-                fontSize: '0.75rem',
-                cursor: 'pointer',
-                textDecoration: 'underline',
-                padding: 0
-              }}
+              className="cursor-pointer border-0 bg-transparent p-0 text-[0.75rem] text-[var(--accent-rose)] underline hover:opacity-80"
             >
               一键生成随机账号
             </button>
@@ -449,47 +422,41 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          placeholder={isRegisterMode ? "例如：my_secret_account" : "请输入您的账号名"}
+          placeholder={isRegisterMode ? '例如：my_secret_account' : '请输入您的账号名'}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          style={inputStyle()}
+          className="ie-input rounded-[10px] border-[#e6b8a2]/30 px-3.5 py-2.5 text-white"
         />
       </div>
 
       {/* Password Field */}
-      <div style={{ marginBottom: '1.35rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-          <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <Lock size={14} color="#e100ff" />
+      <div className="mb-5.5">
+        <div className="mb-1.5 flex items-center justify-between">
+          <label className="flex items-center gap-1.5 text-[0.82rem] text-[var(--text-secondary)]">
+            <Lock size={14} color="var(--accent-magenta)" />
             <span>设置密码：</span>
           </label>
           {password.length > 0 && (
-            <span style={{ fontSize: '0.72rem', color: passwordStrength.color, fontWeight: 600 }}>
+            <span className="text-[0.72rem] font-semibold" style={{ color: passwordStrength.color }}>
               {passwordStrength.label}
             </span>
           )}
         </div>
-        <div style={{ position: 'relative' }}>
+        <div className="relative">
           <input
             type={showPassword ? 'text' : 'password'}
             autoComplete={isRegisterMode ? 'new-password' : 'current-password'}
             placeholder="请输入密码（至少 8 位，含字母与数字）"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            style={{
-              ...inputStyle(password.length > 0 ? passwordStrength.color : undefined),
-              paddingRight: '2.4rem',
-            }}
+            className="ie-input rounded-[10px] py-2.5 pl-3.5 pr-10 text-white"
+            style={password.length > 0 ? { borderColor: passwordStrength.color } : undefined}
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
             aria-label={showPassword ? '隐藏密码' : '显示密码'}
-            style={{
-              position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)',
-              background: 'transparent', border: 'none', cursor: 'pointer',
-              color: 'var(--text-muted)', padding: '0.65rem', display: 'flex', alignItems: 'center',
-            }}
+            className="absolute right-2 top-1/2 flex -translate-y-1/2 cursor-pointer items-center border-0 bg-transparent p-2.5 text-[var(--text-muted)] transition-colors hover:text-white"
           >
             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
@@ -499,13 +466,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       <button
         type="submit"
         disabled={loading}
-        className="btn-glow"
-        style={{ width: '100%', padding: '0.7rem', fontSize: '0.9rem', marginBottom: '1rem', opacity: loading ? 0.7 : 1 }}
+        className="btn-glow mb-4 w-full py-2.5 text-[0.9rem] disabled:opacity-70"
       >
         <span>{loading ? '处理中...' : isRegisterMode ? '立即注册并登录' : '登 录'}</span>
       </button>
 
-      <div style={{ textAlign: 'center' }}>
+      <div className="text-center">
         <button
           type="button"
           onClick={() => {
@@ -514,10 +480,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             setSuccessMsg('');
             setShowPassword(false);
           }}
-          style={{
-            background: 'transparent', border: 'none', color: '#ff70a6',
-            fontSize: '0.82rem', cursor: 'pointer', textDecoration: 'underline',
-          }}
+          className="cursor-pointer border-0 bg-transparent text-[0.82rem] text-[var(--accent-rose)] underline hover:opacity-80"
         >
           {isRegisterMode ? '已有账号？直接登录' : '没有账号？直接注册一个'}
         </button>
@@ -526,63 +489,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   );
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 9999,
-        padding: '1rem',
-      }}
-      className="animate-fade-in"
-    >
-      <div
-        className="glass-card"
-        style={{
-          width: '100%',
-          maxWidth: 440,
-          maxHeight: '90vh',
-          overflowY: 'auto',
-          padding: '1.75rem 1.5rem',
-          position: 'relative',
-          border: '1px solid rgba(255, 112, 166, 0.3)',
-          boxShadow: '0 16px 48px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 51, 119, 0.25)',
-        }}
-      >
+    <div className="animate-fade-in fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+      <div className="glass-card relative max-h-[90vh] w-full max-w-[440px] overflow-y-auto border border-[#e6b8a2]/30 px-6 py-7 shadow-[0_16px_48px_rgba(0,0,0,0.8),0_0_30px_rgba(223,192,138,0.25)]">
         {/* Close Button */}
         <button
           onClick={onClose}
-          style={{
-            position: 'absolute', top: '1rem', right: '1rem',
-            background: 'transparent', border: 'none', color: 'var(--text-secondary)',
-            cursor: 'pointer', padding: '0.2rem', zIndex: 2,
-          }}
+          className="absolute right-4 top-4 z-2 cursor-pointer border-0 bg-transparent p-1 text-[var(--text-secondary)] transition-colors hover:text-white"
         >
           <X size={18} />
         </button>
 
         {/* Modal Content */}
         {justLoggedIn ? (
-          // 登录/注册成功 — 显示成功提示，800ms 后自动关闭
-          <div style={{ textAlign: 'center', padding: '2rem 1rem' }}>
-            <div style={{
-              width: 56, height: 56, borderRadius: '50%',
-              background: 'rgba(34, 197, 94, 0.12)',
-              border: '2px solid rgba(34, 197, 94, 0.3)',
-              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-              marginBottom: '1rem',
-            }}>
+          <div className="px-4 py-8 text-center">
+            <div className="mb-4 inline-flex size-14 items-center justify-center rounded-full border-2 border-[#22c55e]/30 bg-[#22c55e]/12">
               <CheckCircle2 size={28} color="#22c55e" />
             </div>
-            <p style={{ fontSize: '1rem', fontWeight: 600, color: '#22c55e' }}>
+            <p className="text-[1rem] font-semibold text-[#22c55e]">
               {successMsg || '操作成功'}
             </p>
-            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
+            <p className="mt-1 text-[0.78rem] text-[var(--text-muted)]">
               正在进入...
             </p>
           </div>
@@ -610,34 +536,30 @@ const PasswordField: React.FC<{
   placeholder?: string;
   strength?: { label: string; color: string };
 }> = ({ label, value, onChange, show, onToggle, autocomplete, placeholder, strength }) => (
-  <div style={{ marginBottom: '0.9rem' }}>
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-      <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-        <Lock size={14} color="#e100ff" />
+  <div className="mb-3.5">
+    <div className="mb-1.5 flex items-center justify-between">
+      <label className="flex items-center gap-1.5 text-[0.82rem] text-[var(--text-secondary)]">
+        <Lock size={14} color="var(--accent-magenta)" />
         <span>{label}：</span>
       </label>
       {strength && value.length > 0 && (
-        <span style={{ fontSize: '0.72rem', color: strength.color, fontWeight: 600 }}>{strength.label}</span>
+        <span className="text-[0.72rem] font-semibold" style={{ color: strength.color }}>{strength.label}</span>
       )}
     </div>
-    <div style={{ position: 'relative' }}>
+    <div className="relative">
       <input
         type={show ? 'text' : 'password'}
         autoComplete={autocomplete}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        style={{ ...inputStyle(), paddingRight: '2.4rem' }}
+        className="ie-input rounded-[10px] border-[#e6b8a2]/30 py-2.5 pl-3.5 pr-10 text-white"
       />
       <button
         type="button"
         onClick={onToggle}
         aria-label={show ? '隐藏密码' : '显示密码'}
-        style={{
-          position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)',
-          background: 'transparent', border: 'none', cursor: 'pointer',
-          color: 'var(--text-muted)', padding: '0.65rem', display: 'flex', alignItems: 'center',
-        }}
+        className="absolute right-2 top-1/2 flex -translate-y-1/2 cursor-pointer items-center border-0 bg-transparent p-2.5 text-[var(--text-muted)] transition-colors hover:text-white"
       >
         {show ? <EyeOff size={16} /> : <Eye size={16} />}
       </button>
@@ -647,35 +569,8 @@ const PasswordField: React.FC<{
 
 // ============ 样式常量 ============
 
-const inputStyle = (accent?: string): React.CSSProperties => ({
-  width: '100%',
-  background: 'rgba(255, 255, 255, 0.05)',
-  border: `1px solid ${accent || 'rgba(255, 112, 166, 0.3)'}`,
-  borderRadius: 10,
-  padding: '0.65rem 0.85rem',
-  color: '#fff',
-  fontSize: '0.88rem',
-  outline: 'none',
-  transition: 'border-color 0.25s ease',
-  boxSizing: 'border-box' as const,
-});
+const ERROR_BOX_CLASS =
+  'mb-4 rounded-lg border border-[#ef4444]/30 bg-[#ef4444]/15 px-3 py-2 text-[0.8rem] text-[#f87171]';
 
-const errorBoxStyle: React.CSSProperties = {
-  background: 'rgba(239, 68, 68, 0.15)',
-  border: '1px solid rgba(239, 68, 68, 0.3)',
-  color: '#f87171',
-  padding: '0.55rem 0.8rem',
-  borderRadius: 8,
-  fontSize: '0.8rem',
-  marginBottom: '1rem',
-};
-
-const successBoxStyle: React.CSSProperties = {
-  background: 'rgba(74, 222, 128, 0.15)',
-  border: '1px solid rgba(74, 222, 128, 0.3)',
-  color: '#4ade80',
-  padding: '0.55rem 0.8rem',
-  borderRadius: 8,
-  fontSize: '0.8rem',
-  marginBottom: '1rem',
-};
+const SUCCESS_BOX_CLASS =
+  'mb-4 rounded-lg border border-[#4ade80]/30 bg-[#4ade80]/15 px-3 py-2 text-[0.8rem] text-[#4ade80]';

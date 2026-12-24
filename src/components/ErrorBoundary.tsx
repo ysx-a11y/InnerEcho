@@ -78,8 +78,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               flexDirection: 'column',
               alignItems: 'center',
               boxSizing: 'border-box',
-              background: 'rgba(30, 12, 38, 0.85)',
-              border: '1px solid rgba(255, 112, 166, 0.3)',
+              background: 'rgba(20,18,22,0.85)',
+              border: '1px solid rgba(208, 168, 142, 0.3)',
             }}
           >
             <div
@@ -87,16 +87,16 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 width: 56,
                 height: 56,
                 borderRadius: '50%',
-                background: 'rgba(255, 51, 119, 0.08)',
-                border: '1.5px solid rgba(255, 112, 166, 0.4)',
+                background: 'rgba(223, 192, 138, 0.08)',
+                border: '1.5px solid rgba(208, 168, 142, 0.4)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginBottom: '1.25rem',
-                boxShadow: '0 0 20px rgba(255, 51, 119, 0.2)',
+                boxShadow: '0 0 20px rgba(223, 192, 138, 0.2)',
               }}
             >
-              <span style={{ fontSize: '1.5rem', color: '#ff70a6' }}>⚠️</span>
+              <span style={{ fontSize: '1.5rem', color: 'var(--accent-rose)' }}>⚠️</span>
             </div>
 
             <h3

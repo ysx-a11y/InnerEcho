@@ -85,7 +85,7 @@ export const QuickProfileModal: React.FC<QuickProfileModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: Z_LAYER.userModal,
-        background: 'rgba(10, 4, 15, 0.88)',
+        background: 'rgba(11,10,13,0.88)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
         display: 'flex',
@@ -100,11 +100,11 @@ export const QuickProfileModal: React.FC<QuickProfileModalProps> = ({
         style={{
           width: '100%',
           maxWidth: 400,
-          background: 'linear-gradient(145deg, rgba(28, 12, 38, 0.95) 0%, rgba(12, 5, 18, 0.98) 100%)',
-          border: '1px solid rgba(255, 112, 166, 0.35)',
+          background: 'linear-gradient(145deg, rgba(20,18,22,0.95) 0%, rgba(16,15,18,0.98) 100%)',
+          border: '1px solid rgba(208, 168, 142, 0.35)',
           borderRadius: 20,
           padding: '1.4rem 1.25rem',
-          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 112, 166, 0.15)',
+          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(208, 168, 142, 0.15)',
           boxSizing: 'border-box',
           position: 'relative',
         }}
@@ -140,15 +140,15 @@ export const QuickProfileModal: React.FC<QuickProfileModalProps> = ({
               width: 36,
               height: 36,
               borderRadius: '50%',
-              background: 'rgba(255, 112, 166, 0.15)',
-              border: '1px solid rgba(255, 112, 166, 0.35)',
+              background: 'rgba(208, 168, 142, 0.15)',
+              border: '1px solid rgba(208, 168, 142, 0.35)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               marginBottom: '0.45rem',
             }}
           >
-            <Sparkles size={16} color="#ff70a6" />
+            <Sparkles size={16} color="var(--accent-rose)" />
           </div>
           <h3
             style={{
@@ -245,8 +245,8 @@ export const QuickProfileModal: React.FC<QuickProfileModalProps> = ({
                       fontSize: '0.82rem',
                       fontWeight: 600,
                       cursor: 'pointer',
-                      border: isSelected ? '1.5px solid #ff70a6' : '1px solid rgba(255, 255, 255, 0.12)',
-                      background: isSelected ? 'rgba(255, 112, 166, 0.22)' : 'rgba(255, 255, 255, 0.04)',
+                      border: isSelected ? '1.5px solid var(--accent-rose)' : '1px solid rgba(255, 255, 255, 0.12)',
+                      background: isSelected ? 'rgba(208, 168, 142, 0.22)' : 'rgba(255, 255, 255, 0.04)',
                       color: isSelected ? '#fff' : 'rgba(255, 255, 255, 0.7)',
                       transition: 'all 0.2s',
                     }}
@@ -338,8 +338,8 @@ export const QuickProfileModal: React.FC<QuickProfileModalProps> = ({
                       borderRadius: 6,
                       fontSize: '0.7rem',
                       cursor: 'pointer',
-                      border: isSelected ? '1px solid #c084fc' : '1px solid rgba(255, 255, 255, 0.1)',
-                      background: isSelected ? 'rgba(192, 132, 252, 0.25)' : 'rgba(255, 255, 255, 0.04)',
+                      border: isSelected ? '1px solid var(--accent-purple)' : '1px solid rgba(255, 255, 255, 0.1)',
+                      background: isSelected ? 'rgba(200, 194, 204, 0.25)' : 'rgba(255, 255, 255, 0.04)',
                       color: isSelected ? '#fff' : 'rgba(255, 255, 255, 0.65)',
                     }}
                   >

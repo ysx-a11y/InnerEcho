@@ -39,7 +39,7 @@ export const PortalFeaturedBanks: React.FC<PortalFeaturedBanksProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.38rem' }}>
-          <Sparkles size={14} color="#ff70a6" className="icon-glow-rose" />
+          <Sparkles size={14} color="var(--accent-rose)" className="icon-glow-rose" />
           <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#fff', letterSpacing: '0.02em' }}>
             精选潜意识卷宗 · 即刻首测
           </span>
@@ -62,11 +62,45 @@ export const PortalFeaturedBanks: React.FC<PortalFeaturedBanksProps> = ({
                 padding: '0.9rem 1.05rem',
                 borderRadius: 18,
                 border: `1px solid ${bank.borderColor}`,
-                background: bank.gradient,
+                background: bank.coverImage ? '#0d0b0e' : bank.gradient,
                 boxSizing: 'border-box',
                 position: 'relative',
+                overflow: 'hidden',
               }}
             >
+              {/* 可选黑曜香槟封面底图 + 左侧阅读遮罩 */}
+              {bank.coverImage && (
+                <>
+                  <img
+                    src={bank.coverImage}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      objectPosition: '82% center',
+                      opacity: 0.72,
+                      pointerEvents: 'none',
+                    }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background:
+                        'linear-gradient(92deg, rgba(12, 10, 14, 0.94) 0%, rgba(12, 10, 14, 0.76) 52%, rgba(12, 10, 14, 0.28) 100%)',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                </>
+              )}
+
               {/* 卡片右上角内嵌宝石极光晕染 */}
               <span
                 aria-hidden="true"
@@ -122,15 +156,15 @@ export const PortalFeaturedBanks: React.FC<PortalFeaturedBanksProps> = ({
                         gap: 3,
                         padding: '2px 8px',
                         borderRadius: 999,
-                        background: 'linear-gradient(135deg, rgba(255, 51, 119, 0.34) 0%, rgba(225, 0, 255, 0.28) 100%)',
-                        border: '1px solid rgba(255, 112, 166, 0.6)',
-                        boxShadow: '0 0 10px rgba(255, 51, 119, 0.25)',
-                        color: '#fff',
+                        background: 'linear-gradient(135deg, rgba(223, 192, 138, 0.24) 0%, rgba(180, 140, 86, 0.18) 100%)',
+                        border: '1px solid rgba(223, 192, 138, 0.55)',
+                        boxShadow: '0 0 10px rgba(223, 192, 138, 0.16)',
+                        color: '#f5e4c3',
                         fontSize: '0.65rem',
                         fontWeight: 800,
                       }}
                     >
-                      <Flame size={10} color="#ff70a6" fill="#ff70a6" />
+                      <Flame size={10} color="#dfc08a" fill="#dfc08a" />
                       <span>{bank.rankLabel}</span>
                     </span>
                   )}
@@ -296,10 +330,10 @@ export const PortalFeaturedBanks: React.FC<PortalFeaturedBanksProps> = ({
           justifyContent: 'center',
           gap: '0.42rem',
           cursor: 'pointer',
-          border: '1px solid rgba(255, 112, 166, 0.34)',
+          border: '1px solid rgba(223, 192, 138, 0.3)',
           background:
-            'linear-gradient(90deg, rgba(255, 112, 166, 0.06) 0%, rgba(225, 0, 255, 0.12) 50%, rgba(255, 112, 166, 0.06) 100%)',
-          color: '#ff85b3',
+            'linear-gradient(90deg, rgba(20, 17, 22, 0.85) 0%, rgba(36, 29, 24, 0.88) 50%, rgba(20, 17, 22, 0.85) 100%)',
+          color: '#e8d2ab',
           fontSize: '0.78rem',
           fontWeight: 700,
           boxSizing: 'border-box',
@@ -327,7 +361,7 @@ export const PortalFeaturedBanks: React.FC<PortalFeaturedBanksProps> = ({
             gap: '0.72rem',
             cursor: 'pointer',
             border: '1px solid rgba(244, 63, 94, 0.36)',
-            background: 'linear-gradient(135deg, rgba(244, 63, 94, 0.16) 0%, rgba(16, 5, 22, 0.85) 75%)',
+            background: 'linear-gradient(135deg, rgba(244, 63, 94, 0.16) 0%, rgba(16,15,18,0.85) 75%)',
             boxSizing: 'border-box',
             fontFamily: 'inherit',
           }}

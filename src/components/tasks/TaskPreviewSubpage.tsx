@@ -46,7 +46,7 @@ export const TaskPreviewSubpage: React.FC<TaskPreviewSubpageProps> = ({
         style={{
           padding: '1.25rem',
           border: `1px solid ${levelDetails.color}40`,
-          background: '#1c0a24',
+          background: '#161318',
           borderRadius: 20,
         }}
       >
@@ -117,7 +117,7 @@ export const TaskPreviewSubpage: React.FC<TaskPreviewSubpageProps> = ({
             fontSize: '0.85rem',
             borderRadius: 12,
             fontWeight: 700,
-            background: `linear-gradient(135deg, ${levelDetails.color} 0%, #ff3377 100%)`,
+            background: `linear-gradient(135deg, ${levelDetails.color} 0%, var(--accent-pink) 100%)`,
           }}
           disabled={acceptingId !== null}
         >

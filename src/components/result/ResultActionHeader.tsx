@@ -17,7 +17,7 @@ export const ResultActionHeader: React.FC<ResultActionHeaderProps> = ({
   onExportFullReport,
   isExportingFull,
   onOpenFullscreen,
-  accentColor = '#ff70a6',
+  accentColor = 'var(--accent-rose)',
 }) => {
   return (
     <div className="w-full max-w-[640px] flex items-center justify-between mb-2.5 flex-wrap gap-2 box-border">

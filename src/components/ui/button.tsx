@@ -8,11 +8,11 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        glow: 'btn-glow text-white shadow-[0_0_24px_rgba(255,51,119,0.45)] hover:shadow-[0_0_32px_rgba(255,112,166,0.65)] hover:-translate-y-0.5 active:translate-y-0',
-        secondary: 'btn-secondary text-[#fff0f5] hover:-translate-y-0.5 active:translate-y-0',
-        outline: 'border border-[rgba(255,112,166,0.35)] bg-transparent text-[#ff70a6] hover:bg-[rgba(255,112,166,0.12)] hover:border-[#ff70a6]',
-        ghost: 'bg-transparent text-[#dfb8cf] hover:text-white hover:bg-[rgba(255,112,166,0.1)]',
-        pill: 'rounded-full border border-[rgba(255,112,166,0.3)] bg-[rgba(255,112,166,0.12)] text-[#fff0f5] hover:bg-[rgba(255,112,166,0.22)] hover:border-[#ff70a6]',
+        glow: 'btn-glow text-white shadow-[0_0_24px_rgba(223,192,138,0.45)] hover:shadow-[0_0_32px_rgba(208,168,142,0.65)] hover:-translate-y-0.5 active:translate-y-0',
+        secondary: 'btn-secondary text-[#f5efe9] hover:-translate-y-0.5 active:translate-y-0',
+        outline: 'border border-[rgba(208,168,142,0.35)] bg-transparent text-[var(--accent-rose)] hover:bg-[rgba(208,168,142,0.12)] hover:border-[var(--accent-rose)]',
+        ghost: 'bg-transparent text-[#b8aa9d] hover:text-white hover:bg-[rgba(208,168,142,0.1)]',
+        pill: 'rounded-full border border-[rgba(208,168,142,0.3)] bg-[rgba(208,168,142,0.12)] text-[#f5efe9] hover:bg-[rgba(208,168,142,0.22)] hover:border-[var(--accent-rose)]',
         danger: 'bg-rose-950/60 border border-rose-500/40 text-rose-200 hover:bg-rose-900/70 hover:border-rose-400',
       },
       size: {

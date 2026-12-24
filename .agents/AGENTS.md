@@ -10,6 +10,8 @@
 
 涉及线上域名、账号格式、时间口径、数据语义、审核规则、部署排障等易误判的信息，由运营方单独维护（不在本仓库内）。排查线上问题前先向运营方索取这份备忘，不要从零猜测。
 
+- **代理全局备忘（独立于本仓库，位于用户目录）**：服务器/SSH/部署/nginx/主机事实读 `~/.agents/memory/server.md`；待办读 `~/.agents/memory/todo.md`；环境与工具安装读 `~/.agents/memory/environment.md`。凭据不写在这些文件里，统一在 KeePassXC（库路径与分组见全局记忆）。遇到运维类问题，先读 `server.md`，再决定是否需要翻项目内文档。
+
 ---
 
 ## 🎨 1. CSS 排版与防溢出规范 (CSS Layout & Overflow Prevention)

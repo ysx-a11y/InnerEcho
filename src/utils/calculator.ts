@@ -1,4 +1,4 @@
-import { FullDossierData, calculateBehaviorOpenness } from '../data/chapterStructure';
+import { FullDossierData, ChapterOneData, ChapterTwoData, ChapterThreeData, calculateBehaviorOpenness } from '../data/chapterStructure';
 import { PSYCHOLOGY_ARCHETYPES, PsychologyArchetype } from '../data/psychologyArchetypes';
 import type { RestoredDossierContract } from '../../shared/apiContracts';
 
@@ -16,7 +16,7 @@ export interface LlmAnalysisJson {
   shadowDeconstruction?: string;  // 动态生成的潜意识阴影解构
   psychologicalSublimation?: string; // 动态生成的心理升华与建议
   resonanceKeywords?: string[];   // 心理共鸣关键词
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface FullDossierResult {
@@ -46,7 +46,11 @@ export interface FullDossierResult {
  * Evaluates duration/dwell time (35%), text depth/length (40%), and anti-keyboard-mashing (25%)
  * INTERNAL ONLY - Never exposed on end-user UI/poster!
  */
-function evaluateCredibility(ch1: any, ch2: any, ch3: any): { score: number; level: 'high' | 'medium' | 'low' } {
+function evaluateCredibility(
+  ch1: Partial<ChapterOneData> | undefined,
+  ch2: Partial<ChapterTwoData> | undefined,
+  ch3: Partial<ChapterThreeData> | undefined
+): { score: number; level: 'high' | 'medium' | 'low' } {
   // 1. Duration / Dwell Time Weight (35%)
   const totalDuration = (ch1?.durationSeconds || 0) + (ch2?.durationSeconds || 0) + (ch3?.durationSeconds || 0);
   let timeScore = 80;
