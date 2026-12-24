@@ -157,6 +157,7 @@ describe('admin API (real DB)', () => {
       { limit: 201 },
       { offset: -1 },
       { severity: 'emergency' },
+      { hours: '999' },
       { unexpected: 'value' },
     ]) {
       await request(app)
@@ -165,6 +166,91 @@ describe('admin API (real DB)', () => {
         .set('x-admin-token', ADMIN_TOKEN)
         .expect(400);
     }
+  });
+
+  it('supports security-event IP exclusion, exact IP filter, search, ranking and counts without breaking the hash chain', async () => {
+    await db.clearSecurityEvents();
+    const now = Date.now();
+    await db.recordSecurityEvent({
+      eventType: 'admin_sensitive_read',
+      severity: 'info',
+      requestId: 'rank-1',
+      ipAddress: '203.0.113.10',
+      userAgent: 'owner-browser',
+      method: 'GET',
+      route: '/dossiers',
+      statusCode: 200,
+      targetType: 'dossiers',
+      nowMs: now - 3_000,
+    });
+    await db.recordSecurityEvent({
+      eventType: 'admin_sensitive_read',
+      severity: 'info',
+      requestId: 'rank-2',
+      ipAddress: '203.0.113.10',
+      userAgent: 'owner-browser',
+      method: 'GET',
+      route: '/users',
+      statusCode: 200,
+      targetType: 'users',
+      nowMs: now - 2_000,
+    });
+    await db.recordSecurityEvent({
+      eventType: 'admin_auth_failure_burst',
+      severity: 'critical',
+      requestId: 'rank-3',
+      ipAddress: '198.51.100.77',
+      userAgent: 'scanner-agent',
+      method: 'SYSTEM',
+      route: '/verify',
+      statusCode: 0,
+      targetType: 'admin',
+      nowMs: now - 1_000,
+    });
+
+    const unfiltered = await request(app)
+      .get('/api/admin/security-events')
+      .query({ limit: 30, offset: 0 })
+      .set('x-admin-token', ADMIN_TOKEN)
+      .expect(200);
+    expect(unfiltered.body.total).toBeGreaterThanOrEqual(3);
+    expect(unfiltered.body.chainValid).toBe(true);
+    expect(typeof unfiltered.body.currentIp).toBe('string');
+    expect(unfiltered.body.summary.topIps.find((x: { ipAddress: string }) => x.ipAddress === '203.0.113.10')).toMatchObject({
+      ipAddress: '203.0.113.10',
+      count: 2,
+    });
+    expect(unfiltered.body.summary.severityCounts.critical).toBeGreaterThanOrEqual(1);
+    expect(unfiltered.body.summary.severityCounts.info).toBeGreaterThanOrEqual(2);
+
+    const excluded = await request(app)
+      .get('/api/admin/security-events')
+      .query({ excludeIps: `203.0.113.10,${unfiltered.body.currentIp}`, limit: 30, offset: 0 })
+      .set('x-admin-token', ADMIN_TOKEN)
+      .expect(200);
+    expect(excluded.body.total).toBe(1);
+    expect(excluded.body.chainValid).toBe(true);
+    expect(excluded.body.events[0].ipAddress).toBe('198.51.100.77');
+    expect(excluded.body.summary.hiddenCount).toBeGreaterThanOrEqual(2);
+    expect(excluded.body.summary.totalAll).toBe(excluded.body.total + excluded.body.summary.hiddenCount);
+    expect(excluded.body.summary.topIps).toHaveLength(1);
+    expect(excluded.body.summary.topIps[0].ipAddress).toBe('198.51.100.77');
+
+    const searched = await request(app)
+      .get('/api/admin/security-events')
+      .query({ search: 'scanner-agent', hours: '24', limit: 30, offset: 0 })
+      .set('x-admin-token', ADMIN_TOKEN)
+      .expect(200);
+    expect(searched.body.total).toBe(1);
+    expect(searched.body.events[0].ipAddress).toBe('198.51.100.77');
+
+    const exactIp = await request(app)
+      .get('/api/admin/security-events')
+      .query({ ip: '203.0.113.10', limit: 30, offset: 0 })
+      .set('x-admin-token', ADMIN_TOKEN)
+      .expect(200);
+    expect(exactIp.body.total).toBe(2);
+    expect(exactIp.body.summary.topIps.some((x: { ipAddress: string }) => x.ipAddress === '198.51.100.77')).toBe(true);
   });
 
   it('reanchors the security event chain and records a traceable audit trail', async () => {

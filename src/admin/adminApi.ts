@@ -21,6 +21,7 @@ import type {
   AdminSpecialEvaluationStats,
   AdminSecurityEvent,
   AdminSecurityEventListParams,
+  AdminSecurityEventSummary,
   AdminInterrogationConfig,
   AdminInterrogationSession,
 } from './adminTypes';
@@ -87,6 +88,12 @@ export const adminApi = {
     const sp = new URLSearchParams();
     if (params.eventType) sp.set('eventType', params.eventType);
     if (params.severity) sp.set('severity', params.severity);
+    if (params.ip) sp.set('ip', params.ip);
+    if (params.excludeIps && params.excludeIps.length > 0) {
+      sp.set('excludeIps', params.excludeIps.join(','));
+    }
+    if (params.search && params.search.trim()) sp.set('search', params.search.trim());
+    if (params.hours && params.hours !== 'all') sp.set('hours', params.hours);
     if (params.limit !== undefined) sp.set('limit', String(params.limit));
     if (params.offset !== undefined) sp.set('offset', String(params.offset));
     const qs = sp.toString() ? `?${sp.toString()}` : '';
@@ -95,6 +102,8 @@ export const adminApi = {
       events: AdminSecurityEvent[];
       total: number;
       chainValid: boolean;
+      currentIp?: string;
+      summary?: AdminSecurityEventSummary;
     }>(`/api/admin/security-events${qs}`);
   },
   reanchorSecurityEvents: () => {

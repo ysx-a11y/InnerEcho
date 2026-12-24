@@ -41,7 +41,13 @@ import { DictRepo } from './repositories/dictRepo.js';
 import { AiAgentRepo } from './repositories/aiAgentRepo.js';
 import { LlmLogRepo } from './repositories/llmLogRepo.js';
 import { GameRecordRepo } from './repositories/gameRecordRepo.js';
-export type { HoneypotBanScope, HoneypotBanSummary } from './repositories/securityRepo.js';
+export type {
+  HoneypotBanScope,
+  HoneypotBanSummary,
+  SecurityEventIpRank,
+  SecurityEventTypeRank,
+  SecurityEventSummary,
+} from './repositories/securityRepo.js';
 import {
   SecurityRepo,
   type RegisterHoneypotTriggerInput,

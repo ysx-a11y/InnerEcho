@@ -24,9 +24,40 @@ export interface AdminSecurityEvent {
   createdAt: string;
 }
 
+export type AdminSecurityEventTimeRange = '24' | '168' | '720' | 'all';
+
+export interface AdminSecurityEventIpRank {
+  ipAddress: string;
+  count: number;
+  criticalCount: number;
+  warningCount: number;
+  lastSeenAt: string;
+}
+
+export interface AdminSecurityEventTypeRank {
+  eventType: string;
+  count: number;
+}
+
+export interface AdminSecurityEventSummary {
+  totalAll: number;
+  hiddenCount: number;
+  severityCounts: {
+    critical: number;
+    warning: number;
+    info: number;
+  };
+  topIps: AdminSecurityEventIpRank[];
+  topEventTypes: AdminSecurityEventTypeRank[];
+}
+
 export interface AdminSecurityEventListParams {
   eventType?: string;
   severity?: SecurityEventSeverity;
+  ip?: string;
+  excludeIps?: string[];
+  search?: string;
+  hours?: AdminSecurityEventTimeRange;
   limit?: number;
   offset?: number;
 }

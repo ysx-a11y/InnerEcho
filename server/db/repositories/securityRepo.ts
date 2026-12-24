@@ -93,14 +93,44 @@ export interface RecordSecurityEventInput {
 export interface SecurityEventListParams {
   eventType?: string;
   severity?: SecurityEventSeverity;
+  ip?: string;
+  excludeIps?: string[];
+  search?: string;
+  sinceMs?: number;
   limit: number;
   offset: number;
+}
+
+export interface SecurityEventIpRank {
+  ipAddress: string;
+  count: number;
+  criticalCount: number;
+  warningCount: number;
+  lastSeenAt: string;
+}
+
+export interface SecurityEventTypeRank {
+  eventType: string;
+  count: number;
+}
+
+export interface SecurityEventSummary {
+  totalAll: number;
+  hiddenCount: number;
+  severityCounts: {
+    critical: number;
+    warning: number;
+    info: number;
+  };
+  topIps: SecurityEventIpRank[];
+  topEventTypes: SecurityEventTypeRank[];
 }
 
 export interface SecurityEventListResult {
   items: SecurityEventRow[];
   total: number;
   chainValid: boolean;
+  summary: SecurityEventSummary;
 }
 
 /** 链边界快照：供重新锚定等运维操作在前后留痕，不包含事件正文。 */
@@ -417,27 +447,133 @@ export class SecurityRepo {
   }
 
   listSecurityEvents(params: SecurityEventListParams): SecurityEventListResult {
-    const where: string[] = [];
-    const values: unknown[] = [];
-    if (params.eventType) {
-      where.push('event_type = ?');
-      values.push(params.eventType);
-    }
-    if (params.severity) {
-      where.push('severity = ?');
-      values.push(params.severity);
-    }
-    const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
+    const buildWhere = (opts: { includeEventType: boolean; includeSeverity: boolean; includeIp: boolean; ipMode: 'exclude' | 'only_excluded' | 'none' }) => {
+      const clauses: string[] = [];
+      const values: unknown[] = [];
+      if (opts.includeEventType && params.eventType) {
+        clauses.push('event_type = ?');
+        values.push(params.eventType);
+      }
+      if (opts.includeSeverity && params.severity) {
+        clauses.push('severity = ?');
+        values.push(params.severity);
+      }
+      if (opts.includeIp && params.ip) {
+        clauses.push('ip_address = ?');
+        values.push(params.ip);
+      }
+      if (typeof params.sinceMs === 'number' && Number.isFinite(params.sinceMs)) {
+        clauses.push('created_at_ms >= ?');
+        values.push(params.sinceMs);
+      }
+      if (params.search && params.search.trim()) {
+        const pattern = `%${params.search.trim()}%`;
+        clauses.push('(ip_address LIKE ? OR route LIKE ? OR COALESCE(target_id, \'\') LIKE ? OR user_agent LIKE ?)');
+        values.push(pattern, pattern, pattern, pattern);
+      }
+      const excluded = (params.excludeIps ?? []).filter(Boolean);
+      if (excluded.length > 0 && opts.ipMode !== 'none') {
+        const placeholders = excluded.map(() => '?').join(',');
+        clauses.push(`ip_address ${opts.ipMode === 'exclude' ? 'NOT IN' : 'IN'} (${placeholders})`);
+        values.push(...excluded);
+      }
+      return {
+        sql: clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '',
+        values,
+      };
+    };
+
+    const excludedCount = (params.excludeIps ?? []).filter(Boolean).length;
+
+    const listWhere = buildWhere({ includeEventType: true, includeSeverity: true, includeIp: true, ipMode: 'exclude' });
     const items = this.db.prepare(`
       SELECT * FROM security_events
-      ${whereSql}
+      ${listWhere.sql}
       ORDER BY sequence DESC
       LIMIT ? OFFSET ?
-    `).all(...values, params.limit, params.offset) as SecurityEventRow[];
-    const totalRow = this.db.prepare(`
-      SELECT COUNT(*) AS count FROM security_events ${whereSql}
-    `).get(...values) as { count: number };
-    return { items, total: totalRow.count, chainValid: this.verifySecurityEventChain() };
+    `).all(...listWhere.values, params.limit, params.offset) as SecurityEventRow[];
+
+    const total = (this.db.prepare(`
+      SELECT COUNT(*) AS count FROM security_events ${listWhere.sql}
+    `).get(...listWhere.values) as { count: number }).count;
+
+    const hiddenCount = excludedCount > 0
+      ? (this.db.prepare(`
+          SELECT COUNT(*) AS count FROM security_events
+          ${buildWhere({ includeEventType: true, includeSeverity: true, includeIp: true, ipMode: 'only_excluded' }).sql}
+        `).get(...buildWhere({ includeEventType: true, includeSeverity: true, includeIp: true, ipMode: 'only_excluded' }).values) as { count: number }).count
+      : 0;
+
+    // 严重度计数忽略当前 severity 筛选，方便直接在 KPI 条上切换等级
+    const sevWhere = buildWhere({ includeEventType: true, includeSeverity: false, includeIp: true, ipMode: 'exclude' });
+    const sevRows = this.db.prepare(`
+      SELECT severity, COUNT(*) AS count
+      FROM security_events
+      ${sevWhere.sql}
+      GROUP BY severity
+    `).all(...sevWhere.values) as { severity: SecurityEventSeverity; count: number }[];
+    const severityCounts = { critical: 0, warning: 0, info: 0 };
+    for (const row of sevRows) {
+      if (row.severity === 'critical' || row.severity === 'warning' || row.severity === 'info') {
+        severityCounts[row.severity] = row.count;
+      }
+    }
+
+    // 来源 IP 排名忽略当前 ip 筛选，便于点击不同 IP 快速切换
+    const ipRankWhere = buildWhere({ includeEventType: true, includeSeverity: true, includeIp: false, ipMode: 'exclude' });
+    const topIpRows = this.db.prepare(`
+      SELECT
+        ip_address,
+        COUNT(*) AS count,
+        SUM(CASE WHEN severity = 'critical' THEN 1 ELSE 0 END) AS critical_count,
+        SUM(CASE WHEN severity = 'warning' THEN 1 ELSE 0 END) AS warning_count,
+        MAX(created_at) AS last_seen_at,
+        MAX(created_at_ms) AS last_seen_ms
+      FROM security_events
+      ${ipRankWhere.sql}
+      GROUP BY ip_address
+      ORDER BY count DESC, last_seen_ms DESC
+      LIMIT 10
+    `).all(...ipRankWhere.values) as {
+      ip_address: string;
+      count: number;
+      critical_count: number | null;
+      warning_count: number | null;
+      last_seen_at: string;
+    }[];
+
+    // 事件类型排名忽略当前 eventType 筛选，便于点击不同事件类型快速切换
+    const typeRankWhere = buildWhere({ includeEventType: false, includeSeverity: true, includeIp: true, ipMode: 'exclude' });
+    const topEventRows = this.db.prepare(`
+      SELECT event_type, COUNT(*) AS count
+      FROM security_events
+      ${typeRankWhere.sql}
+      GROUP BY event_type
+      ORDER BY count DESC
+      LIMIT 8
+    `).all(...typeRankWhere.values) as { event_type: string; count: number }[];
+
+    return {
+      items,
+      total,
+      chainValid: this.verifySecurityEventChain(),
+      summary: {
+        totalAll: total + hiddenCount,
+        hiddenCount,
+        severityCounts,
+        topIps: topIpRows.map((row) => ({
+          ipAddress: row.ip_address,
+          count: row.count,
+          criticalCount: row.critical_count ?? 0,
+          warningCount: row.warning_count ?? 0,
+          lastSeenAt: row.last_seen_at,
+        })),
+        topEventTypes: topEventRows.map((row) => ({
+          eventType: row.event_type,
+          count: row.count,
+        })),
+      },
+    };
   }
 
   countRecentSecurityEvents(eventType: string, ipAddress: string, sinceMs: number, userAgent?: string): number {

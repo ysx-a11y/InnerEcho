@@ -182,6 +182,10 @@ const adminSpecialEvaluationQuerySchema = z.object({
 const securityEventQuerySchema = z.object({
   eventType: z.string().trim().min(1).max(100).optional(),
   severity: z.enum(['info', 'warning', 'critical']).optional(),
+  ip: z.string().trim().min(1).max(64).optional(),
+  excludeIps: z.string().trim().max(2000).optional(),
+  search: z.string().trim().max(120).optional(),
+  hours: z.enum(['24', '168', '720', 'all']).optional().default('all'),
   limit: z.coerce.number().int().min(1).max(200).optional().default(50),
   offset: z.coerce.number().int().min(0).optional().default(0),
 }).strict();
@@ -519,11 +523,24 @@ adminRouter.get('/error-logs', adminActionLimiter, requireAdmin, async (req, res
   }
 });
 
-/** 管理端安全事件；仅返回审计元数据及当前保留区间的哈希链校验结果。 */
+/** 管理端安全事件；仅返回审计元数据、排名统计及当前保留区间的哈希链校验结果（不动底层链条）。 */
 adminRouter.get('/security-events', adminActionLimiter, requireAdmin, async (req, res) => {
   try {
     const parsed = securityEventQuerySchema.parse(req.query ?? {});
-    const result = await db.listSecurityEvents(parsed);
+    const excludeIps = parsed.excludeIps
+      ? [...new Set(parsed.excludeIps.split(',').map((item) => item.trim()).filter(Boolean))].slice(0, 50)
+      : undefined;
+    const sinceMs = parsed.hours === 'all' ? undefined : Date.now() - Number(parsed.hours) * 60 * 60 * 1000;
+    const result = await db.listSecurityEvents({
+      eventType: parsed.eventType,
+      severity: parsed.severity,
+      ip: parsed.ip,
+      excludeIps,
+      search: parsed.search,
+      sinceMs,
+      limit: parsed.limit,
+      offset: parsed.offset,
+    });
     const events = result.items.map((row) => {
       let metadata: Record<string, unknown> = {};
       try {
@@ -549,7 +566,14 @@ adminRouter.get('/security-events', adminActionLimiter, requireAdmin, async (req
         createdAt: row.created_at,
       };
     });
-    return res.json({ success: true, events, total: result.total, chainValid: result.chainValid });
+    return res.json({
+      success: true,
+      events,
+      total: result.total,
+      chainValid: result.chainValid,
+      currentIp: getClientIp(req),
+      summary: result.summary,
+    });
   } catch (err) {
     if (sendZodError(err, res)) return;
     return res.status(500).json({ success: false, message: '服务器内部错误' });
