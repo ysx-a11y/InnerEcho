@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshCw, AlertTriangle, Eye, FileText, ChevronRight, Loader2 } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, Loader2 } from 'lucide-react';
 import { adminApi, formatDuration, formatTime } from '../adminApi';
 import type { AdminDossier, AdminOverview, AdminTimeRange } from '../adminTypes';
 import { getQuestionnaireName } from '../adminUtils';
@@ -8,11 +8,11 @@ import { DashboardMetrics } from './dashboard/DashboardMetrics';
 import { DashboardTrendChart } from './dashboard/DashboardTrendChart';
 import { DashboardFunnel } from './dashboard/DashboardFunnel';
 import { DashboardDistribution } from './dashboard/DashboardDistribution';
+import { DashboardInsights } from './dashboard/DashboardInsights';
 import { AdminImageLightbox } from './ui/AdminImageLightbox';
 import { adminNotify } from './ui/adminNotify';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Button } from './ui/button';
-import { Badge } from './ui/badge';
+import { SurfacePanel } from './layout/PagePrimitives';
 import { cn } from '../lib/utils';
 import {
   Table,
@@ -34,8 +34,12 @@ import {
 interface DashboardProps {
   range: AdminTimeRange;
   customDate: string;
+  onRangeChange?: (range: AdminTimeRange) => void;
   refreshTrigger: number;
   onNavigateToUsers: () => void;
+  onNavigateToDossiers?: () => void;
+  onNavigateToLlmLogs?: () => void;
+  onNavigateToTab?: (tab: 'interrogation' | 'echoes' | 'mailbox' | 'llm_logs' | 'tasks') => void;
 }
 
 const TIME_RANGES: { key: AdminTimeRange; label: string }[] = [
@@ -43,15 +47,29 @@ const TIME_RANGES: { key: AdminTimeRange; label: string }[] = [
   { key: 'yesterday', label: '昨日' },
   { key: 'week', label: '本周' },
   { key: 'month', label: '本月' },
-  { key: 'quarter', label: '本季度' },
+  { key: 'quarter', label: '本季' },
   { key: 'year', label: '本年' },
 ];
+
+const RANGE_LABELS: Record<string, string> = {
+  today: '今日',
+  yesterday: '昨日',
+  week: '本周',
+  month: '本月',
+  quarter: '本季',
+  year: '本年',
+  custom: '指定日',
+};
 
 export const Dashboard: React.FC<DashboardProps> = ({
   range,
   customDate,
+  onRangeChange,
   refreshTrigger,
   onNavigateToUsers,
+  onNavigateToDossiers,
+  onNavigateToLlmLogs,
+  onNavigateToTab,
 }) => {
   const [currentRange, setCurrentRange] = useState<AdminTimeRange>(range);
   const [overview, setOverview] = useState<AdminOverview | null>(null);
@@ -62,16 +80,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [zoomedImg, setZoomedImg] = useState<string | null>(null);
-
-  const rangeLabels: Record<string, string> = {
-    today: '今日',
-    yesterday: '昨日',
-    week: '本周',
-    month: '本月',
-    quarter: '本季',
-    year: '本年',
-    custom: '指定日',
-  };
 
   const load = useCallback(async (r?: AdminTimeRange) => {
     const targetRange = r ?? currentRange;
@@ -99,7 +107,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   const handleSelectRange = (r: AdminTimeRange) => {
     setCurrentRange(r);
-    void load(r);
+    onRangeChange?.(r);
+    if (r === currentRange) {
+      void load(r);
+    }
   };
 
   const openDossier = async (id: string) => {
@@ -132,14 +143,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
     id: string,
     updates: Partial<Pick<AdminDossier, 'auditStatus' | 'adminNotes'>>
   ) => {
-    try {
-      const res = await adminApi.updateDossier(id, updates);
-      setSelectedDossier(res.dossier);
-      await load();
-      adminNotify.success('卷宗审核状态与备注已保存');
-    } catch (err) {
-      adminNotify.error(err instanceof Error ? err.message : '更新失败');
-    }
+    const res = await adminApi.updateDossier(id, updates);
+    setSelectedDossier(res.dossier);
+    await load();
   };
 
   const executeDelete = async () => {
@@ -160,18 +166,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   if (loading && !overview) {
     return (
-      <div className="flex h-64 items-center justify-center gap-2 text-muted-foreground">
-        <Loader2 className="size-5 animate-spin text-primary" />
-        <span className="text-sm">正在加载全域数据大盘...</span>
+      <div className="flex h-64 items-center justify-center gap-2 text-muted-foreground text-xs">
+        <Loader2 className="size-4 animate-spin text-primary" />
+        <span>正在加载概览大盘...</span>
       </div>
     );
   }
 
   if (error && !overview) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-3 text-destructive">
-        <AlertTriangle className="size-8" />
-        <span className="text-sm">{error}</span>
+      <div className="flex h-64 flex-col items-center justify-center gap-3 text-destructive text-xs">
+        <AlertTriangle className="size-6" />
+        <span>{error}</span>
         <Button variant="outline" size="sm" onClick={() => void load()}>
           重试
         </Button>
@@ -179,143 +185,176 @@ export const Dashboard: React.FC<DashboardProps> = ({
     );
   }
 
+  const rangeLabel = RANGE_LABELS[currentRange] || '今日';
+
   return (
-    <div className="flex flex-col gap-2.5 sm:gap-3 w-full">
-      {/* 0. 绝密监控大屏实时指挥状态栏 */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 py-2 rounded-xl border border-border/80 bg-card/90 backdrop-blur-md shadow-xs">
-        <div className="flex items-center gap-2">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-          </span>
-          <span className="font-bold text-xs tracking-tight text-foreground flex items-center gap-1.5">
-            <span>全域数据指挥大屏</span>
-            <Badge variant="outline" className="text-[9px] font-mono px-1 py-0 h-4 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
-              LIVE TELEMETRY
-            </Badge>
-          </span>
-          <span className="text-muted-foreground/40 hidden sm:inline">|</span>
-          <span className="text-[11px] text-muted-foreground hidden sm:inline font-mono">
-            全站 {(overview?.totals.dossiers ?? 0).toLocaleString()} 份心理卷宗实时解构监控与跨域画像大盘
-          </span>
+    <div className="flex flex-col gap-4 w-full">
+      {/* 数据大屏顶部横幅：柔和渐变光晕 + 实时脉冲 + 高亮时间切换 */}
+      <div className="relative overflow-hidden rounded-xl border border-border/70 bg-gradient-to-r from-indigo-500/[0.08] via-cyan-500/[0.05] to-emerald-500/[0.08] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-10 -top-10 size-36 rounded-full bg-indigo-500/15 blur-3xl"
+        />
+        <div className="relative min-w-0 space-y-0.5">
+          <div className="flex items-center gap-2">
+            <h1 className="text-base font-bold tracking-tight text-foreground">
+              概览大盘
+            </h1>
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-mono text-emerald-600 dark:text-emerald-300">
+              <span className="relative flex size-1.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full size-1.5 bg-emerald-500" />
+              </span>
+              LIVE
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground truncate">
+            全站流量脉搏、转化漏斗、受测者谱系与最新卷宗动态
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          {/* 6大时段快速切换：今日，昨日，本周，本月，本季度，本年 */}
-          <div className="flex items-center gap-1 bg-muted/60 p-0.5 rounded-lg border border-border/60">
-            {TIME_RANGES.map((t) => (
-              <Button
-                key={t.key}
-                variant={currentRange === t.key ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => handleSelectRange(t.key)}
-                className="h-7 text-xs px-2.5 transition-all cursor-pointer"
+        <div className="relative inline-flex items-center rounded-lg border border-border/70 bg-background/70 backdrop-blur-xs p-0.5 overflow-x-auto max-w-full">
+          {TIME_RANGES.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => handleSelectRange(t.key)}
+              className={cn(
+                'h-7 rounded-md px-2.5 text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer',
+                currentRange === t.key
+                  ? 'bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 1. 一体化 KPI 细线指标条 */}
+      <DashboardMetrics overview={overview} rangeLabel={rangeLabel} />
+
+      {/* 2. 近 7 天趋势 + 水平阶梯转化漏斗 */}
+      <div className="grid gap-3 lg:grid-cols-12 w-full">
+        <div className="lg:col-span-7 min-w-0">
+          <DashboardTrendChart weekly={overview?.weekly ?? []} />
+        </div>
+        <div className="lg:col-span-5 min-w-0">
+          <DashboardFunnel overview={overview} />
+        </div>
+      </div>
+
+      {/* 3. 来源 / 地区 / 职业三栏分布 */}
+      <DashboardDistribution overview={overview} rangeLabel={rangeLabel} />
+
+      {/* 4. 审讯室 / 互动游戏 / 年龄结构 / 任务生态 / 子模块健康脉搏 */}
+      <DashboardInsights
+        overview={overview}
+        rangeLabel={rangeLabel}
+        onNavigate={onNavigateToTab}
+      />
+
+      {/* 5. 最新提交卷宗紧凑表 */}
+      <SurfacePanel
+        title={`${rangeLabel}最新提交卷宗`}
+        description="点击任意一行直接查阅完整报告与自白"
+        trailing={
+          <div className="flex items-center gap-3 text-xs">
+            {onNavigateToDossiers && (
+              <button
+                type="button"
+                onClick={onNavigateToDossiers}
+                className="inline-flex items-center gap-0.5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
               >
-                {t.label}
-              </Button>
-            ))}
+                <span>进入卷宗审阅</span>
+                <ArrowUpRight className="size-3.5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onNavigateToUsers}
+              className="inline-flex items-center gap-0.5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+            >
+              <span>用户画像</span>
+              <ArrowUpRight className="size-3.5" />
+            </button>
           </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void load()}
-            disabled={loading}
-            className="h-7 text-xs px-2.5 gap-1.5 cursor-pointer"
-          >
-            <RefreshCw className={cn('size-3', loading && 'animate-spin')} />
-            <span>同步大屏</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* 1. 核心指标卡片矩阵 */}
-      <DashboardMetrics overview={overview} rangeLabel={rangeLabels[currentRange]} />
-
-      {/* 2. 近7天趋势图 + 业务转化漏斗 */}
-      <div className="grid gap-2.5 sm:gap-3 lg:grid-cols-2 w-full">
-        <DashboardTrendChart weekly={overview?.weekly ?? []} />
-        <DashboardFunnel overview={overview} />
-      </div>
-
-      {/* 3. 用户特征多维分布 */}
-      <DashboardDistribution overview={overview} rangeLabel={rangeLabels[currentRange]} />
-
-      {/* 4. 最近提交卷宗轻量流式卡片 */}
-      <Card className="shadow-xs border-border/80">
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <div>
-            <div className="flex items-center gap-2">
-              <FileText className="size-4 text-primary" />
-              <CardTitle className="text-base font-semibold">
-                {rangeLabels[currentRange]}最新成功生成的测评卷宗
-              </CardTitle>
-            </div>
-            <CardDescription className="mt-1">
-              实时同步所选时段（{rangeLabels[currentRange]}）最新测评完成记录
-            </CardDescription>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onNavigateToUsers}
-            className="text-xs gap-1 text-primary hover:text-primary"
-          >
-            <span>全域用户画像</span>
-            <ChevronRight className="size-3.5" />
-          </Button>
-        </CardHeader>
-        <CardContent className="pt-2">
-          {overview?.recent && overview.recent.length > 0 ? (
-            <div className="rounded-lg border border-border/60 overflow-hidden">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>填写人</TableHead>
-                    <TableHead>题库卷宗</TableHead>
-                    <TableHead>耗时</TableHead>
-                    <TableHead>提交时间</TableHead>
-                    <TableHead className="text-right">操作</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {overview.recent.map((d) => (
-                    <TableRow key={d.id}>
-                      <TableCell className="font-medium text-foreground">
-                        {d.nickname || '神秘探索者'}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {getQuestionnaireName(d, overview.bankNames)}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
-                        {formatDuration(d.durationSeconds)}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
-                        {formatTime(d.createdAt)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => void openDossier(d.id)}
-                          className="h-7 px-2 text-xs gap-1"
+        }
+        bodyClassName="p-0"
+      >
+        {overview?.recent && overview.recent.length > 0 ? (
+          <Table>
+            <TableHeader className="bg-muted/25">
+              <TableRow className="text-[11px] hover:bg-transparent">
+                <TableHead className="h-9">填写人</TableHead>
+                <TableHead className="h-9">题库卷宗</TableHead>
+                <TableHead className="h-9 w-24">可信度</TableHead>
+                <TableHead className="h-9 w-24">耗时</TableHead>
+                <TableHead className="h-9 w-40">提交时间</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {overview.recent.map((d) => {
+                const score = d.credibilityScore ?? 0;
+                return (
+                  <TableRow
+                    key={d.id}
+                    onClick={() => void openDossier(d.id)}
+                    className="text-xs cursor-pointer hover:bg-muted/40"
+                  >
+                    <TableCell className="py-2.5 font-medium text-foreground">
+                      {d.nickname || '匿名访客'}
+                    </TableCell>
+                    <TableCell className="py-2.5 text-muted-foreground truncate max-w-[260px]">
+                      {getQuestionnaireName(d, overview.bankNames)}
+                    </TableCell>
+                    <TableCell className="py-2.5 font-mono tabular-nums">
+                      <div className="flex items-center gap-2">
+                        <div className="w-12 h-1.5 rounded-full bg-muted overflow-hidden hidden sm:block">
+                          <div
+                            className={cn(
+                              'h-full rounded-full',
+                              score >= 90
+                                ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
+                                : score >= 70
+                                  ? 'bg-gradient-to-r from-amber-500 to-orange-400'
+                                  : 'bg-gradient-to-r from-rose-500 to-red-400'
+                            )}
+                            style={{ width: `${Math.max(4, Math.min(100, score))}%` }}
+                          />
+                        </div>
+                        <span
+                          className={cn(
+                            'font-semibold',
+                            score >= 90
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : score >= 70
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : 'text-destructive'
+                          )}
                         >
-                          <Eye className="size-3.5" />
-                          <span>查阅</span>
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          ) : (
-            <div className="h-28 flex items-center justify-center text-sm text-muted-foreground">
-              暂无卷宗提交记录
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                          {score}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="py-2.5 font-mono tabular-nums text-muted-foreground">
+                      {formatDuration(d.durationSeconds)}
+                    </TableCell>
+                    <TableCell className="py-2.5 font-mono tabular-nums text-muted-foreground">
+                      {formatTime(d.createdAt)}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        ) : (
+          <div className="h-28 flex items-center justify-center text-xs text-muted-foreground">
+            {rangeLabel}暂无卷宗提交记录
+          </div>
+        )}
+      </SurfacePanel>
 
       {/* Dossier Detail Modal */}
       {selectedDossier && (
@@ -327,6 +366,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           onUpdateParams={handleUpdateDossierParams}
           onDelete={(id) => setDeleteConfirmId(id)}
           onZoomImage={(url) => setZoomedImg(url)}
+          onOpenLlmLogs={onNavigateToLlmLogs}
         />
       )}
 
@@ -340,8 +380,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
         open={Boolean(deleteConfirmId)}
         onOpenChange={(open) => !open && setDeleteConfirmId(null)}
       >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
+        <DialogContent layer="critical" className="sm:max-w-md">
+          <DialogHeader className="pe-8">
             <DialogTitle>物理删除卷宗记录</DialogTitle>
             <DialogDescription>
               确认物理删除该条卷宗数据？删除后该测评记录不可恢复。
@@ -368,3 +408,5 @@ export const Dashboard: React.FC<DashboardProps> = ({
     </div>
   );
 };
+
+export default Dashboard;

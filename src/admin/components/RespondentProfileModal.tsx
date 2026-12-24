@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  X,
   Layers,
   Sparkles,
   User,
@@ -58,24 +57,23 @@ export const RespondentProfileModal: React.FC<RespondentProfileModalProps> = ({
   if (!userGroup) return null;
 
   const latestDossier = userGroup.dossiers[0];
-  const surfaceTrait =
-    latestDossier?.q_surfaceTrait ||
-    (latestDossier as any)?.dossierData?.chapter1?.surfaceTrait;
-  const innerDesire =
-    latestDossier?.q_innerDesire ||
-    (latestDossier as any)?.dossierData?.chapter1?.innerDesire;
-  const boundaryText =
-    latestDossier?.q_boundaryText ||
-    (latestDossier as any)?.dossierData?.chapter2?.boundaryText;
-  const secretWords =
-    latestDossier?.q_secretWords ||
-    (latestDossier as any)?.dossierData?.chapter3?.secretWords;
+  const legacyData = (latestDossier as unknown as {
+    dossierData?: {
+      chapter1?: { surfaceTrait?: string; innerDesire?: string };
+      chapter2?: { boundaryText?: string };
+      chapter3?: { secretWords?: string };
+    };
+  })?.dossierData;
+  const surfaceTrait = latestDossier?.q_surfaceTrait || legacyData?.chapter1?.surfaceTrait;
+  const innerDesire = latestDossier?.q_innerDesire || legacyData?.chapter1?.innerDesire;
+  const boundaryText = latestDossier?.q_boundaryText || legacyData?.chapter2?.boundaryText;
+  const secretWords = latestDossier?.q_secretWords || legacyData?.chapter3?.secretWords;
   const avatarPhotos = latestDossier?.avatarUrls || [];
 
   return (
     <Dialog open={Boolean(userGroup)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 bg-background border-border text-foreground shadow-xl">
-        <DialogHeader className="p-4 sm:p-6 pb-4 border-b border-border/80 bg-muted/20">
+      <DialogContent className="max-w-3xl max-h-[90svh] overflow-hidden flex flex-col p-0 gap-0 bg-background border-border text-foreground shadow-2xl">
+        <DialogHeader className="px-4 sm:px-6 py-4 pe-14 border-b border-border/80 bg-muted/20 text-start shrink-0">
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary font-bold">
               <User className="size-5" />

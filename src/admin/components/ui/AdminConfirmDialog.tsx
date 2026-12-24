@@ -35,8 +35,8 @@ export const AdminConfirmDialog: React.FC<AdminConfirmDialogProps> = ({
 }) => {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !loading && onCancel()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader className="gap-2">
+      <DialogContent layer="critical" className="sm:max-w-md">
+        <DialogHeader className="gap-2 pe-8">
           <div className="flex items-center gap-3">
             <div
               className={`flex items-center justify-center size-9 rounded-lg shrink-0 ${

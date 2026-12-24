@@ -146,6 +146,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     document.documentElement.dataset.font = font;
     localStorage.setItem(FONT_STORAGE_KEY, font);
+    // 按需加载中文字体 @font-face 声明，避免首屏打包 840KB+ 全量字体 CSS
+    if (font === 'noto-sans') {
+      void import('../fonts/noto-sans-sc.css');
+    } else if (font === 'noto-serif') {
+      void import('../fonts/noto-serif-sc.css');
+    } else if (font === 'lxgw-wenkai') {
+      void import('../fonts/lxgw-wenkai-screen.css');
+    }
   }, [font]);
 
   const resetConfig = useCallback(() => {

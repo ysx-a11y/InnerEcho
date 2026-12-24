@@ -85,7 +85,7 @@ export const EchoWorkbench: React.FC<EchoWorkbenchProps> = ({ refreshTrigger, on
     setError(null);
     try {
       const res = await echoesApi.listEchoes({
-        status: filterStatus as any,
+        status: filterStatus as 'all' | 'pending' | 'approved' | 'rejected' | 'flagged',
         tag: filterTag,
         search: search.trim() || undefined,
         limit: PAGE_SIZE,

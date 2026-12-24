@@ -7,11 +7,13 @@ import { ThemeSwitch } from '../ThemeSwitch';
 import { ConfigDrawer } from '../ConfigDrawer';
 import type { TabType } from './AdminSidebar';
 import { cn } from '../../lib/utils';
+import { Z_LAYER } from '../../../utils/zLayers';
 
 interface AdminHeaderProps {
   activeTab: TabType;
   onRefresh: () => void;
   isRefreshing?: boolean;
+  runtimeEnv?: string | null;
 }
 
 const TAB_TITLES: Record<TabType, { section: string; title: string }> = {
@@ -28,43 +30,57 @@ const TAB_TITLES: Record<TabType, { section: string; title: string }> = {
   interrogation: { section: '内容与智能体', title: '审讯室沙盒' },
   dicts: { section: '系统与安全', title: '字典与状态机' },
   security: { section: '系统与安全', title: '安全审计链' },
+  llm_logs: { section: '系统与安全', title: 'LLM 调用日志' },
 };
 
 export const AdminHeader: React.FC<AdminHeaderProps> = ({
   activeTab,
   onRefresh,
   isRefreshing = false,
+  runtimeEnv = null,
 }) => {
   const meta = TAB_TITLES[activeTab] || { section: '控制台', title: activeTab };
+  const isProd = runtimeEnv === 'production';
 
   return (
-    <header className="sticky top-0 z-40 flex h-11 shrink-0 items-center gap-2 border-b border-border/40 bg-background/95 px-3 sm:px-4 backdrop-blur-md">
-      <SidebarTrigger />
-      <Separator orientation="vertical" className="mr-1.5 h-3.5" />
+    <header
+      style={{ zIndex: Z_LAYER.adminHeader }}
+      className="sticky top-0 flex h-12 shrink-0 items-center gap-2 border-b border-border/60 bg-background/95 px-3 sm:px-5 backdrop-blur-md"
+    >
+      <SidebarTrigger className="shrink-0" />
+      <Separator orientation="vertical" className="mr-1 h-4 shrink-0" />
 
       {/* Breadcrumb Info */}
-      <div className="flex items-center gap-1.5 text-xs">
-        <span className="text-muted-foreground hidden sm:inline">{meta.section}</span>
-        <span className="text-muted-foreground/60 hidden sm:inline">/</span>
-        <span className="font-semibold text-foreground tracking-tight">{meta.title}</span>
+      <div className="flex items-center gap-1.5 text-xs min-w-0">
+        <span className="text-muted-foreground hidden sm:inline whitespace-nowrap shrink-0">{meta.section}</span>
+        <span className="text-muted-foreground/50 hidden sm:inline shrink-0">/</span>
+        <span className="font-semibold text-foreground tracking-tight truncate">{meta.title}</span>
       </div>
 
       {/* Right Actions */}
-      <div className="ms-auto flex items-center gap-2">
-        <div className="hidden lg:flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-          </span>
-          <span className="font-mono">PRODUCTION DB</span>
-        </div>
+      <div className="ms-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {runtimeEnv && (
+          <div
+            title={`后端运行环境：${runtimeEnv}`}
+            className="hidden xl:flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground whitespace-nowrap"
+          >
+            <span
+              className={cn(
+                'size-1.5 rounded-full shrink-0',
+                isProd ? 'bg-emerald-500' : 'bg-amber-500'
+              )}
+            />
+            <span className="font-mono uppercase">{isProd ? 'PROD' : runtimeEnv}</span>
+          </div>
+        )}
 
         <Button
           variant="outline"
           size="sm"
           onClick={onRefresh}
           disabled={isRefreshing}
-          className="h-7 gap-1 text-xs px-2.5 cursor-pointer"
+          className="h-7 gap-1 text-xs px-2 sm:px-2.5 cursor-pointer shrink-0"
+          title="同步刷新当前工作台"
         >
           <RotateCw
             className={cn('size-3', isRefreshing && 'animate-spin')}
@@ -76,13 +92,14 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-md hover:bg-accent"
+          title="访问前台站点"
+          className="inline-flex h-7 items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors px-2 rounded-md hover:bg-accent shrink-0 whitespace-nowrap"
         >
           <span className="hidden md:inline">访问前台</span>
-          <ExternalLink className="size-3" />
+          <ExternalLink className="size-3.5" />
         </a>
 
-        <Separator orientation="vertical" className="h-3.5" />
+        <Separator orientation="vertical" className="h-4 shrink-0" />
 
         <ThemeSwitch />
         <ConfigDrawer />

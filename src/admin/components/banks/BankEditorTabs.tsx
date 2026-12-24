@@ -17,7 +17,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { AdminBankDetail } from '../../adminTypes';
+import type { AdminBankDetail, AdminBankQuestionOption } from '../../adminTypes';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Checkbox } from '../ui/checkbox';
@@ -32,11 +32,11 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
 import { Textarea } from '../ui/textarea';
 
-const PRESET_COLORS = ['#ff3377', '#80f3ff', '#9333ea', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#6366f1'];
+const PRESET_COLORS = ['var(--accent-pink)', '#80f3ff', '#9333ea', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#6366f1'];
 const CATEGORY_MAP: Record<string, { label: string; desc: string; badgeColor: string }> = {
   scenario: { label: '情境切片', desc: '沉浸场景剧情与角色代入', badgeColor: '#ec4899' },
-  direct: { label: '真实自白', desc: '原始倾诉与社死自白', badgeColor: '#ff3377' },
-  preference: { label: '权责谱系', desc: 'BDSM / 权责与属性量表', badgeColor: '#ff70a6' },
+  direct: { label: '真实自白', desc: '原始倾诉与社死自白', badgeColor: 'var(--accent-pink)' },
+  preference: { label: '权责谱系', desc: 'BDSM / 权责与属性量表', badgeColor: 'var(--accent-rose)' },
   scientific: { label: '心相镜像', desc: '心理学机制与客观镜像', badgeColor: '#80f3ff' },
 };
 const QUESTION_TYPE_MAP: Record<string, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
@@ -48,7 +48,7 @@ const QUESTION_TYPE_MAP: Record<string, { label: string; icon: React.ComponentTy
 type Tab = 'basic' | 'questions' | 'preview' | 'json';
 type QuestionType = 'single_choice' | 'multiple_choice' | 'open_text' | 'media_upload';
 type BankQuestion = AdminBankDetail['questions'][number];
-type PreviewAnswers = Record<string, any>;
+type PreviewAnswers = Record<string, string | string[]>;
 
 interface BankEditorTabsProps {
   bank: AdminBankDetail;
@@ -63,7 +63,7 @@ interface BankEditorTabsProps {
   onMoveQuestion: (index: number, direction: 'up' | 'down') => void;
   onDuplicateQuestion: (index: number) => void;
   onAddOption: (questionIndex: number) => void;
-  onUpdateOption: (questionIndex: number, optionIndex: number, updated: BankQuestion) => void;
+  onUpdateOption: (questionIndex: number, optionIndex: number, updated: AdminBankQuestionOption) => void;
   onDeleteOption: (questionIndex: number, optionIndex: number) => void;
   previewAnswers: PreviewAnswers;
   onPreviewAnswersChange: React.Dispatch<React.SetStateAction<PreviewAnswers>>;
@@ -152,7 +152,7 @@ export const BankEditorTabs: React.FC<BankEditorTabsProps> = ({
             <label className="text-xs font-semibold text-foreground">分类风格</label>
             <Select
               value={currentBank.category}
-              onValueChange={(val) => setCurrentBank({ ...currentBank, category: val as any })}
+              onValueChange={(val) => setCurrentBank({ ...currentBank, category: val as AdminBankDetail['category'] })}
               disabled={currentBank.isBuiltin}
             >
               <SelectTrigger className="bg-background">
@@ -187,7 +187,7 @@ export const BankEditorTabs: React.FC<BankEditorTabsProps> = ({
           <div className="flex items-center gap-3">
             <input
               type="color"
-              value={currentBank.badgeColor || '#ff3377'}
+              value={currentBank.badgeColor || 'var(--accent-pink)'}
               onChange={(e) => setCurrentBank({ ...currentBank, badgeColor: e.target.value })}
               disabled={currentBank.isBuiltin}
               className="size-8 rounded-lg cursor-pointer border border-border"
@@ -206,7 +206,7 @@ export const BankEditorTabs: React.FC<BankEditorTabsProps> = ({
                 />
               ))}
             </div>
-            <code className="text-xs text-muted-foreground font-mono">{currentBank.badgeColor || '#ff3377'}</code>
+            <code className="text-xs text-muted-foreground font-mono">{currentBank.badgeColor || 'var(--accent-pink)'}</code>
           </div>
         </div>
 
@@ -352,7 +352,7 @@ export const BankEditorTabs: React.FC<BankEditorTabsProps> = ({
               <span>暂无题目，请点击右上角按钮添加题目</span>
             </div>
           ) : (
-            currentBank.questions.map((q: any, qIdx: number) => {
+            currentBank.questions.map((q, qIdx: number) => {
               const isExpanded = !!expandedQuestions[qIdx];
               const typeInfo = QUESTION_TYPE_MAP[q.type] || QUESTION_TYPE_MAP.single_choice;
               const TypeIcon = typeInfo.icon;
@@ -513,7 +513,7 @@ export const BankEditorTabs: React.FC<BankEditorTabsProps> = ({
                           </div>
 
                           <div className="space-y-2">
-                            {(q.options || []).map((opt: any, optIdx: number) => (
+                            {(q.options || []).map((opt, optIdx: number) => (
                               <div key={opt.id || optIdx} className="p-3 rounded-lg border border-border/60 bg-muted/20 space-y-2">
                                 <div className="flex items-center gap-2">
                                   <Badge variant="outline" className="size-6 p-0 flex items-center justify-center font-mono">
@@ -611,7 +611,7 @@ export const BankEditorTabs: React.FC<BankEditorTabsProps> = ({
                                       type="button"
                                       className="hover:text-destructive ml-0.5"
                                       onClick={() => {
-                                        const newSparks = q.sparks.filter((_: any, i: number) => i !== sIdx);
+                                        const newSparks = (q.sparks || []).filter((_, i: number) => i !== sIdx);
                                         handleUpdateQuestion(qIdx, { ...q, sparks: newSparks });
                                       }}
                                     >
@@ -695,7 +695,7 @@ export const BankEditorTabs: React.FC<BankEditorTabsProps> = ({
                 {/* 单选题预览 */}
                 {q.type === 'single_choice' && (
                   <div className="space-y-2">
-                    {(q.options || []).map((opt: any, optIdx: number) => {
+                    {(q.options || []).map((opt, optIdx: number) => {
                       const selected = userAns === opt.id;
                       return (
                         <button
@@ -721,7 +721,7 @@ export const BankEditorTabs: React.FC<BankEditorTabsProps> = ({
                 {/* 多选题预览 */}
                 {q.type === 'multiple_choice' && (
                   <div className="space-y-2">
-                    {(q.options || []).map((opt: any, optIdx: number) => {
+                    {(q.options || []).map((opt, optIdx: number) => {
                       const selList = Array.isArray(userAns) ? userAns : [];
                       const selected = selList.includes(opt.id);
                       return (

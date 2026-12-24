@@ -143,7 +143,7 @@ export const AiAgentStudio: React.FC<AiAgentStudioProps> = ({ agents, onReload }
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-foreground">业务属性说明 (Remark)</label>
+                  <label className="text-xs font-medium text-foreground">业务属性说明</label>
                   <Input
                     className="h-8 text-xs"
                     value={state.remark || ''}
@@ -155,7 +155,7 @@ export const AiAgentStudio: React.FC<AiAgentStudioProps> = ({ agents, onReload }
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-foreground">管理员运维备忘 (Admin Notes)</label>
+                  <label className="text-xs font-medium text-foreground">管理员运维备忘</label>
                   <Textarea
                     rows={2}
                     className="min-h-[60px] bg-background text-xs"

@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import * as echarts from 'echarts';
+import { useEffect, useMemo, useRef } from 'react';
+import { echarts, type ECharts } from './echartsCore';
 import { useTheme } from '../theme-provider';
 
 export interface EChartsThemeTokens {
@@ -18,17 +18,20 @@ export function useChartTheme(): EChartsThemeTokens {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
 
-  return {
-    isDark,
-    textColor: isDark ? '#f1f5f9' : '#0f172a',
-    subTextColor: isDark ? '#94a3b8' : '#64748b',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
-    splitLineColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.05)',
-    tooltipBg: isDark ? 'rgba(15, 23, 42, 0.94)' : 'rgba(255, 255, 255, 0.96)',
-    tooltipBorder: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.12)',
-    tooltipText: isDark ? '#f8fafc' : '#0f172a',
-    axisLineColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.1)',
-  };
+  return useMemo(
+    () => ({
+      isDark,
+      textColor: isDark ? '#f1f5f9' : '#0f172a',
+      subTextColor: isDark ? '#94a3b8' : '#64748b',
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.08)',
+      splitLineColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.05)',
+      tooltipBg: isDark ? 'rgba(15, 23, 42, 0.96)' : 'rgba(255, 255, 255, 0.98)',
+      tooltipBorder: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.12)',
+      tooltipText: isDark ? '#f8fafc' : '#0f172a',
+      axisLineColor: isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(15, 23, 42, 0.10)',
+    }),
+    [isDark]
+  );
 }
 
 /**
@@ -39,7 +42,7 @@ export function useEChartsInstance(
   initOptions?: { renderer?: 'canvas' | 'svg' }
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const chartInstanceRef = useRef<echarts.ECharts | null>(null);
+  const chartInstanceRef = useRef<ECharts | null>(null);
   const theme = useChartTheme();
 
   useEffect(() => {
@@ -47,7 +50,7 @@ export function useEChartsInstance(
     const dom = containerRef.current;
     if (!dom) return;
 
-    let chart: echarts.ECharts;
+    let chart: ECharts;
     try {
       chart = echarts.init(dom, undefined, {
         renderer: initOptions?.renderer || 'canvas',

@@ -124,7 +124,7 @@ export const BankWorkbench: React.FC<BankWorkbenchProps> = ({ onStatusChanged, r
   const [importError, setImportError] = useState<string | null>(null);
 
   // 仿真预览状态
-  const [previewAnswers, setPreviewAnswers] = useState<Record<string, any>>({});
+  const [previewAnswers, setPreviewAnswers] = useState<Record<string, string | string[]>>({});
   const [previewQuestionIndex, setPreviewQuestionIndex] = useState(0);
 
   // 计算脏状态（是否有未保存修改）
@@ -269,7 +269,7 @@ export const BankWorkbench: React.FC<BankWorkbenchProps> = ({ onStatusChanged, r
           category: 'direct',
           badgeColor: '#9333ea',
           estimatedMinutes: 5,
-          questions: [sampleQuestion as any],
+          questions: [sampleQuestion as unknown as AdminBankDetail['questions'][number]],
           isPublished: false,
         });
         addToast('success', '已成功创建新题库');
@@ -306,7 +306,7 @@ export const BankWorkbench: React.FC<BankWorkbenchProps> = ({ onStatusChanged, r
     setSaving(true);
     setError(null);
     try {
-      const clonedQuestions = (currentBank.questions || []).map((q: any, idx: number) => ({
+      const clonedQuestions = (currentBank.questions || []).map((q, idx: number) => ({
         ...q,
         id: `q_clone_${Date.now()}_${idx + 1}`,
       }));
@@ -417,7 +417,7 @@ export const BankWorkbench: React.FC<BankWorkbenchProps> = ({ onStatusChanged, r
   const handleAddQuestion = (type: 'single_choice' | 'multiple_choice' | 'open_text' | 'media_upload') => {
     if (!currentBank) return;
     const newQId = `q_${Date.now()}_${(currentBank.questions?.length || 0) + 1}`;
-    let newQuestion: any = {
+    const newQuestion: AdminBankDetail['questions'][number] = {
       id: newQId,
       bankId: currentBank.id,
       title: '新题目描述…',
@@ -448,7 +448,7 @@ export const BankWorkbench: React.FC<BankWorkbenchProps> = ({ onStatusChanged, r
     setExpandedQuestions((prev) => ({ ...prev, [updatedQuestions.length - 1]: true }));
   };
 
-  const handleUpdateQuestion = (index: number, updated: any) => {
+  const handleUpdateQuestion = (index: number, updated: AdminBankDetail['questions'][number]) => {
     if (!currentBank) return;
     const list = [...(currentBank.questions || [])];
     list[index] = updated;
@@ -509,7 +509,11 @@ export const BankWorkbench: React.FC<BankWorkbenchProps> = ({ onStatusChanged, r
     handleUpdateQuestion(qIndex, { ...q, options: [...opts, newOpt] });
   };
 
-  const handleUpdateOption = (qIndex: number, optIndex: number, updatedOpt: any) => {
+  const handleUpdateOption = (
+    qIndex: number,
+    optIndex: number,
+    updatedOpt: NonNullable<AdminBankDetail['questions'][number]['options']>[number]
+  ) => {
     if (!currentBank) return;
     const q = currentBank.questions[qIndex];
     const opts = [...(q.options || [])];
@@ -520,7 +524,7 @@ export const BankWorkbench: React.FC<BankWorkbenchProps> = ({ onStatusChanged, r
   const handleDeleteOption = (qIndex: number, optIndex: number) => {
     if (!currentBank) return;
     const q = currentBank.questions[qIndex];
-    const opts = (q.options || []).filter((_: any, i: number) => i !== optIndex);
+    const opts = (q.options || []).filter((_, i: number) => i !== optIndex);
     handleUpdateQuestion(qIndex, { ...q, options: opts });
   };
 
@@ -571,7 +575,7 @@ export const BankWorkbench: React.FC<BankWorkbenchProps> = ({ onStatusChanged, r
   };
 
   return (
-    <div className="flex flex-col gap-3 w-full max-w-7xl mx-auto h-[calc(100vh-100px)] min-h-[580px]">
+    <div className="flex flex-col gap-3 w-full lg:h-full lg:min-h-0">
       {/* 1. 状态提示 */}
       {error && (
         <div className="flex items-center justify-between p-3.5 rounded-xl border border-destructive/30 bg-destructive/10 text-destructive text-xs">
@@ -631,7 +635,7 @@ export const BankWorkbench: React.FC<BankWorkbenchProps> = ({ onStatusChanged, r
           {/* 分类筛选 (标准 shadcn Select) */}
           <Select
             value={categoryFilter}
-            onValueChange={(val) => setCategoryFilter(val as any)}
+            onValueChange={(val) => setCategoryFilter(val as 'scientific' | 'direct' | 'scenario' | 'preference' | 'all')}
           >
             <SelectTrigger size="sm" className="h-8 w-auto min-w-[120px] px-2.5 text-xs whitespace-nowrap bg-background">
               <SelectValue placeholder="全部分类" />
@@ -648,7 +652,7 @@ export const BankWorkbench: React.FC<BankWorkbenchProps> = ({ onStatusChanged, r
           {/* 来源筛选 (标准 shadcn Select) */}
           <Select
             value={sourceFilter}
-            onValueChange={(val) => setSourceFilter(val as any)}
+            onValueChange={(val) => setSourceFilter(val as 'preset' | 'custom' | 'all')}
           >
             <SelectTrigger size="sm" className="h-8 w-auto min-w-[110px] px-2.5 text-xs whitespace-nowrap bg-background">
               <SelectValue placeholder="全部来源" />
@@ -697,9 +701,9 @@ export const BankWorkbench: React.FC<BankWorkbenchProps> = ({ onStatusChanged, r
       </div>
 
       {/* 3. 主工作区：左侧题库列表 + 右侧详情编排区 */}
-      <div className="flex-1 flex flex-col lg:flex-row gap-4 items-start w-full overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3 items-stretch w-full">
         {/* 左侧：题库列表卡片 */}
-        <Card className="w-full lg:w-80 shrink-0 border-border/80 shadow-xs flex flex-col h-full overflow-hidden">
+        <Card className="w-full lg:w-72 xl:w-80 shrink-0 border-border/80 shadow-xs flex flex-col max-h-[280px] lg:max-h-none lg:h-full overflow-hidden">
           <CardHeader className="p-3 border-b border-border/80 bg-muted/20">
             <CardTitle className="text-xs font-semibold tracking-wider text-muted-foreground uppercase flex items-center justify-between">
               <span>题库清单</span>
@@ -774,7 +778,7 @@ export const BankWorkbench: React.FC<BankWorkbenchProps> = ({ onStatusChanged, r
         </Card>
 
         {/* 右侧：题库详情编辑工作区 */}
-        <Card className="flex-1 w-full border-border/80 shadow-xs flex flex-col h-full overflow-hidden">
+        <Card className="flex-1 min-w-0 min-h-[480px] lg:min-h-0 w-full border-border/80 shadow-xs flex flex-col lg:h-full overflow-hidden">
           {detailLoading ? (
             <div className="flex flex-col items-center justify-center flex-1 text-muted-foreground gap-2 text-sm">
               <Loader2 className="size-6 animate-spin text-primary" />

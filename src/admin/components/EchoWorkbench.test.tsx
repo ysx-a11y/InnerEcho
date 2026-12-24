@@ -66,13 +66,13 @@ describe('EchoWorkbench Component Test Suite', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.confirm = vi.fn().mockReturnValue(true);
-    (echoesApi.listEchoes as any).mockResolvedValue({
+    vi.mocked(echoesApi.listEchoes).mockResolvedValue({
       success: true,
       items: mockEchoes,
       total: mockEchoes.length,
     });
-    (echoesApi.updateStatus as any).mockResolvedValue({ success: true, message: '状态已更新' });
-    (echoesApi.deleteEcho as any).mockResolvedValue({ success: true, message: '已删除' });
+    vi.mocked(echoesApi.updateStatus).mockResolvedValue({ success: true, message: '状态已更新' });
+    vi.mocked(echoesApi.deleteEcho).mockResolvedValue({ success: true, message: '已删除' });
   });
 
   it('renders echo list and strictly adheres to status action & delete rules', async () => {

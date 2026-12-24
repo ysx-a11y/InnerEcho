@@ -123,7 +123,7 @@ export const DictTransitionModal: React.FC<DictTransitionModalProps> = ({
             </Select>
           </div>
           <div className="space-y-1">
-            <label className="font-semibold text-foreground">流转备注说明 (remark)</label>
+            <label className="font-semibold text-foreground">流转备注说明</label>
             <Input
               placeholder="如：仅当符合实名条件或审核未通过时允许驳回"
               value={transitionEditing.remark}

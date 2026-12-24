@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import * as echarts from 'echarts';
+import { echarts, type EChartsOption } from '../dashboard/echartsCore';
 import { Activity, Moon, Sun, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
 import { useEChartsInstance, useChartTheme } from '../dashboard/useECharts';
@@ -58,7 +58,7 @@ export const TelemetryCircadianChart: React.FC<TelemetryCircadianChartProps> = (
     const totalSubmissions = hourData.reduce((sum, c) => sum + c, 0) || 1;
     const hours = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
 
-    const option: echarts.EChartsOption = {
+    const option: EChartsOption = {
       backgroundColor: 'transparent',
       grid: {
         top: 28,
@@ -71,8 +71,8 @@ export const TelemetryCircadianChart: React.FC<TelemetryCircadianChartProps> = (
         backgroundColor: theme.tooltipBg,
         borderColor: theme.tooltipBorder,
         textStyle: { color: theme.tooltipText, fontSize: 12 },
-        formatter: (params: any) => {
-          const item = Array.isArray(params) ? params[0] : params;
+        formatter: (params: unknown) => {
+          const item = (Array.isArray(params) ? params[0] : params) as { dataIndex: number; value: number; axisValue: string };
           const hourIndex = item.dataIndex;
           const count = item.value;
           const percent = ((count / totalSubmissions) * 100).toFixed(1);
@@ -154,7 +154,7 @@ export const TelemetryCircadianChart: React.FC<TelemetryCircadianChartProps> = (
                   xAxis: '22:00',
                   label: {
                     position: 'insideTopRight',
-                    color: '#c084fc',
+                    color: 'var(--accent-purple)',
                     fontSize: 10,
                   },
                 },

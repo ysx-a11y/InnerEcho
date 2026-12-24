@@ -43,6 +43,12 @@ export type {
   AccountLineageSummary,
   SystemHistoryPoint,
   SystemMetricsReport,
+  LlmLogScene,
+  LlmLogStatus,
+  LlmErrorCode,
+  AdminLlmCallLogContract,
+  AdminLlmLogSummaryContract,
+  AdminLlmLogListResponse,
 } from '../../shared/apiContracts';
 
 export interface PromptTemplate {
@@ -106,9 +112,9 @@ export interface AdminDossier {
   q_secretWords: string;
   q_secretRule: string;
   /** 完整诊断结果对象 */
-  diagnosticResult?: any;
+  diagnosticResult?: Record<string, unknown> | null;
   /** 完整答题及题库载荷对象 */
-  quizPayload?: any;
+  quizPayload?: Record<string, unknown> | null;
   resonanceLevel?: 'exact' | 'partial' | 'guarded' | 'custom' | null;
   resonanceText?: string | null;
   resonanceAt?: string | null;
@@ -158,6 +164,39 @@ export interface AdminOverview {
   }[];
   /** 卷宗/遥测中出现的题库 id → 名称（内置 + 用户自建），供管理端展示。 */
   bankNames: Record<string, string>;
+  /** 审讯室会话与消息用量聚合（不含对话正文）。 */
+  interrogationStats?: {
+    periodSessions: number;
+    totalSessions: number;
+    activeSessions: number;
+    exhaustedSessions: number;
+    summarizedSessions: number;
+    periodMessages: number;
+    totalMessages: number;
+    avgTurns: number;
+  };
+  /** 互动小游戏匿名事件聚合（来自 user_events）。 */
+  gameStats?: {
+    quickChoiceOpens: number;
+    quickChoiceCompletes: number;
+    totalQuickChoiceOpens: number;
+    totalQuickChoiceCompletes: number;
+    dailyDrawOpens: number;
+    dailyDrawDraws: number;
+    totalDailyDrawOpens: number;
+    totalDailyDrawDraws: number;
+  };
+  /** 全站子模块健康脉搏（回响 / 暗室信箱 / LLM 24h 调用）。 */
+  modulePulse?: {
+    echoesTotal: number;
+    echoesPending: number;
+    echoesResonances: number;
+    mailboxTotal: number;
+    mailboxPending: number;
+    llmCalls24h: number;
+    llmErrors24h: number;
+    llmAvgDurationMs24h: number;
+  };
 }
 
 export interface AdminTelemetry {
@@ -195,6 +234,19 @@ export interface DossierListParams {
   offset?: number;
 }
 
+export interface AdminTaskAttachment {
+  id?: string;
+  name?: string;
+  type?: string;
+  mimeType?: string;
+  size?: number;
+  url?: string;
+  dataUrl?: string;
+  durationSec?: number;
+  durationSeconds?: number;
+  [key: string]: unknown;
+}
+
 export interface AdminTaskSummary {
   id: string;
   userId: string;
@@ -206,7 +258,7 @@ export interface AdminTaskSummary {
   category: 'subconscious' | 'dream' | 'shadow' | 'persona';
   status: string;
   textContent: string | null;
-  attachments: any[];
+  attachments: AdminTaskAttachment[];
   acceptedAt: string;
   completedAt: string | null;
 }
@@ -251,8 +303,37 @@ export interface AdminBankSummary {
   updatedAt: string;
 }
 
+export interface AdminBankQuestionOption {
+  id: string;
+  text: string;
+  description?: string;
+  scores?: Record<string, number>;
+  tags?: string[];
+  [key: string]: unknown;
+}
+
+export interface AdminBankQuestion {
+  id: string;
+  bankId?: string;
+  title: string;
+  scenario?: string;
+  type: 'single_choice' | 'multiple_choice' | 'open_text' | 'media_upload';
+  isRequired?: boolean;
+  maxSelectCount?: number;
+  placeholder?: string;
+  sparks?: string[];
+  options?: AdminBankQuestionOption[];
+  mediaConfig?: {
+    allowedTypes?: string[];
+    maxSizeBytes?: number;
+    maxTotalSizeBytes?: number;
+    maxFileCount?: number;
+  };
+  [key: string]: unknown;
+}
+
 export interface AdminBankDetail extends AdminBankSummary {
-  questions: any[];
+  questions: AdminBankQuestion[];
   dimensions?: { key: string; name: string; description?: string }[];
 }
 
@@ -395,6 +476,22 @@ export interface AdminUserDetails {
   }[];
   /** 该用户卷宗引用的题库 id → 名称（内置 + 自建）。 */
   bankNames: Record<string, string>;
+  interrogationSessions?: {
+    id: string;
+    status: string;
+    turnCount: number;
+    hasSummary: boolean;
+    summaryGeneratedAt: string | null;
+    createdAt: string;
+  }[];
+  gameRecords?: {
+    id: string;
+    gameType: string;
+    avgElapsedMs: number;
+    rightCount: number;
+    verdict: string;
+    createdAt: string;
+  }[];
 }
 
 export interface AdminUserStats {
@@ -445,7 +542,89 @@ export interface AdminInterrogationSession {
   email: string | null;
   status: string;
   turnCount: number;
+  hasSummary?: boolean;
   summaryGeneratedAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AdminInterrogationMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: string;
+}
+
+export interface AdminInterrogationSessionDetail {
+  session: AdminInterrogationSession & { summary: string | null };
+  messages: AdminInterrogationMessage[];
+}
+
+export interface AdminGameChoiceEntry {
+  axis: string;
+  left: string;
+  right: string;
+  picked: string | null;
+  side: 'left' | 'right' | 'timeout';
+  elapsedMs: number;
+}
+
+export interface AdminGameRecordItem {
+  id: string;
+  gameType: 'quick_choice';
+  userId: string | null;
+  email: string | null;
+  deviceId: string;
+  avgElapsedMs: number;
+  rightCount: number;
+  verdict: string;
+  choices: AdminGameChoiceEntry[];
+  createdAt: string;
+}
+
+export interface AdminGamePairStat {
+  axis: string;
+  left: string;
+  right: string;
+  leftCount: number;
+  rightCount: number;
+  timeoutCount: number;
+  avgElapsedMs: number;
+}
+
+export interface AdminGameRecordSummary {
+  totalRecords: number;
+  uniqueDevices: number;
+  avgElapsedMs: number;
+  pairStats: AdminGamePairStat[];
+}
+
+export type HoneypotBanScope = 'active' | 'permanent' | 'temp' | 'all';
+
+export interface AdminHoneypotBanItem {
+  ipKey: string;
+  ipAddress: string;
+  bannedUntil: number | null;
+  bannedAt: string;
+  updatedAt: string;
+  reason: string;
+  triggerPath: string;
+  userAgent: string;
+  triggerCount: number;
+  permanent: boolean;
+  active: boolean;
+}
+
+export interface AdminHoneypotBanSummary {
+  activeTotal: number;
+  permanentTotal: number;
+  tempTotal: number;
+  expiredTotal: number;
+}
+
+export interface AdminHoneypotBanListResponse {
+  success: boolean;
+  items: AdminHoneypotBanItem[];
+  total: number;
+  summary: AdminHoneypotBanSummary;
 }

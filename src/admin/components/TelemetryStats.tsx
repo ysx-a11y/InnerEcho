@@ -16,6 +16,7 @@ import { cn } from '../lib/utils';
 interface TelemetryStatsProps {
   range: AdminTimeRange;
   customDate: string;
+  onRangeChange?: (range: AdminTimeRange) => void;
   refreshTrigger: number;
 }
 
@@ -31,6 +32,7 @@ const TIME_RANGES: { key: AdminTimeRange; label: string }[] = [
 export const TelemetryStats: React.FC<TelemetryStatsProps> = ({
   range,
   customDate,
+  onRangeChange,
   refreshTrigger,
 }) => {
   const [currentRange, setCurrentRange] = useState<AdminTimeRange>(range);
@@ -75,7 +77,10 @@ export const TelemetryStats: React.FC<TelemetryStatsProps> = ({
 
   const handleSelectRange = (r: AdminTimeRange) => {
     setCurrentRange(r);
-    void load(r);
+    onRangeChange?.(r);
+    if (r === currentRange) {
+      void load(r);
+    }
   };
 
   if (loading && !telemetry) {
@@ -106,52 +111,29 @@ export const TelemetryStats: React.FC<TelemetryStatsProps> = ({
   const bankNames = telemetry?.bankNames ?? {};
 
   return (
-    <div className="flex flex-col gap-2.5 w-full max-w-7xl mx-auto">
-      {/* 顶部控制与时段切换栏 */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 py-2 rounded-xl border border-border/80 bg-card/90 backdrop-blur-md shadow-xs">
-        <div className="flex items-center gap-2">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500" />
-          </span>
-          <span className="font-bold text-xs tracking-tight text-foreground flex items-center gap-1.5">
-            <span>行为洞察与作答遥测流</span>
-            <Badge variant="outline" className="text-[9px] font-mono px-1 py-0 h-4 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/30">
-              BEHAVIOR PULSE
-            </Badge>
-          </span>
-          <span className="text-muted-foreground/40 hidden sm:inline">|</span>
-          <span className="text-[11px] text-muted-foreground hidden sm:inline font-mono">
-            单题停留犹豫指数 · 选项反复摇摆 · 24小时心流光谱
+    <div className="flex flex-col gap-3 w-full">
+      {/* 顶部紧凑时段切换栏（刷新统一走顶栏，与概览大盘联动） */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2 min-w-0">
+          <Activity className="size-4 text-primary shrink-0" />
+          <span className="font-semibold text-sm text-foreground">行为洞察与作答遥测</span>
+          <span className="text-xs text-muted-foreground hidden md:inline truncate">
+            停留犹豫 · 选项摇摆 · 24 小时心流分布
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          {/* 6大时段快速切换：今日，昨日，本周，本月，本季度，本年 */}
-          <div className="flex items-center gap-1 bg-muted/60 p-0.5 rounded-lg border border-border/60">
-            {TIME_RANGES.map((t) => (
-              <Button
-                key={t.key}
-                variant={currentRange === t.key ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => handleSelectRange(t.key)}
-                className="h-7 text-xs px-2.5 transition-all cursor-pointer"
-              >
-                {t.label}
-              </Button>
-            ))}
-          </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void load()}
-            disabled={loading}
-            className="h-7 text-xs px-2.5 gap-1.5 cursor-pointer"
-          >
-            <RefreshCw className={cn('size-3', loading && 'animate-spin')} />
-            <span>同步遥测</span>
-          </Button>
+        <div className="flex items-center gap-1 bg-muted/60 p-0.5 rounded-lg border border-border/60 overflow-x-auto max-w-full">
+          {TIME_RANGES.map((t) => (
+            <Button
+              key={t.key}
+              variant={currentRange === t.key ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => handleSelectRange(t.key)}
+              className="h-7 text-xs px-2.5 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              {t.label}
+            </Button>
+          ))}
         </div>
       </div>
 

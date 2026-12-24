@@ -1,14 +1,14 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  Users,
-  Search,
+  ArrowDown,
+  ArrowUp,
   ChevronLeft,
   ChevronRight,
-  Smartphone,
-  Clock,
-  Trash2,
-  Eye,
+  ChevronsLeft,
+  ChevronsRight,
   Loader2,
+  Search,
+  X,
 } from 'lucide-react';
 import { usersApi, adminApi, formatTime } from '../adminApi';
 import type {
@@ -17,17 +17,17 @@ import type {
   AdminUserStats,
   AdminUserListParams,
   AdminDossier,
+  AccountLineageSummary,
 } from '../adminTypes';
-import { UserStatsHeader } from './users/UserStatsHeader';
+import { UserStatsHeader, type UserFilterTab } from './users/UserStatsHeader';
 import { UserProfileModal } from './UserProfileModal';
 import { DossierDetailModal } from './DossierDetailModal';
+import { PageHeader } from './layout/PagePrimitives';
 import { AdminImageLightbox } from './ui/AdminImageLightbox';
 import { adminNotify } from './ui/adminNotify';
 import { DictBadge } from './ui/DictBadge';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { Badge } from './ui/badge';
 import {
   Select,
   SelectContent,
@@ -51,32 +51,45 @@ import {
   DialogHeader,
   DialogTitle,
 } from './ui/dialog';
+import { cn, getPageNumbers } from '../lib/utils';
 
 interface UserWorkbenchProps {
   refreshTrigger?: number;
+  onNavigateToLlmLogs?: () => void;
 }
 
-export function UserWorkbench({ refreshTrigger }: UserWorkbenchProps = {}): React.ReactElement {
+const DEPTH_LABELS: Record<string, string> = {
+  deep: '深度回响',
+  medium: '中度剖析',
+  shallow: '浅度探索',
+};
+
+type UserSortField =
+  | 'createdAt'
+  | 'lastLoginAt'
+  | 'dossierCount'
+  | 'userBankCount'
+  | 'taskCount'
+  | 'echoCount';
+
+export function UserWorkbench({ refreshTrigger, onNavigateToLlmLogs }: UserWorkbenchProps = {}): React.ReactElement {
   const [users, setUsers] = useState<AdminUserSummary[]>([]);
   const [stats, setStats] = useState<AdminUserStats | null>(null);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Image Zoom Lightbox
   const [zoomedImg, setZoomedImg] = useState<string | null>(null);
-
-  // Nested Dossier Detail Modal
   const [selectedDossier, setSelectedDossier] = useState<AdminDossier | null>(null);
   const [reanalyzingId, setReanalyzingId] = useState<string | null>(null);
 
   // Filters & Pagination
-  const [activeTab, setActiveTab] = useState<'all' | 'with_dossier' | 'without_dossier' | 'deleted'>('all');
+  const [activeTab, setActiveTab] = useState<UserFilterTab>('all');
   const [search, setSearch] = useState('');
-  const [sortField, setSortField] = useState<'createdAt' | 'lastLoginAt' | 'dossierCount' | 'userBankCount' | 'taskCount' | 'echoCount'>('createdAt');
+  const [sortField, setSortField] = useState<UserSortField>('createdAt');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [page, setPage] = useState(1);
-  const pageSize = 20;
+  const [pageSize, setPageSize] = useState(20);
 
   // Selected User Modal
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
@@ -112,9 +125,7 @@ export function UserWorkbench({ refreshTrigger }: UserWorkbenchProps = {}): Reac
       const res = await usersApi.listUsers(params);
       setUsers(res.items);
       setTotal(res.total);
-      if (res.stats) {
-        setStats(res.stats);
-      }
+      if (res.stats) setStats(res.stats);
     } catch (err) {
       const msg = err instanceof Error ? err.message : '拉取用户列表失败';
       setError(msg);
@@ -122,7 +133,7 @@ export function UserWorkbench({ refreshTrigger }: UserWorkbenchProps = {}): Reac
     } finally {
       setLoading(false);
     }
-  }, [search, sortField, sortOrder, page, activeTab]);
+  }, [search, sortField, sortOrder, page, pageSize, activeTab]);
 
   useEffect(() => {
     void fetchUsers();
@@ -140,6 +151,10 @@ export function UserWorkbench({ refreshTrigger }: UserWorkbenchProps = {}): Reac
     } finally {
       setDetailsLoading(false);
     }
+  };
+
+  const handleLineageUpdated = (updated: AccountLineageSummary) => {
+    setUserDetails((prev) => (prev ? { ...prev, lineage: updated } : null));
   };
 
   const handleDeleteUser = async () => {
@@ -166,11 +181,21 @@ export function UserWorkbench({ refreshTrigger }: UserWorkbenchProps = {}): Reac
     }
   };
 
-  const totalPages = Math.ceil(total / pageSize);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const pageNumbers = getPageNumbers(page, totalPages);
 
   return (
-    <div className="flex flex-col gap-2.5 w-full">
-      {/* 1. 顶部紧凑控制与统计栏 */}
+    <div className="flex flex-col gap-4 w-full">
+      <PageHeader
+        title="用户与世系"
+        description="全站注册账号、测评转化进展与跨世代血缘风控"
+        meta={
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+            {total} 人
+          </span>
+        }
+      />
+
       <UserStatsHeader
         stats={stats}
         activeTab={activeTab}
@@ -178,267 +203,324 @@ export function UserWorkbench({ refreshTrigger }: UserWorkbenchProps = {}): Reac
           setActiveTab(tab);
           setPage(1);
         }}
-        onRefresh={() => {
-          void fetchUsers();
-        }}
-        loading={loading}
       />
 
-      {/* 2. 搜索与排序工具栏 */}
-      <Card className="shadow-xs border-border/80">
-        <CardContent className="p-2.5 sm:p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="relative w-72 max-w-full">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
-              <Input
-                type="text"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="搜索邮箱 / 昵称 / 职业 / ID"
-                className="pl-8 h-8 text-xs"
-              />
-            </div>
+      {/* 搜索与排序栏 */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="relative w-72 max-w-full">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+          <Input
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="搜索邮箱、昵称、职业或 ID..."
+            className="pl-8 pr-7 h-8 text-xs bg-background"
+          />
+          {search && (
+            <button
+              type="button"
+              aria-label="清空搜索"
+              onClick={() => {
+                setSearch('');
+                setPage(1);
+              }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="size-3" />
+            </button>
+          )}
+        </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-muted-foreground font-medium">排序维度:</span>
-              <Select
-                value={sortField}
-                onValueChange={(val) => {
-                  setSortField(val as any);
-                  setPage(1);
-                }}
-              >
-                <SelectTrigger size="sm" className="h-8 w-auto min-w-[130px] px-2.5 text-xs whitespace-nowrap bg-background">
-                  <SelectValue placeholder="排序维度" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="createdAt">注册时间</SelectItem>
-                  <SelectItem value="lastLoginAt">最后活跃时间</SelectItem>
-                  <SelectItem value="dossierCount">卷宗生成数</SelectItem>
-                  <SelectItem value="userBankCount">自建题库数</SelectItem>
-                  <SelectItem value="taskCount">认领任务数</SelectItem>
-                  <SelectItem value="echoCount">投掷回响数</SelectItem>
-                </SelectContent>
-              </Select>
+        <div className="flex items-center gap-1.5 text-xs">
+          <Select
+            value={sortField}
+            onValueChange={(val) => {
+              setSortField(val as UserSortField);
+              setPage(1);
+            }}
+          >
+            <SelectTrigger size="sm" className="h-8 w-auto min-w-[126px] px-2.5 text-xs whitespace-nowrap bg-background">
+              <SelectValue placeholder="排序维度" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="createdAt" className="text-xs">注册时间</SelectItem>
+              <SelectItem value="lastLoginAt" className="text-xs">最后活跃</SelectItem>
+              <SelectItem value="dossierCount" className="text-xs">卷宗数量</SelectItem>
+              <SelectItem value="userBankCount" className="text-xs">自建题库</SelectItem>
+              <SelectItem value="taskCount" className="text-xs">接取任务</SelectItem>
+              <SelectItem value="echoCount" className="text-xs">投掷回响</SelectItem>
+            </SelectContent>
+          </Select>
 
-              <Select
-                value={sortOrder}
-                onValueChange={(val) => {
-                  setSortOrder(val as any);
-                  setPage(1);
-                }}
-              >
-                <SelectTrigger size="sm" className="h-8 w-auto min-w-[100px] px-2.5 text-xs whitespace-nowrap bg-background">
-                  <SelectValue placeholder="顺序" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="desc">降序 ↓</SelectItem>
-                  <SelectItem value="asc">升序 ↑</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setSortOrder((o) => (o === 'desc' ? 'asc' : 'desc'));
+              setPage(1);
+            }}
+            className="h-8 px-2.5 text-xs gap-1"
+            title={sortOrder === 'desc' ? '当前降序，点击切为升序' : '当前升序，点击切为降序'}
+          >
+            {sortOrder === 'desc' ? (
+              <ArrowDown className="size-3.5" />
+            ) : (
+              <ArrowUp className="size-3.5" />
+            )}
+            <span>{sortOrder === 'desc' ? '降序' : '升序'}</span>
+          </Button>
+        </div>
+      </div>
 
-      {/* 3. 用户列表表格 */}
-      <Card className="shadow-xs border-border/80 overflow-hidden">
-        <CardHeader className="px-3.5 py-2.5 border-b border-border/80 flex flex-row items-center justify-between">
-          <div className="flex items-center gap-2">
-            <CardTitle className="text-xs sm:text-sm font-semibold">用户与世系名录</CardTitle>
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0 font-normal">
-              共 {total} 名用户
-            </Badge>
-          </div>
-          <span className="text-[11px] text-muted-foreground hidden sm:inline">全站注册画像与跨设备世系</span>
-        </CardHeader>
-        <CardContent className="p-0">
-          {loading && users.length === 0 ? (
-            <div className="h-44 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin text-primary" />
-              正在拉取用户画像...
-            </div>
-          ) : error ? (
-            <div className="h-44 flex items-center justify-center text-sm text-destructive">
-              {error}
-            </div>
-          ) : users.length === 0 ? (
-            <div className="h-44 flex items-center justify-center text-sm text-muted-foreground">
-              暂无符合条件的用户
-            </div>
-          ) : (
-            <div className="rounded-lg border border-border/60 overflow-hidden">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>注册账号 / 邮箱</TableHead>
-                    <TableHead>基础档案（第一章）</TableHead>
-                    <TableHead>卷宗测评进展</TableHead>
-                    <TableHead>绑定设备</TableHead>
-                    <TableHead>多维贡献</TableHead>
-                    <TableHead className="text-right">操作</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {users.map((u) => {
-                    const hasDossier = u.dossierCount > 0;
-                    const isDeleted = Boolean(u.deletedAt);
-                    const hasBasic = Boolean(u.latestNickname || u.latestOccupation);
+      {/* 单层极简数据表 */}
+      <div className="rounded-lg border border-border/70 bg-card/40 overflow-hidden">
+        <Table>
+          <TableHeader className="bg-muted/25">
+            <TableRow className="hover:bg-transparent text-[11px]">
+              <TableHead className="h-9">账号 / 世系</TableHead>
+              <TableHead className="h-9">基础档案</TableHead>
+              <TableHead className="h-9 w-36">测评卷宗</TableHead>
+              <TableHead className="h-9 w-24">设备</TableHead>
+              <TableHead className="h-9 w-48">多维贡献</TableHead>
+              <TableHead className="h-9 w-36 text-right">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading && users.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="h-44 text-center text-xs text-muted-foreground">
+                  <div className="flex items-center justify-center gap-2">
+                    <Loader2 className="size-4 animate-spin text-primary" />
+                    <span>正在拉取用户列表...</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : error ? (
+              <TableRow>
+                <TableCell colSpan={6} className="h-44 text-center text-xs text-destructive">
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <span>{error}</span>
+                    <Button variant="outline" size="sm" onClick={() => void fetchUsers()} className="h-7 text-xs">
+                      重试
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : users.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="h-44 text-center text-xs text-muted-foreground">
+                  暂无符合条件的用户
+                </TableCell>
+              </TableRow>
+            ) : (
+              users.map((u) => {
+                const hasDossier = u.dossierCount > 0;
+                const isDeleted = Boolean(u.deletedAt);
+                const hasBasic = Boolean(u.latestNickname || u.latestOccupation);
 
-                    return (
-                      <TableRow key={u.id}>
-                        {/* Email / ID */}
-                        <TableCell>
-                          <div className="flex flex-col gap-0.5">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-semibold text-foreground text-xs">{u.email}</span>
-                              <DictBadge
-                                dictCode="user_account_status"
-                                value={u.accountStatus || (isDeleted ? 'deleted' : 'active')}
-                                size="xs"
-                              />
-                            </div>
-                            <span className="text-[11px] text-muted-foreground">
-                              第 {u.generation} 代 · {formatTime(u.createdAt).slice(0, 10)}
+                return (
+                  <TableRow
+                    key={u.id}
+                    onClick={() => void handleOpenDetails(u.id)}
+                    className="cursor-pointer hover:bg-muted/40"
+                  >
+                    <TableCell className="py-2.5">
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="font-medium text-xs text-foreground truncate">
+                            {u.email}
+                          </span>
+                          <DictBadge
+                            dictCode="user_account_status"
+                            value={u.accountStatus || (isDeleted ? 'deleted' : 'active')}
+                            size="xs"
+                          />
+                        </div>
+                        <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                          第 {u.generation} 代 · {formatTime(u.createdAt).slice(0, 10)}
+                        </span>
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="py-2.5">
+                      {hasBasic ? (
+                        <div className="flex flex-col gap-0.5 min-w-0">
+                          <div className="flex items-center gap-1.5 text-xs min-w-0">
+                            <span className="font-medium text-foreground truncate">
+                              {u.latestNickname || '神秘访客'}
                             </span>
-                          </div>
-                        </TableCell>
-
-                        {/* Basic Info */}
-                        <TableCell>
-                          {hasBasic ? (
-                            <div className="flex flex-col gap-0.5">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-medium text-foreground text-xs">
-                                  {u.latestNickname || '神秘访客'}
-                                </span>
-                                {u.latestOccupation && (
-                                  <Badge variant="secondary" className="text-[10px] px-1 py-0 font-normal">
-                                    {u.latestOccupation}
-                                  </Badge>
-                                )}
-                              </div>
-                              {u.latestPersonaTrait && (
-                                <span className="text-[11px] text-muted-foreground">
-                                  人前: {u.latestPersonaTrait}
-                                </span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">未填基础信息</span>
-                          )}
-                        </TableCell>
-
-                        {/* Dossiers */}
-                        <TableCell>
-                          {hasDossier ? (
-                            <div className="flex flex-col gap-0.5">
-                              <span className="font-medium text-foreground text-xs">
-                                已测算 {u.dossierCount} 份卷宗
+                            {u.latestOccupation && (
+                              <span className="text-[11px] text-muted-foreground truncate">
+                                · {u.latestOccupation}
                               </span>
-                              {u.latestDepthRating && (
-                                <span className="text-[11px] text-muted-foreground">
-                                  深度:{' '}
-                                  {u.latestDepthRating === 'deep'
-                                    ? '深度回响'
-                                    : u.latestDepthRating === 'medium'
-                                    ? '中度剖析'
-                                    : '浅度探索'}
-                                </span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-xs text-muted-foreground flex items-center gap-1">
-                              <Clock className="size-3" /> 尚未测评
-                            </span>
-                          )}
-                        </TableCell>
-
-                        {/* Devices */}
-                        <TableCell>
-                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <Smartphone className="size-3.5" />
-                            <span>{u.deviceCount} 台设备</span>
-                          </div>
-                        </TableCell>
-
-                        {/* Contributions */}
-                        <TableCell>
-                          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                            <span title="题库数">📚 {u.userBankCount}</span>
-                            <span title="任务数">🎯 {u.taskCount}</span>
-                            <span title="回响数">🕯️ {u.echoCount}</span>
-                          </div>
-                        </TableCell>
-
-                        {/* Actions */}
-                        <TableCell className="text-right">
-                          <div className="inline-flex items-center gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => void handleOpenDetails(u.id)}
-                              className="h-7 px-2 text-xs gap-1"
-                            >
-                              <Eye className="size-3.5" />
-                              <span>全维画像</span>
-                            </Button>
-                            {!isDeleted && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setDeleteConfirmUser(u)}
-                                className="h-7 px-2 text-xs text-destructive hover:text-destructive hover:bg-destructive/10 gap-1"
-                                aria-label="注销"
-                                title="注销"
-                              >
-                                <Trash2 className="size-3.5" />
-                                <span>注销</span>
-                              </Button>
                             )}
                           </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
+                          {u.latestPersonaTrait && (
+                            <span className="text-[11px] text-muted-foreground truncate max-w-[220px]">
+                              {u.latestPersonaTrait}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">未填基础档案</span>
+                      )}
+                    </TableCell>
 
-          {/* Pagination */}
-          {total > pageSize && (
-            <div className="flex items-center justify-between mt-4 text-xs text-muted-foreground">
-              <div>
-                共 {total} 位用户 · 第 {page} / {totalPages} 页
-              </div>
-              <div className="flex items-center gap-1">
+                    <TableCell className="py-2.5">
+                      {hasDossier ? (
+                        <div className="flex flex-col gap-0.5">
+                          <span className="font-mono text-xs font-medium tabular-nums text-foreground">
+                            {u.dossierCount} 份
+                          </span>
+                          {u.latestDepthRating && (
+                            <span className="text-[11px] text-muted-foreground">
+                              {DEPTH_LABELS[u.latestDepthRating] || u.latestDepthRating}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">尚未测评</span>
+                      )}
+                    </TableCell>
+
+                    <TableCell className="py-2.5 font-mono text-xs tabular-nums text-muted-foreground">
+                      {u.deviceCount} 台
+                    </TableCell>
+
+                    <TableCell className="py-2.5">
+                      <div className="flex items-center gap-2 text-[11px] text-muted-foreground font-mono tabular-nums whitespace-nowrap">
+                        <span>题库 <strong className="text-foreground font-medium">{u.userBankCount}</strong></span>
+                        <span className="text-border">|</span>
+                        <span>任务 <strong className="text-foreground font-medium">{u.taskCount}</strong></span>
+                        <span className="text-border">|</span>
+                        <span>回响 <strong className="text-foreground font-medium">{u.echoCount}</strong></span>
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
+                      <div className="inline-flex items-center gap-0.5">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => void handleOpenDetails(u.id)}
+                          className="h-7 px-2 text-xs text-foreground"
+                        >
+                          全维画像
+                        </Button>
+                        {!isDeleted && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setDeleteConfirmUser(u)}
+                            className="h-7 px-2 text-xs text-destructive hover:text-destructive hover:bg-destructive/10"
+                            aria-label="注销"
+                            title="注销"
+                          >
+                            注销
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+
+        {/* 统一极简分页器 */}
+        {total > 0 && (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3 py-2 border-t border-border/60 bg-background/70 text-xs text-muted-foreground">
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+              <span className="font-medium text-foreground whitespace-nowrap tabular-nums">
+                共 {total} 名用户
+              </span>
+              <Select
+                value={`${pageSize}`}
+                onValueChange={(val) => {
+                  setPageSize(Number(val));
+                  setPage(1);
+                }}
+              >
+                <SelectTrigger className="h-8 w-auto min-w-[96px] px-2.5 text-xs whitespace-nowrap bg-background">
+                  <SelectValue placeholder={`${pageSize} 条/页`} />
+                </SelectTrigger>
+                <SelectContent side="top">
+                  {[10, 20, 30, 50, 100].map((size) => (
+                    <SelectItem key={size} value={`${size}`} className="text-xs">
+                      {size} 条/页
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-center space-x-2 sm:space-x-4">
+              <span className="text-xs font-medium text-muted-foreground whitespace-nowrap tabular-nums">
+                第 {page} 页 / 共 {totalPages} 页
+              </span>
+              <div className="flex items-center space-x-1">
                 <Button
                   variant="outline"
-                  size="sm"
+                  className="size-8 p-0"
+                  onClick={() => setPage(1)}
                   disabled={page <= 1}
+                  aria-label="首页"
+                >
+                  <ChevronsLeft className="size-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  className="size-8 p-0"
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="h-8 px-2.5"
+                  disabled={page <= 1}
+                  aria-label="上一页"
                 >
                   <ChevronLeft className="size-4" />
                 </Button>
+
+                {pageNumbers.map((pageNumber, idx) => (
+                  <React.Fragment key={`${pageNumber}-${idx}`}>
+                    {pageNumber === '...' ? (
+                      <span className="px-1 text-xs text-muted-foreground">...</span>
+                    ) : (
+                      <Button
+                        variant={page === pageNumber ? 'default' : 'outline'}
+                        className="h-8 min-w-8 px-2 text-xs tabular-nums"
+                        onClick={() => setPage(Number(pageNumber))}
+                      >
+                        {pageNumber}
+                      </Button>
+                    )}
+                  </React.Fragment>
+                ))}
+
                 <Button
                   variant="outline"
-                  size="sm"
-                  disabled={page >= totalPages}
+                  className="size-8 p-0"
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="h-8 px-2.5"
+                  disabled={page >= totalPages}
+                  aria-label="下一页"
                 >
                   <ChevronRight className="size-4" />
                 </Button>
+                <Button
+                  variant="outline"
+                  className="size-8 p-0"
+                  onClick={() => setPage(totalPages)}
+                  disabled={page >= totalPages}
+                  aria-label="末页"
+                >
+                  <ChevronsRight className="size-4" />
+                </Button>
               </div>
             </div>
-          )}
-        </CardContent>
-      </Card>
+          </div>
+        )}
+      </div>
 
       {/* Selected User Profile Modal */}
       {selectedUserId && (
@@ -452,6 +534,7 @@ export function UserWorkbench({ refreshTrigger }: UserWorkbenchProps = {}): Reac
           }}
           onZoomImage={(url) => setZoomedImg(url)}
           onOpenDossier={handleOpenDossier}
+          onLineageUpdated={handleLineageUpdated}
         />
       )}
 
@@ -484,6 +567,7 @@ export function UserWorkbench({ refreshTrigger }: UserWorkbenchProps = {}): Reac
             void fetchUsers();
           }}
           onZoomImage={(url) => setZoomedImg(url)}
+          onOpenLlmLogs={onNavigateToLlmLogs}
         />
       )}
 
@@ -497,8 +581,8 @@ export function UserWorkbench({ refreshTrigger }: UserWorkbenchProps = {}): Reac
         open={Boolean(deleteConfirmUser)}
         onOpenChange={(open) => !open && setDeleteConfirmUser(null)}
       >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
+        <DialogContent layer="critical" className="sm:max-w-md">
+          <DialogHeader className="pe-8">
             <DialogTitle>注销用户确认</DialogTitle>
             <DialogDescription>
               确定注销用户 <strong>{deleteConfirmUser?.email}</strong> 吗？

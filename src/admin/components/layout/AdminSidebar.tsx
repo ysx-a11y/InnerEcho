@@ -18,6 +18,7 @@ import {
   Layers,
   ChevronRight,
   ChevronsUpDown,
+  Terminal,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Avatar, AvatarFallback } from '../ui/avatar';
@@ -58,12 +59,14 @@ export type TabType =
   | 'dicts'
   | 'tasks'
   | 'security'
+  | 'llm_logs'
   | 'interrogation';
 
 interface NavItem {
   id: TabType;
   label: string;
   badge?: number | string;
+  badgeTone?: 'default' | 'danger';
   icon: React.ComponentType<{ className?: string }>;
 }
 
@@ -76,14 +79,14 @@ interface AdminSidebarProps {
   activeTab: TabType;
   onSelectTab: (tab: TabType) => void;
   onLogout: () => void;
-  pendingCounts?: { banks: number; echoes: number; mailbox: number };
+  pendingCounts?: { banks: number; echoes: number; mailbox: number; llmErrors24h?: number };
 }
 
 export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   activeTab,
   onSelectTab,
   onLogout,
-  pendingCounts = { banks: 0, echoes: 0, mailbox: 0 },
+  pendingCounts = { banks: 0, echoes: 0, mailbox: 0, llmErrors24h: 0 },
 }) => {
   const { setOpenMobile, isMobile } = useSidebar();
   const { variant, collapsible, dir } = useTheme();
@@ -133,6 +136,16 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     {
       title: '系统与安全',
       items: [
+        {
+          id: 'llm_logs',
+          label: 'LLM 调用日志',
+          icon: Terminal,
+          badge:
+            (pendingCounts.llmErrors24h ?? 0) > 0
+              ? pendingCounts.llmErrors24h
+              : undefined,
+          badgeTone: 'danger',
+        },
         { id: 'dicts', label: '字典与状态机', icon: Sliders },
         { id: 'security', label: '安全审计链', icon: ShieldAlert },
       ],
@@ -153,10 +166,15 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       side={dir === 'rtl' ? 'right' : 'left'}
     >
       {/* Workspace Header */}
-      <SidebarHeader className="border-b border-border/40 p-2">
+      <SidebarHeader className="border-b border-border/40 p-1.5">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" className="hover:bg-accent cursor-pointer">
+            <SidebarMenuButton
+              size="lg"
+              tooltip="返回概览大盘"
+              onClick={() => handleSelect('dashboard')}
+              className="hover:bg-accent cursor-pointer"
+            >
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold shadow-xs">
                 IE
               </div>
@@ -174,13 +192,13 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       </SidebarHeader>
 
       {/* Navigation Content */}
-      <SidebarContent>
+      <SidebarContent className="gap-0.5 py-1">
         {navGroups.map((group) => (
-          <SidebarGroup key={group.title}>
-            <SidebarGroupLabel className="text-xs font-medium text-muted-foreground">
+          <SidebarGroup key={group.title} className="px-2 py-1">
+            <SidebarGroupLabel className="h-6 px-2 text-[11px] font-medium text-muted-foreground">
               {group.title}
             </SidebarGroupLabel>
-            <SidebarMenu>
+            <SidebarMenu className="gap-0.5">
               {group.items.map((item) => {
                 const isActive = activeTab === item.id;
                 const IconComponent = item.icon;
@@ -191,7 +209,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                       tooltip={item.label}
                       onClick={() => handleSelect(item.id)}
                       className={cn(
-                        'cursor-pointer transition-colors',
+                        'h-7.5 text-[13px] cursor-pointer transition-colors',
                         isActive
                           ? 'bg-accent text-accent-foreground font-medium'
                           : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
@@ -200,12 +218,18 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                       <IconComponent className="size-4 shrink-0" />
                       <span className="truncate">{item.label}</span>
                       {item.badge !== undefined && (
-                        <Badge
-                          variant="secondary"
-                          className="ms-auto rounded-full px-1.5 py-0 text-[10px] font-semibold"
-                        >
-                          {item.badge}
-                        </Badge>
+                        <>
+                          <Badge
+                            variant={item.badgeTone === 'danger' ? 'destructive' : 'secondary'}
+                            className="ms-auto rounded-full px-1.5 py-0 text-[10px] font-semibold font-mono tabular-nums group-data-[collapsible=icon]:hidden"
+                          >
+                            {item.badge}
+                          </Badge>
+                          <span
+                            aria-hidden="true"
+                            className="hidden group-data-[collapsible=icon]:block absolute top-1.5 end-1.5 size-1.5 rounded-full bg-rose-500"
+                          />
+                        </>
                       )}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -217,7 +241,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       </SidebarContent>
 
       {/* Footer User Info */}
-      <SidebarFooter className="border-t border-border/40 p-2">
+      <SidebarFooter className="border-t border-border/40 p-1.5">
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu modal={false}>
@@ -228,13 +252,13 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 >
                   <Avatar className="h-8 w-8 rounded-lg">
                     <AvatarFallback className="rounded-lg bg-primary/10 text-primary text-xs font-semibold">
-                      主管
+                      管
                     </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-start text-sm leading-tight">
-                    <span className="truncate font-medium">系统主管</span>
+                    <span className="truncate font-medium">管理员</span>
                     <span className="truncate text-xs text-muted-foreground">
-                      admin@innerecho.internal
+                      控制台会话
                     </span>
                   </div>
                   <ChevronsUpDown className="ms-auto size-4" />
@@ -250,13 +274,13 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   <div className="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
                     <Avatar className="h-8 w-8 rounded-lg">
                       <AvatarFallback className="rounded-lg bg-primary/10 text-primary text-xs font-semibold">
-                        主管
+                        管
                       </AvatarFallback>
                     </Avatar>
                     <div className="grid flex-1 text-start text-sm leading-tight">
-                      <span className="truncate font-semibold">系统主管</span>
+                      <span className="truncate font-semibold">管理员</span>
                       <span className="truncate text-xs text-muted-foreground">
-                        安全管控层级：L4 最高权限
+                        已通过令牌鉴权
                       </span>
                     </div>
                   </div>

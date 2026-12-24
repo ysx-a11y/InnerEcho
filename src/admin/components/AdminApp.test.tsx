@@ -21,7 +21,8 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 describe('AdminApp render test', () => {
-  it('renders logged in view without throwing error', () => {
+  it('renders logged in view defaulting to dashboard without throwing error', () => {
+    window.location.hash = '';
     sessionStorage.setItem('innerecho_admin_token', 'test-token');
     const { container } = render(
       <ThemeProvider>
@@ -30,6 +31,19 @@ describe('AdminApp render test', () => {
     );
     expect(container).toBeDefined();
     expect(container.querySelector('[data-slot="sidebar-wrapper"]')).not.toBeNull();
+    expect(screen.getByRole('banner').textContent).toContain('概览大盘');
+  });
+
+  it('reads initial tab from URL hash', () => {
+    window.location.hash = '#/dossiers';
+    sessionStorage.setItem('innerecho_admin_token', 'test-token');
+    render(
+      <ThemeProvider>
+        <AdminApp />
+      </ThemeProvider>
+    );
+    expect(screen.getByRole('banner').textContent).toContain('卷宗档案库');
+    window.location.hash = '';
   });
 
   it('opens Chinese Theme Settings drawer (ConfigDrawer) and updates theme/layout preferences', () => {

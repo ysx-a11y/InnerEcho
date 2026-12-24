@@ -18,6 +18,12 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+  html.dark {
+    color-scheme: dark;
+  }
+  html.light {
+    color-scheme: light;
+  }
   body {
     @apply min-h-svh w-full bg-background text-foreground;
     font-family: var(--app-font-sans);
@@ -27,6 +33,10 @@
   samp,
   pre {
     font-family: var(--app-font-mono);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
   button:not(:disabled),

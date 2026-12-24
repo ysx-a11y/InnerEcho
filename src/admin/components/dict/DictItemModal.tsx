@@ -160,7 +160,7 @@ export const DictItemModal: React.FC<DictItemModalProps> = ({
             </div>
           </div>
           <div className="space-y-1">
-            <label className="font-semibold text-foreground">业务说明与备注 (remark)</label>
+            <label className="font-semibold text-foreground">业务说明与备注</label>
             <Textarea
               rows={2}
               value={itemEditing.remark}

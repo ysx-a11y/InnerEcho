@@ -440,7 +440,7 @@ export const ConfigDrawer: React.FC = () => {
         side={dir === 'rtl' ? 'left' : 'right'}
         className="flex flex-col sm:max-w-sm"
       >
-        <SheetHeader className="pb-0 text-start">
+        <SheetHeader className="pb-0 pe-12 text-start">
           <SheetTitle className="text-lg font-bold tracking-tight">
             主题设置
           </SheetTitle>
@@ -477,7 +477,7 @@ export const ConfigDrawer: React.FC = () => {
               showReset={colorScheme !== 'slate'}
               onReset={() => setColorScheme('slate')}
             />
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {colorSchemeOptions.map((item) => {
                 const isSelected = colorScheme === item.value;
                 return (
@@ -488,19 +488,19 @@ export const ConfigDrawer: React.FC = () => {
                     aria-checked={isSelected}
                     onClick={() => setColorScheme(item.value)}
                     className={cn(
-                      'flex flex-col items-center gap-1.5 rounded-md border py-2 px-1 transition-all cursor-pointer outline-none',
+                      'flex items-center gap-2 rounded-md border py-2 px-2.5 transition-all cursor-pointer outline-none',
                       isSelected
                         ? 'border-foreground ring-1 ring-foreground bg-accent/40'
                         : 'border-border/80 bg-card hover:border-foreground/40'
                     )}
                   >
                     <span
-                      className="flex size-5 items-center justify-center rounded-full shadow-xs border border-white/20"
+                      className="flex size-4 shrink-0 items-center justify-center rounded-full shadow-xs border border-white/20"
                       style={{ backgroundColor: item.swatch }}
                     >
-                      {isSelected && <Check className="size-3 text-white stroke-[3]" />}
+                      {isSelected && <Check className="size-2.5 text-white stroke-[3]" />}
                     </span>
-                    <span className="text-[10px] font-medium text-foreground whitespace-nowrap">
+                    <span className="text-[11px] font-medium text-foreground truncate">
                       {item.label}
                     </span>
                   </button>
@@ -612,7 +612,7 @@ export const ConfigDrawer: React.FC = () => {
               showReset={dir !== 'ltr'}
               onReset={() => setDir('ltr')}
             />
-            <div className="grid grid-cols-3 gap-3.5">
+            <div className="grid grid-cols-2 gap-3.5">
               {dirOptions.map((item) => (
                 <RadioCardItem
                   key={item.value}

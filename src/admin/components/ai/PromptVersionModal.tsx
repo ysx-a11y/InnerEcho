@@ -91,7 +91,7 @@ export const PromptVersionModal: React.FC<PromptVersionModalProps> = ({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-foreground">业务说明 (Remark)</label>
+            <label className="text-xs font-medium text-foreground">业务说明</label>
             <Input
               placeholder="如：2026Q4 审讯室语料迭代"
               value={remark}
@@ -101,7 +101,7 @@ export const PromptVersionModal: React.FC<PromptVersionModalProps> = ({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-foreground">管理留痕批注 (Admin Notes)</label>
+            <label className="text-xs font-medium text-foreground">管理留痕批注</label>
             <Input
               placeholder="内部运营留痕信息"
               value={adminNotes}

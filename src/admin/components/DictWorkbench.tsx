@@ -332,9 +332,9 @@ export const DictWorkbench: React.FC = () => {
   const currentType = types.find((t) => t.code === selectedTypeCode);
 
   return (
-    <div className="flex flex-col md:flex-row gap-3 w-full h-[calc(100vh-80px)] min-h-[580px] overflow-hidden">
+    <div className="flex flex-col md:flex-row gap-3 w-full md:h-full md:min-h-0">
       {/* ================= 左侧：标准字典类型列表 (Master) ================= */}
-      <Card className="w-full md:w-72 lg:w-80 shrink-0 border-border/80 shadow-xs flex flex-col h-full overflow-hidden">
+      <Card className="w-full md:w-72 lg:w-80 shrink-0 border-border/80 shadow-xs flex flex-col max-h-[260px] md:max-h-none md:h-full overflow-hidden">
         {/* 左侧头部：标题、新增按钮、检索框 */}
         <div className="p-3 border-b border-border/80 flex flex-col gap-2.5 bg-muted/20">
           <div className="flex items-center justify-between">
@@ -429,7 +429,7 @@ export const DictWorkbench: React.FC = () => {
       </Card>
 
       {/* ================= 右侧：标准字典数据与流转规则 (Detail) ================= */}
-      <Card className="flex-1 border-border/80 shadow-xs flex flex-col h-full overflow-hidden">
+      <Card className="flex-1 min-w-0 min-h-[420px] md:min-h-0 border-border/80 shadow-xs flex flex-col md:h-full overflow-hidden">
         {/* 右侧顶部工作台工具栏 */}
         <div className="p-3 sm:p-3.5 border-b border-border/80 flex flex-wrap items-center justify-between gap-2.5 bg-card">
           <div className="space-y-0.5 min-w-0">
@@ -588,16 +588,15 @@ export const DictWorkbench: React.FC = () => {
               </span>
             </div>
 
-            {/* 表格容器 */}
-            <div className="flex-1 overflow-y-auto">
-              {filteredItems.length === 0 ? (
-                <div className="py-20 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
-                  <Layers className="size-6 text-muted-foreground/30" />
-                  <span>暂无符合条件的字典项</span>
-                </div>
-              ) : (
-                <Table>
-                  <TableHeader className="sticky top-0 bg-background/95 backdrop-blur-xs z-10">
+            {/* 表格容器：让 sticky 表头与横向/纵向滚动共享同一个滚动容器 */}
+            {filteredItems.length === 0 ? (
+              <div className="flex-1 py-20 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
+                <Layers className="size-6 text-muted-foreground/30" />
+                <span>暂无符合条件的字典项</span>
+              </div>
+            ) : (
+              <Table wrapperClassName="flex-1 min-h-0 overflow-auto">
+                <TableHeader className="sticky top-0 bg-background/95 backdrop-blur-xs z-10">
                     <TableRow className="text-xs">
                       <TableHead className="w-16 text-center">字典排序</TableHead>
                       <TableHead className="w-40">字典标签</TableHead>
@@ -695,29 +694,27 @@ export const DictWorkbench: React.FC = () => {
                   </TableBody>
                 </Table>
               )}
-            </div>
           </div>
         )}
 
         {/* Tab 2: 状态机流转规则矩阵 (标准表格展示) */}
         {activeTab === 'transitions' && (
-          <div className="flex-1 overflow-y-auto">
-            {transitions.length === 0 ? (
-              <div className="py-20 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
-                <GitFork className="size-6 text-muted-foreground/30" />
-                <span>当前字典尚未定义状态流转规则</span>
-                <span className="text-[11px] text-muted-foreground/60">可点击右上角「新增流转规则」设定允许的状态迁移矩阵</span>
-              </div>
-            ) : (
-              <Table>
-                <TableHeader className="sticky top-0 bg-background/95 backdrop-blur-xs z-10">
+          transitions.length === 0 ? (
+            <div className="flex-1 py-20 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
+              <GitFork className="size-6 text-muted-foreground/30" />
+              <span>当前字典尚未定义状态流转规则</span>
+              <span className="text-[11px] text-muted-foreground/60">可点击右上角「新增流转规则」设定允许的状态迁移矩阵</span>
+            </div>
+          ) : (
+            <Table wrapperClassName="flex-1 min-h-0 overflow-auto">
+              <TableHeader className="sticky top-0 bg-background/95 backdrop-blur-xs z-10">
                   <TableRow className="text-xs">
-                    <TableHead className="w-36">起始状态 (From)</TableHead>
+                    <TableHead className="w-36">起始状态</TableHead>
                     <TableHead className="w-12 text-center">→</TableHead>
-                    <TableHead className="w-36">目标状态 (To)</TableHead>
-                    <TableHead className="w-40">触发动作 (actionName)</TableHead>
+                    <TableHead className="w-36">目标状态</TableHead>
+                    <TableHead className="w-40">触发动作</TableHead>
                     <TableHead className="w-28">所需权限角色</TableHead>
-                    <TableHead>说明约束 (remark)</TableHead>
+                    <TableHead>说明约束</TableHead>
                     <TableHead className="w-20 text-right">操作</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -759,8 +756,7 @@ export const DictWorkbench: React.FC = () => {
                   ))}
                 </TableBody>
               </Table>
-            )}
-          </div>
+          )
         )}
       </Card>
 

@@ -3,7 +3,6 @@ import {
   Mail,
   Send,
   Trash2,
-  RefreshCw,
   Sparkles,
   HeartHandshake,
   MessageCircle,
@@ -17,8 +16,10 @@ import {
   Phone,
   CornerDownLeft,
   RotateCcw,
+  ChevronLeft,
 } from 'lucide-react';
 import { mailboxApi, formatTime, type AdminMailboxMessage } from '../adminApi';
+import { PageHeader } from './layout/PagePrimitives';
 import { AdminConfirmDialog } from './ui/AdminConfirmDialog';
 import { adminNotify } from './ui/adminNotify';
 import { Button } from './ui/button';
@@ -99,6 +100,7 @@ export const WhisperMailboxWorkbench: React.FC<WhisperMailboxWorkbenchProps> = (
   const [markingId, setMarkingId] = useState<string | null>(null);
   const [batchMarking, setBatchMarking] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AdminMailboxMessage | null>(null);
+  const [mobileShowChat, setMobileShowChat] = useState(false);
 
   const replyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
@@ -301,6 +303,7 @@ export const WhisperMailboxWorkbench: React.FC<WhisperMailboxWorkbenchProps> = (
 
   const handleSelectVisitor = (senderKey: string) => {
     setSelectedSenderKey(senderKey);
+    setMobileShowChat(true);
     const conv = visitorConversations.find((c) => c.senderKey === senderKey);
     if (conv) {
       const sortedDesc = [...conv.items].sort(
@@ -401,82 +404,73 @@ export const WhisperMailboxWorkbench: React.FC<WhisperMailboxWorkbenchProps> = (
   };
 
   return (
-    <div className="flex flex-col gap-3 w-full h-[calc(100vh-92px)] min-h-[600px]">
-      {/* 顶部紧凑控制栏 */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary border border-primary/20">
-            <Mail className="size-3.5" />
-          </div>
-          <h1 className="text-sm font-bold tracking-tight text-foreground flex items-center gap-2">
-            <span>暗室私密信箱</span>
-            <Badge variant="outline" className="text-[11px] font-normal px-1.5 py-0">
-              {visitorConversations.length} 位访客 · 共 {statusCounts.all} 封
+    <div className="flex flex-col gap-3 w-full md:h-full md:min-h-0">
+      {/* 统一 PageHeader（移除与顶栏重复的刷新按钮） */}
+      <PageHeader
+        title="暗室信箱"
+        description="访客匿名密信会话、已读状态与回音回复"
+        meta={
+          <div className="flex items-center gap-1.5">
+            <Badge variant="outline" className="text-[10px] font-mono font-normal px-1.5 py-0 h-5 tabular-nums">
+              {visitorConversations.length} 位访客 · {statusCounts.all} 封
             </Badge>
             {statusCounts.pending > 0 && (
-              <Badge variant="destructive" className="text-[11px] px-1.5 py-0">
+              <Badge variant="destructive" className="text-[10px] font-mono px-1.5 py-0 h-5 tabular-nums">
                 {statusCounts.pending} 未读
               </Badge>
             )}
-          </h1>
-
-          {statusCounts.pending > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={batchMarking}
-              onClick={() => void handleMarkBatchRead(undefined, '已将全部未读密信标记为已读')}
-              className="h-7 text-xs gap-1.5 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 cursor-pointer"
+          </div>
+        }
+        actions={
+          <>
+            {statusCounts.pending > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={batchMarking}
+                onClick={() => void handleMarkBatchRead(undefined, '已将全部未读密信标记为已读')}
+                className="h-8 text-xs gap-1.5 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 cursor-pointer"
+              >
+                {batchMarking ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <CheckCheck className="size-3.5" />
+                )}
+                <span>全部已读</span>
+              </Button>
+            )}
+            <Tabs
+              value={status}
+              onValueChange={(val) => setStatus(val as MailboxFilterStatus)}
             >
-              {batchMarking ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <CheckCheck className="size-3.5" />
-              )}
-              <span>全部标为已读</span>
-            </Button>
-          )}
-        </div>
+              <TabsList className="h-8 p-0.5">
+                <TabsTrigger value="all" className="text-xs px-2.5 py-1">
+                  全部 ({statusCounts.all})
+                </TabsTrigger>
+                <TabsTrigger value="pending" className="text-xs px-2.5 py-1">
+                  未读 ({statusCounts.pending})
+                </TabsTrigger>
+                <TabsTrigger value="read" className="text-xs px-2.5 py-1">
+                  已读 ({statusCounts.read})
+                </TabsTrigger>
+                <TabsTrigger value="replied" className="text-xs px-2.5 py-1">
+                  已回复 ({statusCounts.replied})
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </>
+        }
+      />
 
-        {/* 顶部状态过滤（带实时准确计数）与刷新 */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Tabs
-            value={status}
-            onValueChange={(val) => setStatus(val as MailboxFilterStatus)}
-          >
-            <TabsList className="h-8 p-0.5">
-              <TabsTrigger value="all" className="text-xs px-2.5 py-1">
-                全部 ({statusCounts.all})
-              </TabsTrigger>
-              <TabsTrigger value="pending" className="text-xs px-2.5 py-1">
-                未读 ({statusCounts.pending})
-              </TabsTrigger>
-              <TabsTrigger value="read" className="text-xs px-2.5 py-1">
-                已读 ({statusCounts.read})
-              </TabsTrigger>
-              <TabsTrigger value="replied" className="text-xs px-2.5 py-1">
-                已回复 ({statusCounts.replied})
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void loadData()}
-            disabled={loading}
-            className="h-8 text-xs gap-1.5 cursor-pointer"
-          >
-            <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
-            <span>刷新</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* 主体 IM 聊天双栏窗口 */}
-      <div className="flex-1 rounded-xl border border-border/80 bg-card overflow-hidden flex flex-col md:flex-row shadow-xs min-h-0">
+      {/* 主体 IM 聊天双栏窗口：窄屏按列表 / 聊天切换，桌面端双栏撑满视口 */}
+      <div className="flex-1 rounded-xl border border-border/80 bg-card overflow-hidden flex flex-col md:flex-row shadow-xs min-h-[520px] md:min-h-0">
         {/* ================= 左栏：紧凑型访客会话列表（按最新时间排序，点击进入具体对话） ================= */}
-        <div className="w-full md:w-[300px] lg:w-[320px] border-r border-border/80 flex flex-col bg-background/40 shrink-0 min-h-0">
+        <div
+          className={cn(
+            'w-full md:w-[300px] lg:w-[320px] md:border-r border-border/80 flex-col bg-background/40 shrink-0 min-h-0',
+            mobileShowChat ? 'hidden md:flex' : 'flex flex-1 md:flex-none'
+          )}
+        >
           {/* 搜索与分类筛选 */}
           <div className="p-2.5 border-b border-border/80 flex flex-col gap-2 bg-card">
             <div className="relative w-full">
@@ -622,12 +616,26 @@ export const WhisperMailboxWorkbench: React.FC<WhisperMailboxWorkbenchProps> = (
         </div>
 
         {/* ================= 右栏：统一 IM 聊天对话窗口（左访客气泡 / 右主理人气泡） ================= */}
-        <div className="flex-1 flex flex-col bg-background overflow-hidden min-h-0">
+        <div
+          className={cn(
+            'flex-1 flex-col bg-background overflow-hidden min-h-0',
+            mobileShowChat ? 'flex' : 'hidden md:flex'
+          )}
+        >
           {activeConversation && selectedMessage ? (
             <div className="flex-1 flex flex-col h-full overflow-hidden min-h-0">
               {/* 聊天窗口顶部栏 */}
-              <div className="px-4 py-2.5 border-b border-border/80 flex flex-wrap items-center justify-between gap-3 bg-card/60 shrink-0">
-                <div className="flex items-center gap-2.5 min-w-0">
+              <div className="px-3 sm:px-4 py-2.5 border-b border-border/80 flex flex-wrap items-center justify-between gap-2.5 bg-card/60 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-7 md:hidden shrink-0"
+                    aria-label="返回会话列表"
+                    onClick={() => setMobileShowChat(false)}
+                  >
+                    <ChevronLeft className="size-4" />
+                  </Button>
                   <Avatar className="size-8 rounded-full border border-border shrink-0">
                     <AvatarFallback className="text-xs font-bold uppercase bg-primary/10 text-primary">
                       {activeConversation.nickname.slice(0, 1)}

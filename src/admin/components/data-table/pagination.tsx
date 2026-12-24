@@ -19,12 +19,14 @@ import {
 interface DataTablePaginationProps<TData> {
   table: Table<TData>;
   totalCount?: number;
+  unitLabel?: string;
   className?: string;
 }
 
 export function DataTablePagination<TData>({
   table,
   totalCount,
+  unitLabel = '份卷宗',
   className,
 }: DataTablePaginationProps<TData>) {
   const currentPage = table.getState().pagination.pageIndex + 1;
@@ -42,7 +44,7 @@ export function DataTablePagination<TData>({
     >
       <div className="flex items-center gap-3 text-xs text-muted-foreground w-full sm:w-auto justify-between sm:justify-start">
         <div className="whitespace-nowrap font-medium text-foreground">
-          共 {totalRowCount} 份卷宗
+          共 {totalRowCount} {unitLabel}
           {selectedRowCount > 0 && (
             <span className="text-primary ml-1.5">(已选 {selectedRowCount} 条)</span>
           )}

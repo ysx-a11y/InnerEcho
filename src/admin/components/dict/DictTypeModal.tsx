@@ -75,7 +75,7 @@ export const DictTypeModal: React.FC<DictTypeModalProps> = ({
             />
           </div>
           <div className="space-y-1">
-            <label className="font-semibold text-foreground">系统备注 (remark)</label>
+            <label className="font-semibold text-foreground">系统备注</label>
             <Input
               placeholder="内部维护提示或约束"
               value={typeEditing.remark}

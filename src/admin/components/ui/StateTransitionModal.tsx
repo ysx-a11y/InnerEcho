@@ -103,7 +103,7 @@ export const StateTransitionModal: React.FC<StateTransitionModalProps> = ({
           {/* 批注 textarea */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-foreground">
-              管理员审核批注 (admin_notes)
+              管理员审核批注
             </label>
             <span className="text-[11px] text-muted-foreground">
               记录本次人工审核原因、风控结论或整改意见（仅后台内部可见）
@@ -120,7 +120,7 @@ export const StateTransitionModal: React.FC<StateTransitionModalProps> = ({
           {/* 业务备注 input */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-foreground">
-              业务备注 (remark)
+              业务备注
             </label>
             <span className="text-[11px] text-muted-foreground">
               系统或对外业务说明（可选）

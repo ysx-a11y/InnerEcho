@@ -13,28 +13,30 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import {
+  ChevronLeft,
+  ChevronRight,
   Download,
-  Eye,
-  FileSpreadsheet,
-  Layers,
+  Maximize2,
   MoreHorizontal,
-  RefreshCw,
   RotateCcw,
+  Search,
   Trash2,
-  UserCheck,
+  User,
+  X,
 } from 'lucide-react';
 import { adminApi, formatDuration, formatTime } from '../adminApi';
 import type { AdminDossier } from '../adminTypes';
 import { getQuestionnaireName } from '../adminUtils';
+import { DossierAuditView } from './dossier/DossierAuditView';
 import { DossierDetailModal } from './DossierDetailModal';
 import { RespondentProfileModal } from './RespondentProfileModal';
 import { groupDossiersByUser, type UserGroupData } from './dossier/dossierGroupUtils';
 import { AdminImageLightbox } from './ui/AdminImageLightbox';
 import { adminNotify } from './ui/adminNotify';
-import { Avatar, AvatarFallback } from './ui/avatar';
-import { Badge } from './ui/badge';
+import { PageHeader } from './layout/PagePrimitives';
 import { Button } from './ui/button';
 import { Checkbox } from './ui/checkbox';
+import { Input } from './ui/input';
 import {
   Dialog,
   DialogContent,
@@ -70,11 +72,19 @@ export type { UserGroupData };
 interface DossierListProps {
   refreshTrigger?: number;
   onNavigateToUsers?: () => void;
+  onNavigateToLlmLogs?: () => void;
+}
+
+/** 防止 Excel 公式注入（以 = + - @ 开头的字段前置单引号）并转义双引号。 */
+function escapeCsvCell(value: unknown): string {
+  const raw = String(value ?? '');
+  const guarded = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${guarded.replace(/"/g, '""')}"`;
 }
 
 export const DossierList: React.FC<DossierListProps> = ({
   refreshTrigger,
-  onNavigateToUsers,
+  onNavigateToLlmLogs,
 }) => {
   const [dossiers, setDossiers] = useState<AdminDossier[]>([]);
   const [bankNames, setBankNames] = useState<Record<string, string>>({});
@@ -92,8 +102,13 @@ export const DossierList: React.FC<DossierListProps> = ({
   const [globalFilter, setGlobalFilter] = useState('');
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 20 });
 
-  // Modals & Details
+  // Master-Detail 连审状态 + 快速弹窗速览入口
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedDossier, setSelectedDossier] = useState<AdminDossier | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [queueOpen, setQueueOpen] = useState(true);
+  const [quickModalDossier, setQuickModalDossier] = useState<AdminDossier | null>(null);
+
   const [selectedUserGroup, setSelectedUserGroup] = useState<UserGroupData | null>(null);
   const [reanalyzingId, setReanalyzingId] = useState<string | null>(null);
   const [zoomedImg, setZoomedImg] = useState<string | null>(null);
@@ -103,7 +118,6 @@ export const DossierList: React.FC<DossierListProps> = ({
   const [batchDeleteOpen, setBatchDeleteOpen] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
-  // 数据拉取核心函数（真实服务端分页与排序检索）
   const load = useCallback(async (isManual = false) => {
     setLoading(true);
     try {
@@ -113,7 +127,6 @@ export const DossierList: React.FC<DossierListProps> = ({
           ? sortItem.id
           : 'submitTime';
       const order = sortItem?.desc === false ? 'asc' : 'desc';
-
       const credFilter = columnFilters.find((f) => f.id === 'credibilityLevel')?.value as string[] | undefined;
 
       const res = await adminApi.listDossiers({
@@ -128,12 +141,9 @@ export const DossierList: React.FC<DossierListProps> = ({
       setTotal(res.total);
       setDeviceUserMap(res.deviceUserMap ?? {});
       if (res.bankNames) setBankNames(res.bankNames);
-      if (isManual) {
-        adminNotify.success('卷宗档案列表已刷新');
-      }
+      if (isManual) adminNotify.success('卷宗列表已刷新');
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '加载失败';
-      adminNotify.error(msg, '数据拉取错误');
+      adminNotify.error(err instanceof Error ? err.message : '加载失败', '数据拉取错误');
     } finally {
       setLoading(false);
     }
@@ -143,28 +153,98 @@ export const DossierList: React.FC<DossierListProps> = ({
     void load();
   }, [load, refreshTrigger]);
 
-  const openDossierDetail = async (id: string) => {
+  const openDossierDetail = useCallback(async (id: string) => {
+    setSelectedId(id);
+    setDetailLoading(true);
     try {
       const res = await adminApi.getDossier(id);
       setSelectedDossier(res.dossier);
     } catch (err) {
       adminNotify.error(err instanceof Error ? err.message : '加载卷宗详情失败');
+    } finally {
+      setDetailLoading(false);
     }
-  };
+  }, []);
+
+  const openQuickModal = useCallback(async (id: string) => {
+    try {
+      const res = await adminApi.getDossier(id);
+      setQuickModalDossier(res.dossier);
+    } catch (err) {
+      adminNotify.error(err instanceof Error ? err.message : '加载卷宗详情失败');
+    }
+  }, []);
+
+  const exitReviewMode = useCallback(() => {
+    setSelectedId(null);
+    setSelectedDossier(null);
+  }, []);
+
+  const currentIndex = useMemo(
+    () => (selectedId ? dossiers.findIndex((d) => d.id === selectedId) : -1),
+    [dossiers, selectedId]
+  );
+  const hasPrev = currentIndex > 0;
+  const hasNext = currentIndex >= 0 && currentIndex < dossiers.length - 1;
+
+  const goPrev = useCallback(() => {
+    if (hasPrev) void openDossierDetail(dossiers[currentIndex - 1].id);
+  }, [hasPrev, dossiers, currentIndex, openDossierDetail]);
+
+  const goNext = useCallback(() => {
+    if (hasNext) void openDossierDetail(dossiers[currentIndex + 1].id);
+  }, [hasNext, dossiers, currentIndex, openDossierDetail]);
+
+  // 连审模式快捷键：J/↓ 下一份、K/↑ 上一份、Esc 返回全宽列表
+  useEffect(() => {
+    if (!selectedId) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (singleDeleteId || batchDeleteOpen || zoomedImg || selectedUserGroup || quickModalDossier) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || target?.isContentEditable) return;
+
+      if (e.key === 'j' || e.key === 'ArrowDown') {
+        if (hasNext) {
+          e.preventDefault();
+          goNext();
+        }
+      } else if (e.key === 'k' || e.key === 'ArrowUp') {
+        if (hasPrev) {
+          e.preventDefault();
+          goPrev();
+        }
+      } else if (e.key === 'Escape') {
+        exitReviewMode();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedId, singleDeleteId, batchDeleteOpen, zoomedImg, selectedUserGroup, quickModalDossier, hasNext, hasPrev, goNext, goPrev, exitReviewMode]);
 
   const openUserProfile = (dossier: AdminDossier) => {
     const groups = groupDossiersByUser([dossier], deviceUserMap);
-    if (groups.length > 0) {
-      setSelectedUserGroup(groups[0]);
-    }
+    if (groups.length > 0) setSelectedUserGroup(groups[0]);
   };
 
   const handleReanalyze = async (id: string) => {
     setReanalyzingId(id);
     try {
-      await adminApi.reanalyze(id);
+      const res = await adminApi.reanalyze(id);
+      if (selectedId === id) {
+        const refreshed = await adminApi.getDossier(id);
+        setSelectedDossier(refreshed.dossier);
+      }
+      if (quickModalDossier?.id === id) {
+        const refreshed = await adminApi.getDossier(id);
+        setQuickModalDossier(refreshed.dossier);
+      }
       await load();
-      adminNotify.success('LLM 深度心理重新评估完成');
+      if (res.isFallback) {
+        adminNotify.info('已触发兜底结果，建议前往 LLM 调用日志排查原因');
+      } else {
+        adminNotify.success('LLM 重新评估完成');
+      }
     } catch (err) {
       adminNotify.error(err instanceof Error ? err.message : '重新评估失败');
     } finally {
@@ -176,12 +256,24 @@ export const DossierList: React.FC<DossierListProps> = ({
     if (!singleDeleteId) return;
     setDeleteLoading(true);
     try {
+      const deletingIdx = dossiers.findIndex((d) => d.id === singleDeleteId);
       await adminApi.deleteDossier(singleDeleteId);
       adminNotify.success('已物理删除该测评卷宗');
-      setDossiers((prev) => prev.filter((d) => d.id !== singleDeleteId));
+      const nextList = dossiers.filter((d) => d.id !== singleDeleteId);
+      setDossiers(nextList);
       setTotal((prev) => Math.max(0, prev - 1));
       setSingleDeleteId(null);
-      if (selectedDossier?.id === singleDeleteId) setSelectedDossier(null);
+      if (quickModalDossier?.id === singleDeleteId) {
+        setQuickModalDossier(null);
+      }
+      if (selectedId === singleDeleteId) {
+        const neighbor = nextList[deletingIdx] || nextList[deletingIdx - 1];
+        if (neighbor) {
+          void openDossierDetail(neighbor.id);
+        } else {
+          exitReviewMode();
+        }
+      }
     } catch (err) {
       adminNotify.error(err instanceof Error ? err.message : '删除失败');
     } finally {
@@ -235,9 +327,7 @@ export const DossierList: React.FC<DossierListProps> = ({
 
       const csvContent = [
         headers.join(','),
-        ...rows.map((row) =>
-          row.map((val) => `"${String(val).replace(/"/g, '""')}"`).join(',')
-        ),
+        ...rows.map((row) => row.map(escapeCsvCell).join(',')),
       ].join('\n');
 
       const blob = new Blob(['\uFEFF' + csvContent], {
@@ -246,83 +336,63 @@ export const DossierList: React.FC<DossierListProps> = ({
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `镜界自白_测评卷宗库_${new Date()
-        .toISOString()
-        .slice(0, 10)}.csv`;
+      link.download = `镜界自白_测评卷宗库_当前页_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      adminNotify.success(`已成功导出 ${dossiers.length} 份卷宗数据`);
+      adminNotify.success(`已导出当前页 ${dossiers.length} 份卷宗`);
     } catch (err) {
       adminNotify.error(err instanceof Error ? err.message : '导出 CSV 失败');
     }
   };
 
-  // TanStack Columns Definition
   const columns = useMemo<ColumnDef<AdminDossier>[]>(() => {
     return [
       {
-        accessorKey: 'id',
-        header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="卷宗号" />
+        id: 'select',
+        header: ({ table: t }) => (
+          <Checkbox
+            checked={
+              t.getIsAllPageRowsSelected() ||
+              (t.getIsSomePageRowsSelected() && 'indeterminate')
+            }
+            onCheckedChange={(value) => t.toggleAllPageRowsSelected(!!value)}
+            aria-label="全选当前页"
+            onClick={(e) => e.stopPropagation()}
+          />
         ),
-        cell: ({ row }) => {
-          const id = row.original.id;
-          return (
-            <button
-              onClick={() => void openDossierDetail(id)}
-              className="font-mono text-xs text-muted-foreground hover:text-primary hover:underline transition-colors cursor-pointer"
-            >
-              #{id.slice(-8)}
-            </button>
-          );
-        },
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="选择此卷宗"
+            onClick={(e) => e.stopPropagation()}
+          />
+        ),
+        enableSorting: false,
+        enableHiding: false,
       },
       {
         id: 'nickname',
         accessorFn: (row: AdminDossier) => `${row.nickname || ''} ${row.deviceId || ''}`,
-        header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="用户身份 / 社交画像" />
-        ),
+        header: ({ column }) => <DataTableColumnHeader column={column} title="作答者" />,
         cell: ({ row }) => {
           const d = row.original;
           const isRegistered = Boolean(d.userId);
-          const initial = d.nickname ? d.nickname.slice(0, 1) : '匿';
-
           return (
-            <div className="flex items-center gap-2">
-              <Avatar className="h-6 w-6 rounded-md border border-border/60 shrink-0">
-                <AvatarFallback className="rounded-md text-[10px] font-semibold bg-muted/80 text-foreground/85">
-                  {initial}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col min-w-0 leading-tight">
-                <div className="flex items-center gap-1.5">
-                  <span
-                    onClick={() => void openDossierDetail(d.id)}
-                    className="font-medium text-xs truncate hover:text-primary cursor-pointer"
-                  >
-                    {d.nickname || '匿名访客'}
-                  </span>
-                  <Badge
-                    variant="outline"
-                    className={cn(
-                      'text-[9px] px-1.5 py-0 h-4 rounded-xs font-medium shrink-0',
-                      isRegistered
-                        ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/30'
-                        : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30'
-                    )}
-                  >
-                    {isRegistered ? '注册用户' : '访客'}
-                  </Badge>
-                </div>
-                {d.deviceId && (
-                  <span className="font-mono text-[10px] text-muted-foreground/70 truncate max-w-[120px]">
-                    {d.deviceId}
-                  </span>
-                )}
+            <div className="flex flex-col min-w-0 leading-tight gap-0.5">
+              <div className="flex items-center gap-1.5">
+                <span className="font-medium text-xs text-foreground truncate">
+                  {d.nickname || '匿名访客'}
+                </span>
+                <span className="text-[10px] text-muted-foreground shrink-0">
+                  {isRegistered ? '注册' : '访客'}
+                </span>
               </div>
+              <span className="font-mono text-[10px] text-muted-foreground/80 truncate max-w-[160px]">
+                #{d.id.slice(-8)}{d.deviceId ? ` · ${d.deviceId.slice(0, 10)}` : ''}
+              </span>
             </div>
           );
         },
@@ -330,21 +400,17 @@ export const DossierList: React.FC<DossierListProps> = ({
       {
         id: 'occupation',
         accessorFn: (row: AdminDossier) => `${row.occupation || ''} ${row.personaTrait || ''}`,
-        header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="真实社会职业 · 表里人设" />
-        ),
+        header: ({ column }) => <DataTableColumnHeader column={column} title="职业 / 人前特质" />,
         cell: ({ row }) => {
           const d = row.original;
           return (
-            <div className="flex flex-col gap-0.5">
-              <div className="flex items-center gap-1.5">
-                <Badge variant="outline" className="text-xs font-normal">
-                  {d.occupation || '未填写社会职业'}
-                </Badge>
-              </div>
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <span className="text-xs text-foreground truncate max-w-[180px]">
+                {d.occupation || '未填职业'}
+              </span>
               {d.personaTrait && (
                 <span className="text-[11px] text-muted-foreground truncate max-w-[180px]">
-                  人前: {d.personaTrait}
+                  {d.personaTrait}
                 </span>
               )}
             </div>
@@ -354,13 +420,11 @@ export const DossierList: React.FC<DossierListProps> = ({
       {
         id: 'questionnaire',
         accessorFn: (row: AdminDossier) => getQuestionnaireName(row, bankNames),
-        header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="问卷卷宗" />
-        ),
+        header: ({ column }) => <DataTableColumnHeader column={column} title="题库卷宗" />,
         cell: ({ row }) => {
           const qName = getQuestionnaireName(row.original, bankNames);
           return (
-            <span className="text-sm font-medium text-foreground truncate max-w-[200px] block" title={qName}>
+            <span className="text-xs text-foreground truncate max-w-[220px] block" title={qName}>
               {qName}
             </span>
           );
@@ -374,21 +438,19 @@ export const DossierList: React.FC<DossierListProps> = ({
           if (score >= 80) return 'normal';
           return 'low';
         },
-        header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="可信度" />
-        ),
+        header: ({ column }) => <DataTableColumnHeader column={column} title="可信度" />,
         cell: ({ row }) => {
-          const score = row.original.credibilityScore ?? 95;
+          const score = row.original.credibilityScore ?? 0;
           const dotColor =
             score >= 90
               ? 'bg-emerald-500'
               : score >= 80
-              ? 'bg-amber-500'
-              : 'bg-destructive';
+                ? 'bg-amber-500'
+                : 'bg-destructive';
           return (
-            <div className="flex items-center gap-1.5 font-mono text-xs">
-              <span className={cn('h-1.5 w-1.5 rounded-full', dotColor)} />
-              <span className="font-medium">{score}分</span>
+            <div className="flex items-center gap-1.5 font-mono text-xs tabular-nums">
+              <span className={cn('size-1.5 rounded-full shrink-0', dotColor)} />
+              <span>{score}</span>
             </div>
           );
         },
@@ -397,71 +459,66 @@ export const DossierList: React.FC<DossierListProps> = ({
         },
       },
       {
-        accessorKey: 'submitTime',
-        header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="作答耗时 · 提交时间" />
+        accessorKey: 'durationSeconds',
+        header: ({ column }) => <DataTableColumnHeader column={column} title="耗时" />,
+        cell: ({ row }) => (
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+            {formatDuration(row.original.durationSeconds)}
+          </span>
         ),
-        cell: ({ row }) => {
-          const d = row.original;
-          return (
-            <div className="flex flex-col text-xs text-muted-foreground">
-              <span className="font-mono text-foreground font-medium">
-                {formatDuration(d.durationSeconds)}
-              </span>
-              <span className="text-[11px]">{formatTime(d.submitTime)}</span>
-            </div>
-          );
-        },
+      },
+      {
+        accessorKey: 'submitTime',
+        header: ({ column }) => <DataTableColumnHeader column={column} title="提交时间" />,
+        cell: ({ row }) => (
+          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+            {formatTime(row.original.submitTime)}
+          </span>
+        ),
       },
       {
         id: 'actions',
-        header: () => <span className="text-xs">操作</span>,
+        header: () => <span className="sr-only">操作</span>,
         cell: ({ row }) => {
           const d = row.original;
           return (
-            <div className="flex items-center gap-1 justify-end">
+            <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
               <Button
                 variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  void openDossierDetail(d.id);
-                }}
-                className="h-7 px-2 text-xs gap-1 hover:text-primary cursor-pointer text-muted-foreground hover:bg-primary/10"
-                title="直接查阅卷宗"
+                size="icon"
+                className="size-7 text-muted-foreground hover:text-foreground"
+                title="弹窗快速打开"
+                aria-label="弹窗快速打开"
+                onClick={() => void openQuickModal(d.id)}
               >
-                <Eye className="size-3.5" />
-                <span>查阅</span>
+                <Maximize2 className="size-3.5" />
               </Button>
               <DropdownMenu modal={false}>
-                <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="flex h-7 w-7 p-0 data-[state=open]:bg-muted cursor-pointer"
+                    size="icon"
+                    className="size-7 text-muted-foreground hover:text-foreground"
+                    aria-label="更多操作"
                   >
-                    <MoreHorizontal className="h-4 w-4" />
-                    <span className="sr-only">打开菜单</span>
+                    <MoreHorizontal className="size-4" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-40 text-xs">
-                  <DropdownMenuItem
-                    onClick={() => void openDossierDetail(d.id)}
-                    className="cursor-pointer"
-                  >
-                    <FileSpreadsheet className="mr-2 size-3.5 text-muted-foreground" />
-                    <span>查阅卷宗</span>
+                <DropdownMenuContent align="end" className="w-36 text-xs">
+                  <DropdownMenuItem onClick={() => void openDossierDetail(d.id)}>
+                    分栏连审
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => openUserProfile(d)}
-                    className="cursor-pointer"
-                  >
-                    <Layers className="mr-2 size-3.5 text-muted-foreground" />
-                    <span>用户画像</span>
+                  <DropdownMenuItem onClick={() => void openQuickModal(d.id)}>
+                    <Maximize2 className="mr-2 size-3.5 text-muted-foreground" />
+                    <span>弹窗快速打开</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => openUserProfile(d)}>
+                    <User className="mr-2 size-3.5 text-muted-foreground" />
+                    <span>作答者档案</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => void handleReanalyze(d.id)}
                     disabled={reanalyzingId === d.id}
-                    className="cursor-pointer"
                   >
                     <RotateCcw className={cn('mr-2 size-3.5 text-muted-foreground', reanalyzingId === d.id && 'animate-spin')} />
                     <span>重新评估</span>
@@ -470,7 +527,6 @@ export const DossierList: React.FC<DossierListProps> = ({
                   <DropdownMenuItem
                     variant="destructive"
                     onClick={() => setSingleDeleteId(d.id)}
-                    className="cursor-pointer"
                   >
                     <Trash2 className="mr-2 size-3.5" />
                     <span>删除卷宗</span>
@@ -482,7 +538,7 @@ export const DossierList: React.FC<DossierListProps> = ({
         },
       },
     ];
-  }, [bankNames, deviceUserMap, reanalyzingId]);
+  }, [bankNames, deviceUserMap, reanalyzingId, openDossierDetail, openQuickModal]);
 
   const table = useReactTable({
     data: dossiers,
@@ -523,226 +579,348 @@ export const DossierList: React.FC<DossierListProps> = ({
   });
 
   const selectedCount = Object.keys(rowSelection).filter((k) => rowSelection[k]).length;
+  const totalPages = Math.max(1, Math.ceil(total / Math.max(1, pagination.pageSize)));
+  const isReviewMode = Boolean(selectedId);
 
   return (
-    <div className="flex flex-1 flex-col gap-3 sm:gap-4">
-      {/* 1. 紧凑操作栏 */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-base text-foreground">卷宗档案库</span>
-          <Badge variant="outline" className="text-xs">
-            共 {total} 份
-          </Badge>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {selectedCount > 0 && (
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => setBatchDeleteOpen(true)}
-              className="h-8 gap-1.5"
-            >
-              <Trash2 className="size-3.5" />
-              批量删除 ({selectedCount})
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportCSV}
-            className="h-8 gap-1.5"
-          >
-            <Download className="size-3.5" />
-            导出 CSV
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void load(true)}
-            disabled={loading}
-            className="h-8 gap-1.5"
-          >
-            <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
-            刷新
-          </Button>
-          {onNavigateToUsers && (
-            <Button
-              variant="default"
-              size="sm"
-              onClick={onNavigateToUsers}
-              className="h-8 gap-1.5"
-            >
-              <UserCheck className="size-3.5" />
-              用户画像中心
-            </Button>
-          )}
-        </div>
-      </div>
+    <div className="flex flex-1 flex-col min-h-0 h-full w-full">
+      {isReviewMode ? (
+        /* ==================== 模式 A：分栏连审工作台 ==================== */
+        <div className="flex flex-1 min-h-0 rounded-lg border border-border/70 bg-background overflow-hidden">
+          {/* 左侧紧凑卷宗队列（桌面端可一键收起/展开，窄屏隐藏） */}
+          {queueOpen && (
+          <aside className="hidden lg:flex w-64 xl:w-72 shrink-0 flex-col border-r border-border/70 bg-muted/10 min-h-0">
+            <div className="p-2.5 border-b border-border/60 space-y-2 shrink-0">
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <span className="text-xs font-semibold text-foreground">
+                  卷宗队列
+                </span>
+                <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                  {total} 份 · J/K 切换
+                </span>
+              </div>
+              <div className="relative">
+                <Search className="size-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <Input
+                  placeholder="搜索昵称、职业、设备..."
+                  value={globalFilter}
+                  onChange={(e) => {
+                    setGlobalFilter(e.target.value);
+                    setPagination((p) => ({ ...p, pageIndex: 0 }));
+                  }}
+                  className="h-7.5 pl-8 pr-7 text-xs bg-background"
+                />
+                {globalFilter && (
+                  <button
+                    type="button"
+                    aria-label="清空搜索"
+                    onClick={() => {
+                      setGlobalFilter('');
+                      setPagination((p) => ({ ...p, pageIndex: 0 }));
+                    }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    <X className="size-3" />
+                  </button>
+                )}
+              </div>
+            </div>
 
-      {/* 2. DataTable Toolbar (Search & Faceted Filters) */}
-      <DataTableToolbar
-        table={table}
-        searchPlaceholder="搜索称呼、职业、人设、设备ID..."
-        filters={[
-          {
-            columnId: 'credibilityLevel',
-            title: '可信度',
-            options: [
-              { label: '≥90分 高信', value: 'high' },
-              { label: '80-89分 基本可信', value: 'normal' },
-              { label: '<80分 存疑/乱填', value: 'low' },
-            ],
-          },
-        ]}
-      />
+            <div className="flex-1 overflow-y-auto divide-y divide-border/50">
+              {dossiers.map((d) => {
+                const active = d.id === selectedId;
+                const score = d.credibilityScore ?? 0;
+                const dotColor =
+                  score >= 90
+                    ? 'bg-emerald-500'
+                    : score >= 80
+                      ? 'bg-amber-500'
+                      : 'bg-destructive';
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => void openDossierDetail(d.id)}
+                    className={cn(
+                      'w-full px-3 py-2.5 text-start transition-colors flex flex-col gap-1 cursor-pointer border-l-2',
+                      active
+                        ? 'bg-accent/70 border-l-primary'
+                        : 'border-l-transparent hover:bg-muted/40'
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                      <span className="text-xs font-medium text-foreground truncate">
+                        {d.nickname || '匿名访客'}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-mono text-[10px] text-muted-foreground shrink-0 tabular-nums">
+                        <span className={cn('size-1.5 rounded-full', dotColor)} />
+                        {score}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground min-w-0">
+                      <span className="truncate">
+                        {d.occupation || '未填职业'}
+                        {d.personaTrait ? ` · ${d.personaTrait}` : ''}
+                      </span>
+                      <span className="font-mono text-[10px] shrink-0 tabular-nums">
+                        {formatDuration(d.durationSeconds)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground/80 min-w-0">
+                      <span className="truncate">{getQuestionnaireName(d, bankNames)}</span>
+                      <span className="font-mono shrink-0 tabular-nums">
+                        {formatTime(d.submitTime).slice(5, 16)}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
-      {/* 3. Table Container */}
-      <div className="overflow-hidden rounded-md border border-border/60 bg-card">
-        <Table className="min-w-full">
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className="hover:bg-transparent">
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead key={header.id} colSpan={header.colSpan}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                    </TableHead>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  onClick={() => void openDossierDetail(row.original.id)}
-                  className="h-9 border-b border-border/40 hover:bg-muted/30 transition-colors cursor-pointer"
+            <div className="px-3 py-2 border-t border-border/60 flex items-center justify-between text-[11px] text-muted-foreground shrink-0">
+              <span className="font-mono tabular-nums">
+                {pagination.pageIndex + 1} / {totalPages}
+              </span>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-6"
+                  disabled={pagination.pageIndex <= 0}
+                  onClick={() => setPagination((p) => ({ ...p, pageIndex: Math.max(0, p.pageIndex - 1) }))}
+                  aria-label="上一页"
                 >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="py-1 px-2.5">
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
+                  <ChevronLeft className="size-3.5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-6"
+                  disabled={pagination.pageIndex >= totalPages - 1}
+                  onClick={() => setPagination((p) => ({ ...p, pageIndex: p.pageIndex + 1 }))}
+                  aria-label="下一页"
+                >
+                  <ChevronRight className="size-3.5" />
+                </Button>
+              </div>
+            </div>
+          </aside>
+          )}
+
+          {/* 右侧全高卷宗审计视图 */}
+          <DossierAuditView
+            dossier={selectedDossier}
+            loading={detailLoading}
+            variant="pane"
+            onBack={exitReviewMode}
+            onPrev={goPrev}
+            onNext={goNext}
+            hasPrev={hasPrev}
+            hasNext={hasNext}
+            queueOpen={queueOpen}
+            onToggleQueue={() => setQueueOpen((v) => !v)}
+            onOpenModal={() => selectedDossier && setQuickModalDossier(selectedDossier)}
+            queuePositionLabel={
+              currentIndex >= 0 ? `${currentIndex + 1} / ${dossiers.length}` : undefined
+            }
+            onUpdateParams={async (id, patch) => {
+              await adminApi.updateDossier(id, patch);
+              setSelectedDossier((prev) => (prev ? { ...prev, ...patch } : null));
+              setQuickModalDossier((prev) => (prev && prev.id === id ? { ...prev, ...patch } : prev));
+              setDossiers((prev) =>
+                prev.map((d) => (d.id === id ? { ...d, ...patch } : d))
+              );
+            }}
+            onReanalyze={handleReanalyze}
+            onDelete={(id) => setSingleDeleteId(id)}
+            reanalyzingId={reanalyzingId}
+            onZoomImage={(url) => setZoomedImg(url)}
+            onOpenLlmLogs={onNavigateToLlmLogs}
+          />
+        </div>
+      ) : (
+        /* ==================== 模式 B：全宽列表态 ==================== */
+        <div className="flex flex-1 flex-col gap-3 min-h-0">
+          <PageHeader
+            title="卷宗档案库"
+            description="点击任意一行进入分栏连审模式（支持 J / K 切换与 Esc 返回），或点击右侧展开图标弹窗速览"
+            meta={
+              <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                {total} 份
+              </span>
+            }
+            actions={
+              <>
+                {selectedCount > 0 && (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => setBatchDeleteOpen(true)}
+                    className="h-8 text-xs gap-1.5"
+                  >
+                    <Trash2 className="size-3.5" />
+                    <span>删除所选 ({selectedCount})</span>
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportCSV}
+                  className="h-8 text-xs gap-1.5"
+                >
+                  <Download className="size-3.5" />
+                  <span>导出当前页</span>
+                </Button>
+              </>
+            }
+          />
+
+          <DataTableToolbar
+            table={table}
+            searchPlaceholder="搜索称呼、职业、人设、设备 ID..."
+            filters={[
+              {
+                columnId: 'credibilityLevel',
+                title: '可信度',
+                options: [
+                  { label: '≥90 分 高信', value: 'high' },
+                  { label: '80-89 分 可信', value: 'normal' },
+                  { label: '<80 分 存疑', value: 'low' },
+                ],
+              },
+            ]}
+          />
+
+          <div className="flex-1 min-h-0 flex flex-col rounded-lg border border-border/70 bg-card/40 overflow-hidden">
+            <Table wrapperClassName="flex-1 min-h-0 overflow-auto">
+              <TableHeader className="sticky top-0 bg-background/95 backdrop-blur-xs z-10">
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                    {headerGroup.headers.map((header) => (
+                      <TableHead key={header.id} colSpan={header.colSpan} className="h-9 text-[11px]">
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(header.column.columnDef.header, header.getContext())}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableHeader>
+              <TableBody>
+                {loading && dossiers.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={columns.length} className="h-44 text-center text-xs text-muted-foreground">
+                      正在加载卷宗档案...
                     </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-32 text-center text-sm text-muted-foreground"
-                >
-                  {loading ? '正在同步卷宗数据...' : '没有找到符合条件的测评卷宗'}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+                  </TableRow>
+                ) : table.getRowModel().rows.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={columns.length} className="h-44 text-center text-xs text-muted-foreground">
+                      暂无符合条件的卷宗记录
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  table.getRowModel().rows.map((row) => (
+                    <TableRow
+                      key={row.id}
+                      data-state={row.getIsSelected() && 'selected'}
+                      onClick={() => void openDossierDetail(row.original.id)}
+                      className="cursor-pointer hover:bg-muted/40"
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id} className="py-2.5">
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
 
-      {/* 4. DataTable Pagination */}
-      <DataTablePagination table={table} totalCount={total} />
+            <div className="px-3 py-2 border-t border-border/60 bg-background/70 shrink-0">
+              <DataTablePagination table={table} totalCount={total} unitLabel="份卷宗" />
+            </div>
+          </div>
+        </div>
+      )}
 
-      {/* 5. Detail Modal */}
-      {selectedDossier && (
+      {/* 快速弹窗速览（保留在列表或连审态一键弹窗展开） */}
+      {quickModalDossier && (
         <DossierDetailModal
-          dossier={selectedDossier}
-          onClose={() => setSelectedDossier(null)}
+          dossier={quickModalDossier}
+          reanalyzingId={reanalyzingId}
+          onClose={() => setQuickModalDossier(null)}
           onUpdateParams={async (id, patch) => {
             await adminApi.updateDossier(id, patch);
-            setSelectedDossier((prev) => (prev ? { ...prev, ...patch } : null));
+            setQuickModalDossier((prev) => (prev && prev.id === id ? { ...prev, ...patch } : prev));
+            setSelectedDossier((prev) => (prev && prev.id === id ? { ...prev, ...patch } : prev));
             setDossiers((prev) =>
               prev.map((d) => (d.id === id ? { ...d, ...patch } : d))
             );
           }}
           onReanalyze={handleReanalyze}
           onDelete={(id) => setSingleDeleteId(id)}
-          reanalyzingId={reanalyzingId}
           onZoomImage={(url) => setZoomedImg(url)}
+          onOpenLlmLogs={onNavigateToLlmLogs}
         />
       )}
 
-      {/* 6. Respondent Profile Modal */}
+      {/* Respondent Profile Modal */}
       {selectedUserGroup && (
         <RespondentProfileModal
           userGroup={selectedUserGroup}
           bankNames={bankNames}
           onClose={() => setSelectedUserGroup(null)}
-          onSelectDossier={(d) => void openDossierDetail(d.id)}
+          onSelectDossier={(d) => {
+            setSelectedUserGroup(null);
+            void openDossierDetail(d.id);
+          }}
         />
       )}
 
-      {/* 7. Image Lightbox */}
+      {/* Image Lightbox */}
       {zoomedImg && (
-        <AdminImageLightbox
-          imageUrl={zoomedImg}
-          onClose={() => setZoomedImg(null)}
-        />
+        <AdminImageLightbox imageUrl={zoomedImg} onClose={() => setZoomedImg(null)} />
       )}
 
-      {/* 8. Single Delete Dialog */}
+      {/* Single Delete Dialog */}
       <Dialog
         open={Boolean(singleDeleteId)}
         onOpenChange={(open) => !open && setSingleDeleteId(null)}
       >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
+        <DialogContent layer="critical" className="sm:max-w-md">
+          <DialogHeader className="pe-8">
             <DialogTitle>物理删除卷宗确认</DialogTitle>
             <DialogDescription>
-              确定要永久删除该份测评卷宗吗？该操作不可逆，将同步清除卷宗作答日志及评估记录。
+              确定要永久删除该份测评卷宗吗？该操作不可逆，将同步清除作答日志与评估记录。
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              onClick={() => setSingleDeleteId(null)}
-              disabled={deleteLoading}
-            >
+            <Button variant="outline" onClick={() => setSingleDeleteId(null)} disabled={deleteLoading}>
               取消
             </Button>
-            <Button
-              variant="destructive"
-              onClick={executeSingleDelete}
-              disabled={deleteLoading}
-            >
+            <Button variant="destructive" onClick={executeSingleDelete} disabled={deleteLoading}>
               {deleteLoading ? '正在删除...' : '确认物理删除'}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* 9. Batch Delete Dialog */}
+      {/* Batch Delete Dialog */}
       <Dialog open={batchDeleteOpen} onOpenChange={setBatchDeleteOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
+        <DialogContent layer="critical" className="sm:max-w-md">
+          <DialogHeader className="pe-8">
             <DialogTitle>批量物理删除确认</DialogTitle>
             <DialogDescription>
               确定要物理删除已选中的 {selectedCount} 份卷宗吗？此操作将永久抹除选中的所有测评数据。
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              onClick={() => setBatchDeleteOpen(false)}
-              disabled={deleteLoading}
-            >
+            <Button variant="outline" onClick={() => setBatchDeleteOpen(false)} disabled={deleteLoading}>
               取消
             </Button>
-            <Button
-              variant="destructive"
-              onClick={executeBatchDelete}
-              disabled={deleteLoading}
-            >
+            <Button variant="destructive" onClick={executeBatchDelete} disabled={deleteLoading}>
               {deleteLoading ? '正在删除...' : `确认删除 ${selectedCount} 份卷宗`}
             </Button>
           </DialogFooter>

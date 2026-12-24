@@ -1,4 +1,5 @@
 import React from 'react';
+import { cn } from '../../lib/utils';
 
 export interface AdminWorkbenchShellProps {
   title?: string;
@@ -7,6 +8,8 @@ export interface AdminWorkbenchShellProps {
   loading?: boolean;
   onRefresh?: () => void | Promise<void>;
   actions?: React.ReactNode;
+  fullHeight?: boolean;
+  className?: string;
   children: React.ReactNode;
 }
 
@@ -15,16 +18,31 @@ export interface AdminWorkbenchShellProps {
  */
 export const AdminWorkbenchShell: React.FC<AdminWorkbenchShellProps> = ({
   actions,
+  fullHeight = false,
+  className,
   children,
 }) => {
   return (
-    <div className="flex flex-col gap-2 sm:gap-2.5 w-full">
+    <div
+      className={cn(
+        'flex flex-col gap-2.5 w-full',
+        fullHeight && 'md:h-full md:min-h-0',
+        className
+      )}
+    >
       {actions && (
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2 shrink-0">
           {actions}
         </div>
       )}
-      <div className="w-full">{children}</div>
+      <div
+        className={cn(
+          'w-full',
+          fullHeight && 'flex flex-col md:flex-1 md:min-h-0'
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 };

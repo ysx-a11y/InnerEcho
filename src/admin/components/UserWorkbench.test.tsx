@@ -124,17 +124,17 @@ describe('UserWorkbench Component Test Suite', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.confirm = vi.fn().mockReturnValue(true);
-    (usersApi.listUsers as any).mockResolvedValue({
+    vi.mocked(usersApi.listUsers).mockResolvedValue({
       success: true,
       items: mockUsers,
       total: mockUsers.length,
       stats: mockStats,
     });
-    (usersApi.getUserDetails as any).mockResolvedValue({
+    vi.mocked(usersApi.getUserDetails).mockResolvedValue({
       success: true,
       details: mockUserDetails,
     });
-    (usersApi.deleteUser as any).mockResolvedValue({ success: true, deleted: true });
+    vi.mocked(usersApi.deleteUser).mockResolvedValue({ success: true, deleted: true });
   });
 
   it('renders stats overview, user table and switches category tabs', async () => {
@@ -176,6 +176,15 @@ describe('UserWorkbench Component Test Suite', () => {
     expect(await screen.findByText('用户全维画像')).toBeTruthy();
     expect(screen.getByText('高阶架构师自省题库')).toBeTruthy();
     expect(screen.getByText(/渴望彻底卸下架构职责/i)).toBeTruthy();
+
+    // 正常模态弹窗开启时背景表格应被 aria-hidden 隔离，不能穿透点击
+    expect(screen.queryByRole('button', { name: /^注销$/i })).toBeNull();
+
+    // 关闭用户全维画像弹窗后，再操作背景表格中的注销按钮
+    fireEvent.click(screen.getByRole('button', { name: '关闭' }));
+    await waitFor(() => {
+      expect(screen.queryByText('用户全维画像')).toBeNull();
+    });
 
     // 点击表格中的注销按钮并确认
     const deleteBtns = screen.getAllByRole('button', { name: /^注销$/i });

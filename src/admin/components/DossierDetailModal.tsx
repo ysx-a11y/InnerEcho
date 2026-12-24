@@ -1,31 +1,28 @@
-import React, { useState } from 'react';
-import { Sparkles, FileText, User } from 'lucide-react';
+import React from 'react';
 import type { AdminDossier } from '../adminTypes';
-import { formatTime } from '../adminApi';
-import { DossierAnalysisTab } from './dossier/DossierAnalysisTab';
-import { DossierQuizTab } from './dossier/DossierQuizTab';
-import { DossierPersonaTab } from './dossier/DossierPersonaTab';
-import { DossierSidebar } from './dossier/DossierSidebar';
+import { DossierAuditView } from './dossier/DossierAuditView';
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
+  DialogTitle,
 } from './ui/dialog';
-import { Badge } from './ui/badge';
-import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
 
 interface DossierDetailModalProps {
   dossier: AdminDossier | null;
   onClose: () => void;
-  onUpdateParams?: (id: string, patch: { adminNotes?: string }) => void;
+  onUpdateParams?: (id: string, patch: { adminNotes?: string }) => Promise<void> | void;
   onReanalyze?: (id: string) => void;
   onDelete?: (id: string) => void;
   reanalyzingId?: string | null;
   onZoomImage?: (url: string) => void;
+  onOpenLlmLogs?: () => void;
 }
 
+/**
+ * 供「概览大盘」「用户画像」等入口打开单份卷宗时使用的弹窗外壳。
+ * 内容完全复用 DossierAuditView，与「卷宗审阅」分栏工作台保持 100% 一致的极简体验。
+ */
 export const DossierDetailModal: React.FC<DossierDetailModalProps> = ({
   dossier,
   onClose,
@@ -34,99 +31,33 @@ export const DossierDetailModal: React.FC<DossierDetailModalProps> = ({
   onDelete,
   reanalyzingId,
   onZoomImage,
+  onOpenLlmLogs,
 }) => {
-  const [activeTab, setActiveTab] = useState<'analysis' | 'quiz' | 'persona'>('analysis');
-
   if (!dossier) return null;
-
-  const isReanalyzing = reanalyzingId === dossier.id;
-  const quizPayload = dossier.quizPayload || {};
-  const completedBanks = (quizPayload.completedBanks || []) as any[];
-  const questionLogs = (quizPayload.questionLogs || []) as any[];
-  const userTextAnswers = (quizPayload.userTextAnswers || {}) as Record<string, string>;
-  const userMediaAttachments = (quizPayload.userMediaAttachments || {}) as Record<string, any[]>;
-
-  const allMediaEntries = Object.entries(userMediaAttachments).flatMap(([qId, list]) =>
-    Array.isArray(list) ? list.map((item) => ({ ...item, qId })) : []
-  );
-
-  const totalQuestionsCount =
-    completedBanks.reduce((acc: number, b: any) => acc + (b.questions?.length || 0), 0) || questionLogs.length;
-
-  const tabs = [
-    { key: 'analysis' as const, label: '🧬 心理画像与深度解构', icon: Sparkles },
-    { key: 'quiz' as const, label: `📝 答卷明细 (${totalQuestionsCount})`, icon: FileText },
-    { key: 'persona' as const, label: '👤 作答者身份档案', icon: User },
-  ];
 
   return (
     <Dialog open={Boolean(dossier)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-6xl h-[92vh] overflow-hidden flex flex-col p-0 bg-background border-border text-foreground shadow-2xl">
-        {/* Header with Tabs */}
-        <DialogHeader className="p-4 sm:p-5 pb-3 border-b border-border/80 bg-muted/20">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <DialogTitle className="text-base font-bold">
-                  卷宗全景审计报告：
-                  <span className="text-primary ml-1">{dossier.nickname || '匿名访客'}</span>
-                </DialogTitle>
-                <Badge variant="outline" className="font-mono text-[10px]">
-                  {dossier.id}
-                </Badge>
-              </div>
-              <DialogDescription className="font-mono text-xs text-muted-foreground mt-0.5">
-                提交于 {formatTime(dossier.createdAt)} · 设备: {dossier.deviceId || '未记录'}
-              </DialogDescription>
-            </div>
-
-            {/* Tabs */}
-            <Tabs
-              value={activeTab}
-              onValueChange={(val) => setActiveTab(val as 'analysis' | 'quiz' | 'persona')}
-            >
-              <TabsList className="h-8">
-                {tabs.map((tab) => (
-                  <TabsTrigger key={tab.key} value={tab.key} className="text-xs px-3 py-1">
-                    {tab.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          </div>
-        </DialogHeader>
-
-        {/* Content Body: Left Tab Area + Right Sidebar */}
-        <div className="flex flex-1 overflow-hidden flex-col md:flex-row">
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-            {activeTab === 'analysis' && <DossierAnalysisTab dossier={dossier} />}
-            {activeTab === 'quiz' && (
-              <DossierQuizTab
-                completedBanks={completedBanks}
-                questionLogs={questionLogs}
-                userTextAnswers={userTextAnswers}
-                userMediaAttachments={userMediaAttachments}
-                allMediaEntries={allMediaEntries}
-                totalQuestionsCount={totalQuestionsCount}
-                onZoomImage={onZoomImage}
-              />
-            )}
-            {activeTab === 'persona' && (
-              <DossierPersonaTab dossier={dossier} onZoomImage={onZoomImage} />
-            )}
-          </div>
-
-          {/* Right Admin Sidebar */}
-          <div className="w-full md:w-80 border-t md:border-t-0 md:border-l border-border/80 bg-muted/10 overflow-y-auto">
-            <DossierSidebar
-              dossier={dossier}
-              isReanalyzing={isReanalyzing}
-              onUpdateParams={onUpdateParams}
-              onReanalyze={onReanalyze}
-              onDelete={onDelete}
-            />
-          </div>
-        </div>
+      <DialogContent
+        hideCloseButton
+        className="w-[calc(100%-1.5rem)] max-w-7xl h-[92svh] overflow-hidden flex flex-col p-0 gap-0 bg-background border-border text-foreground shadow-2xl"
+      >
+        <DialogTitle className="sr-only">
+          {dossier.nickname || '匿名访客'} 卷宗审计报告
+        </DialogTitle>
+        <DialogDescription className="sr-only">
+          查看卷宗分析报告、答卷明细、作答者自白与内部管理备注。
+        </DialogDescription>
+        <DossierAuditView
+          dossier={dossier}
+          variant="modal"
+          onClose={onClose}
+          onUpdateParams={onUpdateParams}
+          onReanalyze={onReanalyze}
+          onDelete={onDelete}
+          reanalyzingId={reanalyzingId}
+          onZoomImage={onZoomImage}
+          onOpenLlmLogs={onOpenLlmLogs}
+        />
       </DialogContent>
     </Dialog>
   );

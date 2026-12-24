@@ -37,8 +37,8 @@ import { cn } from '../lib/utils';
 export const PROMPT_CATEGORY_OPTIONS: { key: string; label: string; badgeColor: string; desc: string }[] = [
   { key: 'all', label: '通用全部', badgeColor: '#a78bfa', desc: '全部分类默认兜底' },
   { key: 'scenario', label: '情境切片', badgeColor: '#ec4899', desc: '沉浸场景剧情与代入' },
-  { key: 'direct', label: '真实自白', badgeColor: '#ff3377', desc: '原始倾诉与社死自白' },
-  { key: 'preference', label: '权责谱系', badgeColor: '#ff70a6', desc: 'BDSM / 权责与属性量表' },
+  { key: 'direct', label: '真实自白', badgeColor: 'var(--accent-pink)', desc: '原始倾诉与社死自白' },
+  { key: 'preference', label: '权责谱系', badgeColor: 'var(--accent-rose)', desc: 'BDSM / 权责与属性量表' },
   { key: 'scientific', label: '心相镜像', badgeColor: '#80f3ff', desc: '心理学机制与客观镜像' },
 ];
 
@@ -235,6 +235,8 @@ export const PromptWorkbench: React.FC = () => {
 
   return (
     <AdminWorkbenchShell
+      className="md:h-full md:min-h-0 flex-1"
+      fullHeight
       title="AI 智能体与提示词中台 (AI Agent & Prompt Hub)"
       description="深层卷宗解构导师提示词工程、不可变版本快照、秒级回滚与沙盒演练场"
       icon={<Bot className="size-5" />}
@@ -244,7 +246,7 @@ export const PromptWorkbench: React.FC = () => {
       <Tabs
         value={activeTab}
         onValueChange={(val) => setActiveTab(val as 'studio' | 'playground' | 'agents')}
-        className="w-full gap-2.5"
+        className="w-full gap-2.5 md:flex-1 md:min-h-0"
       >
         {/* 标准 shadcn TabsList 导航 */}
         <TabsList className="h-8 p-0.5 bg-muted/80 self-start">
@@ -263,10 +265,10 @@ export const PromptWorkbench: React.FC = () => {
         </TabsList>
 
         {/* Tab 1: 提示词工坊 */}
-        <TabsContent value="studio" className="mt-0">
-          <div className="flex flex-col lg:flex-row gap-3 items-start">
+        <TabsContent value="studio" className="mt-0 md:flex-1 md:min-h-0">
+          <div className="flex flex-col lg:flex-row gap-3 items-stretch h-full min-h-0">
             {/* 左侧：卷宗解构模板列表 */}
-            <Card className="w-full lg:w-80 shrink-0 border-border/80 shadow-xs flex flex-col h-[calc(100vh-125px)] min-h-[560px] overflow-hidden">
+            <Card className="w-full lg:w-72 xl:w-80 shrink-0 border-border/80 shadow-xs flex flex-col max-h-[280px] lg:max-h-none lg:h-full overflow-hidden">
               <CardHeader className="p-3 border-b border-border/80 flex flex-row items-center justify-between shrink-0">
                 <div className="flex items-center gap-1.5">
                   <Sparkles className="size-3.5 text-primary" />
@@ -377,40 +379,40 @@ export const PromptWorkbench: React.FC = () => {
               )}
             </Card>
 
-            {/* 右侧：代码编辑器、变量芯片，单行紧凑头部，绝不折行 */}
+            {/* 右侧：代码编辑器、变量芯片，自适应换行头部避免中屏裁切 */}
             {selected ? (
-              <Card className="flex-1 w-full border-border/80 shadow-xs flex flex-col h-[calc(100vh-125px)] min-h-[560px] overflow-hidden">
-                <CardHeader className="h-12 px-3.5 border-b border-border/80 flex flex-row items-center justify-between gap-3 bg-card shrink-0">
-                  <div className="flex items-center gap-2.5 min-w-0 overflow-hidden">
+              <Card className="flex-1 min-w-0 w-full border-border/80 shadow-xs flex flex-col min-h-[480px] lg:min-h-0 lg:h-full overflow-hidden">
+                <CardHeader className="px-3.5 py-2.5 border-b border-border/80 flex flex-row flex-wrap items-center justify-between gap-2 bg-card shrink-0 space-y-0">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
                     <Input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="模板名称"
-                      className="h-7.5 w-44 text-xs font-bold shrink-0"
+                      className="h-7.5 min-w-[160px] max-w-[240px] flex-1 text-xs font-bold"
                     />
 
                     {selected.isActive ? (
-                      <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[11px] h-6 px-2 shrink-0 font-medium">
+                      <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[11px] h-6 px-2 shrink-0 font-medium whitespace-nowrap">
                         生效中 v{selected.activeVersionNum ?? 1}
                       </Badge>
                     ) : (
-                      <Button variant="outline" size="sm" className="h-6 text-[11px] px-2 text-primary shrink-0" onClick={handleActivate}>
+                      <Button variant="outline" size="sm" className="h-6 text-[11px] px-2 text-primary shrink-0 whitespace-nowrap" onClick={handleActivate}>
                         设为生效
                       </Button>
                     )}
-                    <span className="text-[11px] text-muted-foreground shrink-0 hidden md:inline">
+                    <span className="text-[11px] text-muted-foreground shrink-0 hidden xl:inline whitespace-nowrap">
                       更新于 {formatTime(selected.updatedAt).slice(5, 16)}
                     </span>
                   </div>
 
-                  {/* 顶部右侧核心保存与升版按钮：单行稳固排列在右上角，绝不折行 */}
-                  <div className="flex items-center gap-2 shrink-0">
+                  {/* 右侧保存与升版按钮 */}
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={handleDraftSave}
                       disabled={saving}
-                      className="h-7.5 px-3 gap-1.5 text-xs shrink-0"
+                      className="h-7.5 px-2.5 gap-1.5 text-xs shrink-0 whitespace-nowrap"
                     >
                       <Save className="size-3.5" />
                       <span>保存草稿</span>
@@ -418,10 +420,10 @@ export const PromptWorkbench: React.FC = () => {
                     <Button
                       size="sm"
                       onClick={() => setVersionModalOpen(true)}
-                      className="h-7.5 px-3 gap-1.5 text-xs shrink-0"
+                      className="h-7.5 px-2.5 gap-1.5 text-xs shrink-0 whitespace-nowrap"
                     >
                       <Sparkles className="size-3.5" />
-                      <span>固化为新版本 (v{(selected.activeVersionNum ?? 1) + 1})</span>
+                      <span>固化版本 (v{(selected.activeVersionNum ?? 1) + 1})</span>
                     </Button>
                   </div>
                 </CardHeader>
@@ -462,7 +464,7 @@ export const PromptWorkbench: React.FC = () => {
         </TabsContent>
 
         {/* Tab 2: 沙盒演练场 */}
-        <TabsContent value="playground" className="mt-0">
+        <TabsContent value="playground" className="mt-0 md:overflow-y-auto md:min-h-0">
           <PromptPlayground
             agents={agents}
             templates={templates}
@@ -472,7 +474,7 @@ export const PromptWorkbench: React.FC = () => {
         </TabsContent>
 
         {/* Tab 3: 智能体超参数配置 */}
-        <TabsContent value="agents" className="mt-0">
+        <TabsContent value="agents" className="mt-0 md:overflow-y-auto md:min-h-0">
           <AiAgentStudio agents={agents} onReload={loadData} />
         </TabsContent>
       </Tabs>

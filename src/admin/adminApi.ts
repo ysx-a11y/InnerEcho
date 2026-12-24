@@ -111,9 +111,10 @@ export const adminApi = {
     return adminFetch<{ success: boolean; overview: AdminOverview }>(`/api/admin/overview${qs}`);
   },
   getPendingCounts: () =>
-    adminFetch<{ success: boolean; pendingCounts: { banks: number; echoes: number; mailbox?: number } }>(
-      '/api/admin/pending-counts'
-    ),
+    adminFetch<{
+      success: boolean;
+      pendingCounts: { banks: number; echoes: number; mailbox?: number; llmErrors24h?: number };
+    }>('/api/admin/pending-counts'),
   listDossiers: (params: DossierListParams) =>
     adminFetch<{
       success: boolean;
@@ -434,10 +435,35 @@ export const interrogationApi = {
       method: 'PUT',
       body: JSON.stringify(patch),
     }),
-  listSessions: (limit = 30) =>
+  listSessions: (limit = 50) =>
     adminFetch<{ success: boolean; items: AdminInterrogationSession[] }>(
       '/api/admin/interrogation/sessions?limit=' + limit
     ),
+  getSession: (sessionId: string) =>
+    adminFetch<
+      { success: boolean } & import('./adminTypes').AdminInterrogationSessionDetail
+    >(`/api/admin/interrogation/sessions/${encodeURIComponent(sessionId)}`),
+};
+
+export const gamesApi = {
+  listRecords: (params: {
+    gameType?: 'quick_choice';
+    search?: string;
+    limit?: number;
+    offset?: number;
+  }) => {
+    const qs = new URLSearchParams();
+    if (params.gameType) qs.set('gameType', params.gameType);
+    if (params.search) qs.set('search', params.search);
+    if (typeof params.limit === 'number') qs.set('limit', String(params.limit));
+    if (typeof params.offset === 'number') qs.set('offset', String(params.offset));
+    return adminFetch<{
+      success: boolean;
+      items: import('./adminTypes').AdminGameRecordItem[];
+      total: number;
+      summary: import('./adminTypes').AdminGameRecordSummary;
+    }>(`/api/admin/games/records?${qs.toString()}`);
+  },
 };
 
 export const aiHubApi = {
@@ -637,5 +663,55 @@ export const lineageApi = {
     adminFetch<{ success: boolean; lineage: import('./adminTypes').AccountLineageSummary }>(
       `/api/admin/users/lineage/${encodeURIComponent(lineageId)}/risk`,
       { method: 'PUT', body: JSON.stringify(data) }
+    ),
+};
+
+export const llmLogsApi = {
+  list: (params: {
+    scene?: import('./adminTypes').LlmLogScene | 'all';
+    status?: import('./adminTypes').LlmLogStatus | 'all';
+    errorCode?: string;
+    search?: string;
+    hours?: '24' | '168' | '720' | 'all';
+    limit?: number;
+    offset?: number;
+  }) => {
+    const qs = new URLSearchParams();
+    if (params.scene) qs.set('scene', params.scene);
+    if (params.status) qs.set('status', params.status);
+    if (params.errorCode) qs.set('errorCode', params.errorCode);
+    if (params.search) qs.set('search', params.search);
+    if (params.hours) qs.set('hours', params.hours);
+    if (typeof params.limit === 'number') qs.set('limit', String(params.limit));
+    if (typeof params.offset === 'number') qs.set('offset', String(params.offset));
+    return adminFetch<import('./adminTypes').AdminLlmLogListResponse>(`/api/admin/llm-logs?${qs.toString()}`);
+  },
+  prune: (olderThanDays = 30) =>
+    adminFetch<{ success: boolean; deleted: number; olderThanDays: number }>(
+      `/api/admin/llm-logs?olderThanDays=${encodeURIComponent(String(olderThanDays))}`,
+      { method: 'DELETE' }
+    ),
+};
+
+export const honeypotApi = {
+  list: (params: {
+    scope?: import('./adminTypes').HoneypotBanScope;
+    search?: string;
+    limit?: number;
+    offset?: number;
+  }) => {
+    const qs = new URLSearchParams();
+    if (params.scope) qs.set('scope', params.scope);
+    if (params.search) qs.set('search', params.search);
+    if (typeof params.limit === 'number') qs.set('limit', String(params.limit));
+    if (typeof params.offset === 'number') qs.set('offset', String(params.offset));
+    return adminFetch<import('./adminTypes').AdminHoneypotBanListResponse>(
+      `/api/admin/honeypot?${qs.toString()}`
+    );
+  },
+  unban: (ipKey: string) =>
+    adminFetch<{ success: boolean; deleted: boolean }>(
+      `/api/admin/honeypot/${encodeURIComponent(ipKey)}`,
+      { method: 'DELETE' }
     ),
 };

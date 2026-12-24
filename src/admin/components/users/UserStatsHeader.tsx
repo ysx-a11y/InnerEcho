@@ -1,98 +1,108 @@
 import React from 'react';
-import { Users, FileText, Target, Flame, RotateCw } from 'lucide-react';
 import type { AdminUserStats } from '../../adminTypes';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { Button } from '../ui/button';
-import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
+import { KpiStrip, type KpiItem } from '../layout/PagePrimitives';
+import { cn } from '../../lib/utils';
+
+export type UserFilterTab = 'all' | 'with_dossier' | 'without_dossier' | 'deleted';
 
 interface UserStatsHeaderProps {
   stats: AdminUserStats | null;
-  activeTab: 'all' | 'with_dossier' | 'without_dossier' | 'deleted';
-  onTabChange: (tab: 'all' | 'with_dossier' | 'without_dossier' | 'deleted') => void;
-  onRefresh: () => void;
-  loading: boolean;
+  activeTab: UserFilterTab;
+  onTabChange: (tab: UserFilterTab) => void;
 }
+
+const FILTER_TABS: { key: UserFilterTab; label: string }[] = [
+  { key: 'all', label: '全部用户' },
+  { key: 'with_dossier', label: '已填卷用户' },
+  { key: 'without_dossier', label: '未填卷潜客' },
+  { key: 'deleted', label: '已注销' },
+];
 
 export const UserStatsHeader: React.FC<UserStatsHeaderProps> = ({
   stats,
   activeTab,
   onTabChange,
-  onRefresh,
-  loading,
 }) => {
   const conversionRate =
     stats && stats.totalUsers > 0
       ? Math.round((stats.withDossierCount / stats.totalUsers) * 100)
       : 0;
 
-  const filterTabs = [
-    { key: 'all' as const, label: '全部用户' },
-    { key: 'with_dossier' as const, label: '已填卷用户' },
-    { key: 'without_dossier' as const, label: '未填卷潜客' },
-    { key: 'deleted' as const, label: '已注销' },
+  const kpiItems: KpiItem[] = [
+    {
+      label: '总注册用户',
+      value: stats?.totalUsers ?? 0,
+      hint: stats ? `活跃 ${(stats.activeUsers ?? 0).toLocaleString()} 人` : undefined,
+      active: activeTab === 'all',
+      onClick: () => onTabChange('all'),
+    },
+    {
+      label: '已测算卷宗',
+      value: stats?.withDossierCount ?? 0,
+      hint: stats ? `累计生成 ${(stats.totalRegisteredDossiers ?? 0).toLocaleString()} 份` : undefined,
+      tone: 'positive',
+      active: activeTab === 'with_dossier',
+      onClick: () => onTabChange('with_dossier'),
+    },
+    {
+      label: '未答卷潜客',
+      value: stats?.withoutDossierCount ?? 0,
+      hint: '已完成注册，尚未提交卷宗',
+      active: activeTab === 'without_dossier',
+      onClick: () => onTabChange('without_dossier'),
+    },
+    {
+      label: '已注销账号',
+      value: stats?.deletedUsers ?? 0,
+      hint: '历史数据受合规留痕保留',
+      tone: (stats?.deletedUsers ?? 0) > 0 ? 'warning' : 'default',
+      active: activeTab === 'deleted',
+      onClick: () => onTabChange('deleted'),
+    },
   ];
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 w-full">
-      {/* 筛选 Tab 与紧凑指标条 */}
-      <div className="flex flex-wrap items-center gap-2">
-        <Tabs
-          value={activeTab}
-          onValueChange={(val) =>
-            onTabChange(val as 'all' | 'with_dossier' | 'without_dossier' | 'deleted')
-          }
-        >
-          <TabsList className="h-8">
-            {filterTabs.map((tab) => (
-              <TabsTrigger
-                key={tab.key}
-                value={tab.key}
-                onClick={() => onTabChange(tab.key)}
-                className="text-xs px-2.5"
-              >
-                {tab.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+    <div className="space-y-3 w-full">
+      <KpiStrip
+        items={kpiItems}
+        footer={
+          <>
+            <span>点击任意指标卡片可直接筛选对应人群</span>
+            <span className="font-mono tabular-nums">
+              注册→填卷转化率{' '}
+              <strong className="text-foreground">{conversionRate}%</strong>
+            </span>
+          </>
+        }
+      />
 
-        {/* 紧凑指标徽章条 (代替巨幅卡片，彻底释放垂直空间) */}
-        {stats && (
-          <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground ml-1">
-            <span className="text-muted-foreground/40">|</span>
-            <span className="inline-flex items-center gap-1">
-              <span>总注册用户</span>
-              <strong className="text-foreground font-mono">{(stats?.totalUsers ?? 0).toLocaleString()}</strong>
-            </span>
-            <span className="text-muted-foreground/30">·</span>
-            <span className="inline-flex items-center gap-1">
-              <span>已测算卷宗</span>
-              <strong className="text-foreground font-mono">{(stats?.withDossierCount ?? 0).toLocaleString()}</strong>
-            </span>
-            <span className="text-muted-foreground/30">·</span>
-            <span className="inline-flex items-center gap-1">
-              <span>未答卷潜客</span>
-              <strong className="text-foreground font-mono">{(stats?.withoutDossierCount ?? 0).toLocaleString()}</strong>
-            </span>
-            <span className="text-muted-foreground/30">·</span>
-            <span className="inline-flex items-center gap-1">
-              <span>转化率</span>
-              <strong className="text-emerald-600 dark:text-emerald-400 font-mono">{conversionRate}%</strong>
-            </span>
-          </div>
-        )}
-      </div>
-
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={onRefresh}
-        disabled={loading}
-        className="h-8 text-xs gap-1.5"
+      {/* 极简下划线筛选 Tabs */}
+      <div
+        role="tablist"
+        aria-label="用户状态筛选"
+        className="flex items-center gap-5 border-b border-border/60 overflow-x-auto"
       >
-        <RotateCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} />
-        <span>刷新画像</span>
-      </Button>
+        {FILTER_TABS.map((tab) => {
+          const active = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => onTabChange(tab.key)}
+              className={cn(
+                'pb-2 text-xs font-medium border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 cursor-pointer',
+                active
+                  ? 'border-foreground text-foreground'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 };
