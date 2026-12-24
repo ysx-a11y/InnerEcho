@@ -281,7 +281,7 @@ export class DossierRepo {
       q_awakeningMoment: decrypted.awakening_moment || '',
       q_secretWords: decrypted.secret_words || '',
       q_secretRule: decrypted.secret_rule || '',
-      telemetry: null as any,
+      telemetry: undefined,
       ...(includeFullPayload
         ? {
             diagnosticResult: diag as unknown as LlmAnalysisJson,

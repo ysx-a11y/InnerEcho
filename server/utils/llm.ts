@@ -4,6 +4,11 @@ import { logger } from '../logger.js';
 import type { LlmAnalysisJson } from '../types.js';
 import { detectStructuredRefusal } from './llmRefusal.js';
 import { detectDegenerateAnalysis } from './llmDegenerate.js';
+import {
+  extractProviderHost,
+  sanitizeLlmErrorText,
+  type LlmAttemptTelemetry,
+} from './llmLogSanitizer.js';
 
 interface LlmMessage {
   role: 'system' | 'user';
@@ -17,15 +22,31 @@ export interface LlmCallInput {
   /** 采样温度；未传时沿用历史默认值 0.75。会被钳制到 0-2。 */
   temperature?: number;
   messages: LlmMessage[];
+  /** 可选：每次尝试/重试/失败/成功时上报脱敏元数据（不落库于本模块，避免引入 DB 副作用）。 */
+  onAttempt?: (attempt: LlmAttemptTelemetry) => void;
 }
 
 export interface LlmCallResult {
   ok: boolean;
   data?: LlmAnalysisJson;
+  errorCode?: string;
   errorMessage?: string;
+  httpStatus?: number;
+  providerHost?: string | null;
+  model?: string;
   durationMs?: number;
+  attempts?: number;
+  promptTokens?: number | null;
+  completionTokens?: number | null;
+  totalTokens?: number | null;
   /** True when the model kept returning an obvious default/empty result after the retry. */
   degenerate?: boolean;
+}
+
+interface LlmUsagePayload {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  total_tokens?: number;
 }
 
 /**
@@ -36,16 +57,60 @@ export async function callLlm(input: LlmCallInput): Promise<LlmCallResult> {
   const baseUrl = (input.baseUrl || config.llmBaseUrl).replace(/\/+$/, '');
   const apiKey = (input.apiKey || config.llmApiKey).trim();
   const model = (input.model || config.llmModel).trim();
+  const providerHost = extractProviderHost(baseUrl);
   const temperature =
     typeof input.temperature === 'number' && Number.isFinite(input.temperature)
       ? Math.min(2, Math.max(0, input.temperature))
       : 0.75;
 
+  const emit = (telemetry: LlmAttemptTelemetry) => {
+    try {
+      input.onAttempt?.(telemetry);
+    } catch {
+      // 日志回调绝不干扰主调用链
+    }
+  };
+
   if (!apiKey) {
-    return { ok: false, errorMessage: 'Missing LLM_API_KEY', durationMs: 0 };
+    emit({
+      attempt: 1,
+      status: 'error',
+      errorCode: 'missing_api_key',
+      errorMessage: 'Missing LLM_API_KEY',
+      durationMs: 0,
+      providerHost,
+      model,
+    });
+    return {
+      ok: false,
+      errorCode: 'missing_api_key',
+      errorMessage: 'Missing LLM_API_KEY',
+      providerHost,
+      model,
+      durationMs: 0,
+      attempts: 1,
+    };
   }
   if (!isLlmBaseUrlAllowed(baseUrl)) {
-    return { ok: false, errorMessage: `LLM base URL host not allowed: ${baseUrl}`, durationMs: 0 };
+    const errorMessage = `LLM base URL host not allowed: ${baseUrl}`;
+    emit({
+      attempt: 1,
+      status: 'error',
+      errorCode: 'host_not_allowed',
+      errorMessage: sanitizeLlmErrorText(errorMessage),
+      durationMs: 0,
+      providerHost,
+      model,
+    });
+    return {
+      ok: false,
+      errorCode: 'host_not_allowed',
+      errorMessage,
+      providerHost,
+      model,
+      durationMs: 0,
+      attempts: 1,
+    };
   }
 
   const endpoint = `${baseUrl}/chat/completions`;
@@ -54,11 +119,13 @@ export async function callLlm(input: LlmCallInput): Promise<LlmCallResult> {
   // 推理型模型（如 deepseek-v4-flash）可能把 token 预算耗在 reasoning 上导致 content 为空或截断，
   // 因此输出上限放宽到 10000，并对"空内容"重试一次。
   let lastError = '';
+  let lastErrorCode = 'empty_content';
   let messages = input.messages;
   // DeepSeek/OpenAI 的 JSON Output 模式能保证语法合法 JSON；部分 OpenAI 兼容端点
   // 不支持 response_format，首次 400 时降级为纯提示词约束重试一次。
   let useJsonMode = true;
   for (let attempt = 1; attempt <= 2; attempt++) {
+    const attemptStart = Date.now();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 45_000);
 
@@ -85,24 +152,75 @@ export async function callLlm(input: LlmCallInput): Promise<LlmCallResult> {
 
       if (!res.ok) {
         const durationMs = Date.now() - callStartTime;
-        const errText = await res.text();
-        logger.error({ status: res.status, endpoint, errText, durationMs, attempt }, 'LLM endpoint error');
-        if (attempt === 1 && useJsonMode && /response_format|json_object|unsupported (parameter|field)/i.test(errText)) {
+        const attemptDurationMs = Date.now() - attemptStart;
+        const rawErrText = await res.text();
+        const safeErrText = sanitizeLlmErrorText(rawErrText, 300);
+        logger.error({ status: res.status, endpoint, errText: safeErrText, durationMs, attempt }, 'LLM endpoint error');
+        if (attempt === 1 && useJsonMode && /response_format|json_object|unsupported (parameter|field)/i.test(rawErrText)) {
           useJsonMode = false;
           lastError = `LLM provider rejected response_format (status ${res.status})`;
+          lastErrorCode = 'response_format_unsupported';
+          emit({
+            attempt,
+            status: 'retry',
+            errorCode: 'response_format_unsupported',
+            errorMessage: safeErrText ? `${lastError}: ${safeErrText}` : lastError,
+            httpStatus: res.status,
+            durationMs: attemptDurationMs,
+            providerHost,
+            model,
+          });
           logger.warn({ endpoint, model, durationMs }, 'LLM provider does not support response_format, retrying without it');
           continue;
         }
-        return { ok: false, errorMessage: `LLM provider returned status ${res.status}`, durationMs };
+        const errorMessage = `LLM provider returned status ${res.status}`;
+        emit({
+          attempt,
+          status: 'error',
+          errorCode: 'http_error',
+          errorMessage: safeErrText ? `${errorMessage}: ${safeErrText}` : errorMessage,
+          httpStatus: res.status,
+          durationMs: attemptDurationMs,
+          providerHost,
+          model,
+        });
+        return {
+          ok: false,
+          errorCode: 'http_error',
+          errorMessage,
+          httpStatus: res.status,
+          providerHost,
+          model,
+          durationMs,
+          attempts: attempt,
+        };
       }
 
       const resData = await res.json() as {
         choices?: { message?: { content?: string } }[];
+        usage?: LlmUsagePayload;
       };
+      const promptTokens = resData?.usage?.prompt_tokens ?? null;
+      const completionTokens = resData?.usage?.completion_tokens ?? null;
+      const totalTokens = resData?.usage?.total_tokens ?? null;
       const rawContent = resData?.choices?.[0]?.message?.content ?? '';
       if (!rawContent) {
         const durationMs = Date.now() - callStartTime;
+        const attemptDurationMs = Date.now() - attemptStart;
         lastError = 'LLM returned empty content';
+        lastErrorCode = 'empty_content';
+        emit({
+          attempt,
+          status: attempt === 1 ? 'retry' : 'error',
+          errorCode: 'empty_content',
+          errorMessage: lastError,
+          durationMs: attemptDurationMs,
+          providerHost,
+          model,
+          promptTokens,
+          completionTokens,
+          totalTokens,
+        });
         logger.warn({ endpoint, model, durationMs, attempt }, 'LLM returned empty content, retrying');
         continue;
       }
@@ -112,9 +230,24 @@ export async function callLlm(input: LlmCallInput): Promise<LlmCallResult> {
       const refusal = detectStructuredRefusal(parsed);
       if (refusal.refused) {
         const durationMs = Date.now() - callStartTime;
+        const attemptDurationMs = Date.now() - attemptStart;
         lastError = 'LLM returned a structured refusal';
-        logger.warn({ endpoint, model, durationMs, attempt, reason: refusal.reason }, 'LLM structured refusal');
+        lastErrorCode = 'structured_refusal';
+        const reasonSummary = sanitizeLlmErrorText(refusal.reason, 200);
+        logger.warn({ endpoint, model, durationMs, attempt, reason: reasonSummary }, 'LLM structured refusal');
         if (attempt === 1) {
+          emit({
+            attempt,
+            status: 'retry',
+            errorCode: 'structured_refusal',
+            errorMessage: reasonSummary ? `${lastError}: ${reasonSummary}` : lastError,
+            durationMs: attemptDurationMs,
+            providerHost,
+            model,
+            promptTokens,
+            completionTokens,
+            totalTokens,
+          });
           messages = [
             ...input.messages,
             {
@@ -124,19 +257,56 @@ export async function callLlm(input: LlmCallInput): Promise<LlmCallResult> {
           ];
           continue;
         }
-        return { ok: false, errorMessage: lastError, durationMs };
+        emit({
+          attempt,
+          status: 'error',
+          errorCode: 'structured_refusal',
+          errorMessage: reasonSummary ? `${lastError}: ${reasonSummary}` : lastError,
+          durationMs: attemptDurationMs,
+          providerHost,
+          model,
+          promptTokens,
+          completionTokens,
+          totalTokens,
+        });
+        return {
+          ok: false,
+          errorCode: 'structured_refusal',
+          errorMessage: lastError,
+          providerHost,
+          model,
+          durationMs,
+          attempts: attempt,
+          promptTokens,
+          completionTokens,
+          totalTokens,
+        };
       }
 
       const normalized = normalizeLlmAnalysis(parsed);
       const quality = detectDegenerateAnalysis(normalized);
       if (quality.degenerate) {
         const durationMs = Date.now() - callStartTime;
+        const attemptDurationMs = Date.now() - attemptStart;
         lastError = `LLM 返回明显异常结果：${quality.reason}`;
+        lastErrorCode = 'degenerate_output';
         logger.warn(
           { endpoint, model, durationMs, attempt, reason: quality.reason },
           'LLM returned degenerate analysis, retrying'
         );
         if (attempt === 1) {
+          emit({
+            attempt,
+            status: 'retry',
+            errorCode: 'degenerate_output',
+            errorMessage: sanitizeLlmErrorText(lastError, 300),
+            durationMs: attemptDurationMs,
+            providerHost,
+            model,
+            promptTokens,
+            completionTokens,
+            totalTokens,
+          });
           messages = [
             ...input.messages,
             {
@@ -147,32 +317,113 @@ export async function callLlm(input: LlmCallInput): Promise<LlmCallResult> {
           ];
           continue;
         }
-        return { ok: false, errorMessage: lastError, durationMs, degenerate: true };
+        emit({
+          attempt,
+          status: 'error',
+          errorCode: 'degenerate_output',
+          errorMessage: sanitizeLlmErrorText(lastError, 300),
+          durationMs: attemptDurationMs,
+          providerHost,
+          model,
+          promptTokens,
+          completionTokens,
+          totalTokens,
+        });
+        return {
+          ok: false,
+          errorCode: 'degenerate_output',
+          errorMessage: lastError,
+          providerHost,
+          model,
+          durationMs,
+          attempts: attempt,
+          promptTokens,
+          completionTokens,
+          totalTokens,
+          degenerate: true,
+        };
       }
 
       const durationMs = Date.now() - callStartTime;
-      logger.info({ model, durationMs, attempt }, 'LLM call succeeded');
+      const attemptDurationMs = Date.now() - attemptStart;
+      emit({
+        attempt,
+        status: 'success',
+        durationMs: attemptDurationMs,
+        providerHost,
+        model,
+        promptTokens,
+        completionTokens,
+        totalTokens,
+      });
+      logger.info({ model, durationMs, attempt, totalTokens }, 'LLM call succeeded');
       return {
         ok: true,
         data: normalized,
+        providerHost,
+        model,
         durationMs,
+        attempts: attempt,
+        promptTokens,
+        completionTokens,
+        totalTokens,
       };
     } catch (err) {
       const durationMs = Date.now() - callStartTime;
-      const msg = err instanceof Error ? err.message : String(err);
-      logger.error({ err: msg, endpoint, model, durationMs, attempt }, 'LLM exception');
+      const attemptDurationMs = Date.now() - attemptStart;
+      const isAbort = err instanceof Error && err.name === 'AbortError';
+      const isJsonError = err instanceof SyntaxError;
+      const errorCode = isAbort ? 'timeout' : isJsonError ? 'invalid_json' : 'network_error';
+      const rawMsg = err instanceof Error ? err.message : String(err);
+      const safeMsg = sanitizeLlmErrorText(rawMsg, 300);
+      logger.error({ err: safeMsg, endpoint, model, durationMs, attempt, errorCode }, 'LLM exception');
       // 仅对超时/中止类异常重试一次（C4）；JSON 解析等确定性错误不重试
-      if (attempt === 1 && err instanceof Error && err.name === 'AbortError') {
-        lastError = msg;
+      if (attempt === 1 && isAbort) {
+        lastError = rawMsg;
+        lastErrorCode = errorCode;
+        emit({
+          attempt,
+          status: 'retry',
+          errorCode,
+          errorMessage: safeMsg,
+          durationMs: attemptDurationMs,
+          providerHost,
+          model,
+        });
         continue;
       }
-      return { ok: false, errorMessage: msg, durationMs };
+      emit({
+        attempt,
+        status: 'error',
+        errorCode,
+        errorMessage: safeMsg,
+        durationMs: attemptDurationMs,
+        providerHost,
+        model,
+      });
+      return {
+        ok: false,
+        errorCode,
+        errorMessage: rawMsg,
+        providerHost,
+        model,
+        durationMs,
+        attempts: attempt,
+      };
     } finally {
       clearTimeout(timeout);
     }
   }
   const finalDurationMs = Date.now() - callStartTime;
-  return { ok: false, errorMessage: lastError || 'LLM returned empty content', durationMs: finalDurationMs };
+  return {
+    ok: false,
+    errorCode: lastErrorCode,
+    errorMessage: lastError || 'LLM returned empty content',
+    providerHost,
+    model,
+    durationMs: finalDurationMs,
+    attempts: 2,
+  };
 }
 
 function normalizeLlmAnalysis(p: Partial<LlmAnalysisJson>): LlmAnalysisJson {

@@ -11,11 +11,16 @@ import { createAbuseLimitMiddleware } from '../utils/abuseLimiter.js';
 import { adminSecurityAuditMiddleware } from '../utils/securityAudit.js';
 import { reanalyzeDossierData } from '../services/analyzeService.js';
 import { dossierRowToFullDossierData } from '../services/dossierPayload.js';
-import { createBankSchema, updateBankSchema, adminBankListQuerySchema } from '../schemas.js';
 import { adminDictRouter } from './admin/adminDict.js';
 import { adminLineageRouter } from './admin/adminLineage.js';
 import { adminAiHubRouter } from './admin/adminAiHub.js';
 import { adminSystemMonitoringRouter } from './admin/adminSystemMonitoring.js';
+import { adminBanksRouter } from './admin/adminBanks.js';
+import { adminEchoesRouter, adminMailboxRouter } from './admin/adminContent.js';
+import { adminInterrogationRouter } from './admin/adminInterrogation.js';
+import { adminLlmLogsRouter } from './admin/adminLlmLogs.js';
+import { adminHoneypotRouter } from './admin/adminHoneypot.js';
+import { adminGamesRouter } from './admin/adminGames.js';
 
 export const adminRouter = Router();
 adminRouter.use(adminSecurityAuditMiddleware);
@@ -62,7 +67,11 @@ function safeCompareTokens(a: string, b: string): boolean {
 
 /** 口令校验探针：仅验证 x-admin-token 是否有效，供管理端登录页使用。 */
 adminRouter.post('/verify', adminLoginLimiter, requireAdmin, (_req, res) => {
-  res.json({ success: true, message: 'admin token valid' });
+  res.json({
+    success: true,
+    message: 'admin token valid',
+    env: process.env.NODE_ENV || 'development',
+  });
 });
 
 // 全局强制兜底拦截：所有后续 /api/admin/* 业务路由均必须具备有效管理员口令（Fail-Closed 防御深度）
@@ -76,6 +85,20 @@ adminRouter.use('/users/lineage', adminActionLimiter, requireAdmin, adminLineage
 adminRouter.use('/ai', adminActionLimiter, requireAdmin, adminAiHubRouter);
 // 服务器资源、内存与运行环境监控
 adminRouter.use('/system', adminActionLimiter, requireAdmin, adminSystemMonitoringRouter);
+// 题库管理与审核
+adminRouter.use('/banks', adminActionLimiter, requireAdmin, adminBanksRouter);
+// 回响心声审核
+adminRouter.use('/echoes', adminActionLimiter, requireAdmin, adminEchoesRouter);
+// 暗室信箱管理
+adminRouter.use('/mailbox', adminActionLimiter, requireAdmin, adminMailboxRouter);
+// 审讯室配置与会话用量
+adminRouter.use('/interrogation', adminActionLimiter, requireAdmin, adminInterrogationRouter);
+// LLM 调用、重试、降级与报错日志（仅排障元数据）
+adminRouter.use('/llm-logs', adminActionLimiter, requireAdmin, adminLlmLogsRouter);
+// 蜜罐封禁清单与手工解封管控
+adminRouter.use('/honeypot', adminActionLimiter, requireAdmin, adminHoneypotRouter);
+// 互动小游戏记录与倾向统计
+adminRouter.use('/games', adminActionLimiter, requireAdmin, adminGamesRouter);
 
 const dossierListQuerySchema = z.object({
   search: z.string().max(100).optional().default(''),
@@ -218,7 +241,16 @@ adminRouter.get('/pending-counts', adminActionLimiter, requireAdmin, async (_req
   try {
     const pendingCounts = await db.getPendingAuditCounts();
     const mailbox = db.mailbox.countPending();
-    res.json({ success: true, pendingCounts: { ...pendingCounts, mailbox } });
+    let llmErrors24h = 0;
+    try {
+      llmErrors24h = db.llmLogs.countErrorsSince(Date.now() - 24 * 60 * 60 * 1000);
+    } catch {
+      llmErrors24h = 0;
+    }
+    res.json({
+      success: true,
+      pendingCounts: { ...pendingCounts, mailbox, llmErrors24h },
+    });
   } catch {
     res.status(500).json({ success: false, message: '服务器内部错误' });
   }
@@ -440,7 +472,11 @@ adminRouter.post('/dossiers/:id/reanalyze', adminActionLimiter, requireAdmin, as
     if (!row) {
       return res.status(404).json({ success: false, message: '卷宗不存在' });
     }
-    const result = await reanalyzeDossierData(dossierRowToFullDossierData(row));
+    const result = await reanalyzeDossierData(dossierRowToFullDossierData(row), {
+      dossierId: row.id,
+      userId: row.userId ?? null,
+      deviceId: row.deviceId ?? null,
+    });
     await db.updateDossierDiagnostic(row.id, result.data);
     return res.json({ success: true, data: result.data, isFallback: result.isFallback, error: result.error });
   } catch (err) {
@@ -643,360 +679,3 @@ adminRouter.get('/tasks/special-evaluations', adminActionLimiter, requireAdmin, 
   }
 });
 
-/** 管理后台：题库列表（含统计与多维度筛选）。 */
-adminRouter.get('/banks', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const parsed = adminBankListQuerySchema.parse(req.query ?? {});
-    const result = await db.listAdminBanks(parsed);
-    res.json({ success: true, ...result });
-  } catch (err) {
-    if (sendZodError(err, res)) return;
-    res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：单个题库详情（含完整题目列表）。 */
-adminRouter.get('/banks/:id', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const id = String(req.params.id);
-    const bank = await db.getAdminBankById(id);
-    if (!bank) {
-      return res.status(404).json({ success: false, message: '题库不存在' });
-    }
-    return res.json({ success: true, bank });
-  } catch (err) {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：创建新题库。 */
-adminRouter.post('/banks', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const parsed = createBankSchema.parse(req.body ?? {});
-    const bank = await db.createAdminBank({
-      ...parsed,
-      userId: 'system_admin',
-    });
-    res.status(201).json({ success: true, bank });
-  } catch (err) {
-    if (sendZodError(err, res)) return;
-    res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：更新题库属性及题目列表。 */
-adminRouter.patch('/banks/:id', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const parsed = updateBankSchema.parse(req.body ?? {});
-    const id = String(req.params.id);
-    const result = await db.updateAdminBank(id, parsed);
-    if (result.status === 'preset') {
-      return res.status(409).json({ success: false, message: '内置预设题库受系统保护，请先创建副本再进行修改' });
-    }
-    if (result.status === 'not_found' || !result.bank) {
-      return res.status(404).json({ success: false, message: '题库不存在' });
-    }
-    return res.json({ success: true, bank: result.bank });
-  } catch (err) {
-    if (sendZodError(err, res)) return;
-    res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：切换题库发布/下架状态。 */
-adminRouter.post('/banks/:id/toggle-publish', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const id = String(req.params.id);
-    const result = await db.toggleAdminBankPublish(id);
-    if (result.status === 'preset') {
-      return res.status(409).json({ success: false, message: '内置预设题库默认处于发布状态' });
-    }
-    if (result.status === 'not_found' || !result.bank) {
-      return res.status(404).json({ success: false, message: '题库不存在' });
-    }
-    return res.json({ success: true, bank: result.bank });
-  } catch (err) {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：审核通过题库（公开上线）。 */
-adminRouter.post('/banks/:id/approve', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const id = String(req.params.id);
-    const result = await db.setAdminBankAuditStatus(id, 'approved');
-    if (result.status === 'preset') {
-      return res.status(409).json({ success: false, message: '内置预设题库无需审核' });
-    }
-    if (result.status === 'not_found' || !result.bank) {
-      return res.status(404).json({ success: false, message: '题库不存在' });
-    }
-    return res.json({ success: true, bank: result.bank, message: '题库已通过审核并公开' });
-  } catch (err) {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：驳回题库（下架，仅创建者本人可见）。 */
-adminRouter.post('/banks/:id/reject', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const id = String(req.params.id);
-    const result = await db.setAdminBankAuditStatus(id, 'rejected');
-    if (result.status === 'preset') {
-      return res.status(409).json({ success: false, message: '内置预设题库无需审核' });
-    }
-    if (result.status === 'not_found' || !result.bank) {
-      return res.status(404).json({ success: false, message: '题库不存在' });
-    }
-    return res.json({ success: true, bank: result.bank, message: '题库已驳回，仅创建者可查看' });
-  } catch (err) {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：删除题库。 */
-adminRouter.delete('/banks/:id', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const id = String(req.params.id);
-    const result = await db.deleteAdminBank(id);
-    if (result === 'preset') {
-      return res.status(409).json({ success: false, message: '内置预设题库不能删除' });
-    }
-    if (result === 'not_found') {
-      return res.status(404).json({ success: false, message: '题库不存在' });
-    }
-    return res.json({ success: true, message: '题库已删除' });
-  } catch (err) {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-const adminEchoQuerySchema = z.object({
-  status: z.enum(['pending', 'approved', 'rejected', 'flagged', 'all']).optional().default('all'),
-  tag: z.string().max(30).optional().default('all'),
-  search: z.string().max(100).optional().default(''),
-  limit: z.coerce.number().int().min(1).max(200).optional().default(50),
-  offset: z.coerce.number().int().min(0).optional().default(0),
-}).strict();
-
-const adminEchoPatchSchema = z.object({
-  auditStatus: z.enum(['pending', 'approved', 'rejected', 'flagged']),
-  adminNotes: z.string().max(1000).optional(),
-  remark: z.string().max(500).optional(),
-}).strict();
-
-/** 管理后台：回响心声列表。 */
-adminRouter.get('/echoes', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const parsed = adminEchoQuerySchema.parse(req.query ?? {});
-    const result = await db.listAdminEchoes(parsed);
-    return res.json({ success: true, ...result });
-  } catch (err) {
-    if (sendZodError(err, res)) return;
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：更新回响心声审核状态（通过/驳回/下架）并记录审核批注。 */
-adminRouter.patch('/echoes/:id', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const id = String(req.params.id);
-    const parsed = adminEchoPatchSchema.parse(req.body ?? {});
-    await db.updateAdminEchoStatus(id, parsed.auditStatus, {
-      adminNotes: parsed.adminNotes,
-      remark: parsed.remark,
-    });
-    return res.json({ success: true, message: `回响状态已更新为 ${parsed.auditStatus}` });
-  } catch (err) {
-    if (sendZodError(err, res)) return;
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：删除单个回响心声。 */
-adminRouter.delete('/echoes/:id', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const id = String(req.params.id);
-    await db.batchDeleteEchoes([id]);
-    return res.json({ success: true, message: '回响心声已删除' });
-  } catch {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-
-/** 管理后台：获取暗室信箱列表（支持分页、未读/已读/已回复筛选）。 */
-adminRouter.get('/mailbox', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const page = Math.max(1, parseInt(String(req.query.page || '1'), 10) || 1);
-    const pageSize = Math.min(200, Math.max(1, parseInt(String(req.query.pageSize || '50'), 10) || 50));
-    const status = (req.query.status as 'all' | 'pending' | 'read' | 'replied') || 'all';
-
-    const result = db.mailbox.listMessagesForAdmin({ page, pageSize, status });
-    return res.json({ success: true, ...result });
-  } catch {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：回复暗室信箱。 */
-adminRouter.post('/mailbox/:id/reply', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const id = String(req.params.id);
-    const replyContent = String(req.body.replyContent || '').trim();
-    if (!replyContent) {
-      return res.status(400).json({ success: false, message: '回复内容不能为空' });
-    }
-    const success = db.mailbox.replyMessage(id, replyContent);
-    if (!success) {
-      return res.status(404).json({ success: false, message: '密信不存在或已被删除' });
-    }
-    return res.json({ success: true, message: '私密回信已发送，仅对方可见' });
-  } catch {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：单封暗室密信标为已读/未读。 */
-adminRouter.post('/mailbox/:id/read', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const id = String(req.params.id);
-    const rawIsRead = req.body?.isRead;
-    // 严格布尔：JSON 里的字符串 "false" 不能被 Boolean() 转成 true。
-    const isRead = rawIsRead === undefined ? true : rawIsRead === true || rawIsRead === 'true';
-    const success = db.mailbox.markAdminRead(id, isRead);
-    if (!success) {
-      return res.status(404).json({ success: false, message: '密信不存在或已被删除' });
-    }
-    return res.json({
-      success: true,
-      message: isRead ? '已标记为已读' : '已恢复为未读待处理',
-    });
-  } catch {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：批量标记暗室密信为已读。 */
-adminRouter.post('/mailbox/read-batch', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const ids = Array.isArray(req.body?.ids)
-      ? req.body.ids.filter((item: unknown): item is string => typeof item === 'string' && item.trim() !== '')
-      : undefined;
-    const updatedCount = db.mailbox.markBatchAdminRead(ids);
-    return res.json({
-      success: true,
-      updatedCount,
-      message: `已将 ${updatedCount} 封密信标记为已读`,
-    });
-  } catch {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：删除暗室信箱投递。 */
-adminRouter.delete('/mailbox/:id', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const id = String(req.params.id);
-    const success = db.mailbox.deleteMessage(id);
-    if (!success) {
-      return res.status(404).json({ success: false, message: '密信不存在' });
-    }
-    return res.json({ success: true, message: '密信已删除' });
-  } catch {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：获取待回复密信数量。 */
-adminRouter.get('/mailbox/pending-count', adminActionLimiter, requireAdmin, async (_req, res) => {
-  try {
-    const count = db.mailbox.countPending();
-    return res.json({ success: true, count });
-  } catch {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/* ==========================================================================
- * 审讯室（测试功能）：额度配置与最近会话
- * 配置写入 app_settings，读取时再做一次范围钳制（见 interrogationRepo）。
- * ======================================================================== */
-
-const interrogationConfigSchema = z
-  .object({
-    maxTurns: z.number().int().min(1).max(20).optional(),
-    maxInputTokens: z.number().int().min(64).max(8000).optional(),
-    maxOutputTokens: z.number().int().min(32).max(2000).optional(),
-    /** 传空串表示恢复默认提示词。 */
-    interrogatorPrompt: z.string().max(4000).optional(),
-    summaryPrompt: z.string().max(1600).optional(),
-  })
-  .strict();
-
-/** 管理后台：读取审讯室额度与提示词。 */
-adminRouter.get('/interrogation/config', adminActionLimiter, requireAdmin, (_req, res) => {
-  try {
-    return res.json({ success: true, config: db.interrogation.getConfig() });
-  } catch {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：调整额度或提示词，改动立即对下一次对话生效。 */
-adminRouter.put('/interrogation/config', adminActionLimiter, requireAdmin, async (req, res) => {
-  try {
-    const parsed = interrogationConfigSchema.safeParse(req.body ?? {});
-    if (!parsed.success) {
-      return res.status(400).json({
-        success: false,
-        message: parsed.error.issues[0]?.message ?? '参数不合法',
-      });
-    }
-    if (Object.keys(parsed.data).length === 0) {
-      return res.status(400).json({ success: false, message: '至少提供一个需要调整的参数' });
-    }
-    const config = db.interrogation.updateConfig(parsed.data);
-
-    // 双向同步：将审讯室配置同步至 AI 智能体中台当前生效的提示词模板。
-    // 正文变更必须落成不可变版本；传空串表示恢复默认，只改配置，避免清空模板正文。
-    const promptSyncs = [
-      { key: 'interrogatorPrompt', agentId: 'agent_interrogator' },
-      { key: 'summaryPrompt', agentId: 'agent_interrogation_recorder' },
-    ] as const;
-    for (const { key, agentId } of promptSyncs) {
-      const value = parsed.data[key];
-      if (typeof value !== 'string' || value.trim() === '') continue;
-      const active = await db.prompts.getActivePromptTemplate('all', agentId);
-      if (!active) continue;
-      await db.prompts.createPromptVersion(active.id, {
-        systemPrompt: value.trim(),
-        changeSummary: '通过审讯室配置同步提示词',
-      });
-    }
-
-    return res.json({ success: true, config });
-  } catch {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});
-
-/** 管理后台：最近审讯会话（只看用量，不展开对话内容）。 */
-adminRouter.get('/interrogation/sessions', adminActionLimiter, requireAdmin, (req, res) => {
-  try {
-    const limit = Math.min(100, Math.max(1, parseInt(String(req.query.limit || '30'), 10) || 30));
-    const items = db.interrogation.listRecentSessions(limit).map((row) => ({
-      id: row.id,
-      userId: row.user_id,
-      email: row.email,
-      status: row.status,
-      turnCount: row.turn_count,
-      summaryGeneratedAt: row.summary_generated_at,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-    }));
-    return res.json({ success: true, items });
-  } catch {
-    return res.status(500).json({ success: false, message: '服务器内部错误' });
-  }
-});

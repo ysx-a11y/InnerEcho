@@ -125,6 +125,7 @@ interrogationRouter.post('/messages', turnLimiter, asyncHandler(async (req: Auth
     maxInputTokens: configRow.maxInputTokens,
     maxOutputTokens: configRow.maxOutputTokens,
     interrogatorPrompt: configRow.interrogatorPrompt,
+    userId,
   });
 
   if (!turn.ok) {
@@ -184,6 +185,7 @@ interrogationRouter.post('/summary', turnLimiter, asyncHandler(async (req: Authe
     messages,
     maxOutputTokens: configRow.maxOutputTokens,
     summaryPrompt: configRow.summaryPrompt,
+    userId,
   });
   const updated = db.interrogation.setSummary(session.id, userId, result.summary);
 

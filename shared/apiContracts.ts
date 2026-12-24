@@ -668,5 +668,69 @@ export interface SystemMetricsReport {
   };
 }
 
+/* ========================== LLM 调用日志（仅排障元数据，严禁含密钥或正文） ========================== */
+
+export type LlmLogScene =
+  | 'dossier_analyze'
+  | 'dossier_reanalyze'
+  | 'interrogation_chat'
+  | 'interrogation_summary'
+  | 'prompt_playground';
+
+export type LlmLogStatus = 'success' | 'error' | 'fallback' | 'retry';
+
+export type LlmErrorCode =
+  | 'missing_api_key'
+  | 'host_not_allowed'
+  | 'http_error'
+  | 'timeout'
+  | 'network_error'
+  | 'empty_content'
+  | 'invalid_json'
+  | 'structured_refusal'
+  | 'degenerate_output'
+  | 'response_format_unsupported'
+  | 'low_credibility'
+  | 'unknown';
+
+export interface AdminLlmCallLogContract {
+  id: string;
+  scene: LlmLogScene;
+  status: LlmLogStatus;
+  errorCode: string | null;
+  errorMessage: string | null;
+  providerHost: string | null;
+  model: string | null;
+  httpStatus: number | null;
+  attempt: number;
+  durationMs: number;
+  promptTokens: number | null;
+  completionTokens: number | null;
+  totalTokens: number | null;
+  dossierId: string | null;
+  userId: string | null;
+  deviceId: string | null;
+  templateId: string | null;
+  createdAt: string;
+}
+
+export interface AdminLlmLogSummaryContract {
+  total: number;
+  success: number;
+  error: number;
+  fallback: number;
+  retry: number;
+  avgDurationMs: number;
+  totalTokens: number;
+  lastErrorAt: string | null;
+}
+
+export interface AdminLlmLogListResponse {
+  success: boolean;
+  items: AdminLlmCallLogContract[];
+  total: number;
+  summary: AdminLlmLogSummaryContract;
+}
+
 
 

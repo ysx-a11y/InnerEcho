@@ -36,8 +36,9 @@ export function getRawDatabase(): Database.Database {
       dbInstance.pragma('busy_timeout = 5000');
       dbInstance.pragma('foreign_keys = OFF');
       logger.info({ dbFile: DB_FILE }, 'better-sqlite3 connected');
-    } catch (err: any) {
-      logger.error({ err: err.message, dbFile: DB_FILE }, 'better-sqlite3 connect failed');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      logger.error({ err: msg, dbFile: DB_FILE }, 'better-sqlite3 connect failed');
       throw err;
     }
   }

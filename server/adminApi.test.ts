@@ -224,7 +224,7 @@ describe('admin API (real DB)', () => {
     expect(res.body.overview.totals.dossiers).toBeGreaterThanOrEqual(1);
     expect(res.body.overview.today.dossiers).toBeGreaterThanOrEqual(1);
     expect(res.body.overview.weekly).toHaveLength(7);
-    expect(res.body.overview.recent.some((r: any) => r.nickname === '概览测试员')).toBe(true);
+    expect(res.body.overview.recent.some((r: { nickname: string }) => r.nickname === '概览测试员')).toBe(true);
   });
 
   it('returns overview stats filtered by custom time ranges and custom date', async () => {
@@ -310,7 +310,7 @@ describe('admin API (real DB)', () => {
       .set('x-admin-token', ADMIN_TOKEN)
       .expect(200);
     const initialActiveId = initial.body.activeId as string;
-    expect(initial.body.items.some((item: any) => item.isBuiltin)).toBe(true);
+    expect(initial.body.items.some((item: { isBuiltin: boolean }) => item.isBuiltin)).toBe(true);
 
     const contentA = '模板 A：请根据输入生成结构化报告，并输出 archetypeTitle、personaDeconstruction、shadowDeconstruction、psychologicalSublimation、resonanceKeywords。'.repeat(3);
     const contentB = '模板 B：请使用自然语言生成 JSON 报告，并保留 archetypeTitle、archetypeSubtitle、disparityScore、personaDeconstruction、shadowDeconstruction、psychologicalSublimation、resonanceKeywords。'.repeat(3);
@@ -364,7 +364,7 @@ describe('admin API (real DB)', () => {
       .get('/api/admin/prompt-templates')
       .set('x-admin-token', ADMIN_TOKEN)
       .expect(200);
-    const builtinId = initial.body.items.find((item: any) => item.isBuiltin).id as string;
+    const builtinId = initial.body.items.find((item: { isBuiltin: boolean; id: string }) => item.isBuiltin).id as string;
 
     const createdA = await request(app)
       .post('/api/admin/prompt-templates')
@@ -461,7 +461,7 @@ describe('admin API (real DB)', () => {
       .get('/api/admin/prompt-templates')
       .set('x-admin-token', ADMIN_TOKEN)
       .expect(200);
-    const builtinId = initial.body.items.find((item: any) => item.isBuiltin).id as string;
+    const builtinId = initial.body.items.find((item: { isBuiltin: boolean; id: string }) => item.isBuiltin).id as string;
     await request(app)
       .post(`/api/admin/prompt-templates/${builtinId}/activate`)
       .set('x-admin-token', ADMIN_TOKEN)
@@ -504,7 +504,7 @@ describe('admin API (real DB)', () => {
       .expect(200);
     expect(res.body.success).toBe(true);
     expect(res.body.total).toBeGreaterThanOrEqual(1);
-    const item = res.body.items.find((d: any) => d.id === saved.id);
+    const item = res.body.items.find((d: { id: string }) => d.id === saved.id);
     expect(item).toBeTruthy();
     expect(item.q_innerDesire).toBe('隐秘渴望自白');
     expect(item.credibilityScore).toBe(88);
@@ -543,7 +543,7 @@ describe('admin API (real DB)', () => {
       .query({ status: 'approved' })
       .set('x-admin-token', ADMIN_TOKEN)
       .expect(200);
-    expect(filtered.body.items.some((d: any) => d.id === saved.id)).toBe(true);
+    expect(filtered.body.items.some((d: { id: string }) => d.id === saved.id)).toBe(true);
   });
 
   it('deletes a single dossier and 404s afterwards', async () => {
@@ -579,8 +579,8 @@ describe('admin API (real DB)', () => {
       .set('x-admin-token', ADMIN_TOKEN)
       .expect(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.telemetry.banks.some((b: any) => b.bankId.includes('standard_bdsm_50'))).toBe(true);
-    expect(res.body.telemetry.topQuestions.some((q: any) => q.questionId === 'std_bdsm_1')).toBe(true);
+    expect(res.body.telemetry.banks.some((b: { bankId: string }) => b.bankId.includes('standard_bdsm_50'))).toBe(true);
+    expect(res.body.telemetry.topQuestions.some((q: { questionId: string }) => q.questionId === 'std_bdsm_1')).toBe(true);
     expect(res.body.telemetry.timeDistribution).toHaveLength(5);
   });
 
@@ -618,8 +618,8 @@ describe('admin API (real DB)', () => {
 
     expect(res.body.success).toBe(true);
     expect(res.body.total).toBeGreaterThanOrEqual(2);
-    const activeItem = res.body.items.find((item: any) => item.id === activeTask.id);
-    const completedItem = res.body.items.find((item: any) => item.id === completedTask.id);
+    const activeItem = res.body.items.find((item: { id: string }) => item.id === activeTask.id);
+    const completedItem = res.body.items.find((item: { id: string }) => item.id === completedTask.id);
 
     expect(activeItem).toBeDefined();
     expect(activeItem.status).toBe('accepted');
@@ -646,9 +646,9 @@ describe('admin API (real DB)', () => {
       .expect(200);
 
     expect(completedRes.body.success).toBe(true);
-    expect(completedRes.body.items.every((it: any) => it.status === 'completed')).toBe(true);
-    expect(completedRes.body.items.some((it: any) => it.id === taskDream.id)).toBe(true);
-    expect(completedRes.body.items.some((it: any) => it.id === taskSub.id)).toBe(false);
+    expect(completedRes.body.items.every((it: { status: string }) => it.status === 'completed')).toBe(true);
+    expect(completedRes.body.items.some((it: { id: string }) => it.id === taskDream.id)).toBe(true);
+    expect(completedRes.body.items.some((it: { id: string }) => it.id === taskSub.id)).toBe(false);
 
     // Filter by category=secret (dream/shadow)
     const secretRes = await request(app)
@@ -657,7 +657,7 @@ describe('admin API (real DB)', () => {
       .expect(200);
 
     expect(secretRes.body.success).toBe(true);
-    expect(secretRes.body.items.every((it: any) => it.category === 'dream' || it.category === 'shadow')).toBe(true);
+    expect(secretRes.body.items.every((it: { category: string }) => it.category === 'dream' || it.category === 'shadow')).toBe(true);
   });
 
   describe('Admin Question Bank Management (/api/admin/banks)', () => {
@@ -673,14 +673,14 @@ describe('admin API (real DB)', () => {
       expect(res.body.stats.presetCount).toBeGreaterThanOrEqual(3);
       expect(res.body.stats.totalQuestions).toBeGreaterThan(0);
 
-      const standardPreset = res.body.items.find((b: any) => b.id === 'standard_bdsm_50');
+      const standardPreset = res.body.items.find((b: { id: string }) => b.id === 'standard_bdsm_50');
       expect(standardPreset).toBeDefined();
       expect(standardPreset.isBuiltin).toBe(true);
       expect(standardPreset.isPublished).toBe(true);
       expect(standardPreset.questionCount).toBe(50);
 
       // 新增内置题库必须同步登记到服务端预置列表，否则管理端题库管理看不到它
-      const normalInsulation = res.body.items.find((b: any) => b.id === 'normal_insulation_18');
+      const normalInsulation = res.body.items.find((b: { id: string }) => b.id === 'normal_insulation_18');
       expect(normalInsulation).toBeDefined();
       expect(normalInsulation.isBuiltin).toBe(true);
       expect(normalInsulation.category).toBe('direct');
@@ -850,13 +850,13 @@ describe('admin API (real DB)', () => {
         .get('/api/admin/banks?status=pending')
         .set('x-admin-token', ADMIN_TOKEN)
         .expect(200);
-      expect(pendingList.body.items.some((b: any) => b.id === bankId)).toBe(false);
+      expect(pendingList.body.items.some((b: { id: string }) => b.id === bankId)).toBe(false);
 
       const rejectedList = await request(app)
         .get('/api/admin/banks?status=rejected')
         .set('x-admin-token', ADMIN_TOKEN)
         .expect(200);
-      expect(rejectedList.body.items.some((b: any) => b.id === bankId)).toBe(true);
+      expect(rejectedList.body.items.some((b: { id: string }) => b.id === bankId)).toBe(true);
 
       // Cleanup
       await request(app)
@@ -871,14 +871,14 @@ describe('admin API (real DB)', () => {
         .get('/api/admin/banks?source=preset')
         .set('x-admin-token', ADMIN_TOKEN)
         .expect(200);
-      expect(presetOnly.body.items.every((b: any) => b.isBuiltin === true)).toBe(true);
+      expect(presetOnly.body.items.every((b: { isBuiltin: boolean }) => b.isBuiltin === true)).toBe(true);
 
       // Filter by category=scientific
       const scientificOnly = await request(app)
         .get('/api/admin/banks?category=scientific')
         .set('x-admin-token', ADMIN_TOKEN)
         .expect(200);
-      expect(scientificOnly.body.items.every((b: any) => b.category === 'scientific')).toBe(true);
+      expect(scientificOnly.body.items.every((b: { category: string }) => b.category === 'scientific')).toBe(true);
 
       // Filter by search=背德
       const searchRes = await request(app)
@@ -907,7 +907,7 @@ describe('admin API (real DB)', () => {
       expect(listRes.body.stats.totalUsers).toBeGreaterThanOrEqual(1);
       expect(listRes.body.stats.withoutDossierCount).toBeGreaterThanOrEqual(1);
 
-      const found = listRes.body.items.find((u: any) => u.id === userId);
+      const found = listRes.body.items.find((u: { id: string }) => u.id === userId);
       expect(found).toBeDefined();
       expect(found.email).toBe('user_mgmt_test@example.com');
       expect(found.dossierCount).toBe(0);
@@ -918,7 +918,7 @@ describe('admin API (real DB)', () => {
         .set('x-admin-token', ADMIN_TOKEN)
         .expect(200);
 
-      expect(noDossierRes.body.items.some((u: any) => u.id === userId)).toBe(true);
+      expect(noDossierRes.body.items.some((u: { id: string }) => u.id === userId)).toBe(true);
 
       // 4. Fetch details
       const detailRes = await request(app)
@@ -944,7 +944,7 @@ describe('admin API (real DB)', () => {
         .set('x-admin-token', ADMIN_TOKEN)
         .expect(200);
 
-      expect(deletedList.body.items.some((u: any) => u.id === userId)).toBe(true);
+      expect(deletedList.body.items.some((u: { id: string }) => u.id === userId)).toBe(true);
     });
 
     it('GET /api/admin/pending-counts returns pending counts for banks and echoes', async () => {

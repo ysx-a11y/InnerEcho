@@ -45,9 +45,9 @@ describe('注销后的设备隔离：新旧账号在前端不得互相可见', (
 
     // 旧账号本人可见自己的密信与待审心声
     const ownMail = await oldAgent.get('/api/mailbox/my').set('X-Device-Id', deviceId).expect(200);
-    expect(ownMail.body.messages.some((m: any) => m.id === oldMessageId)).toBe(true);
+    expect(ownMail.body.messages.some((m: { id: string }) => m.id === oldMessageId)).toBe(true);
     const ownEchoes = await oldAgent.get('/api/echoes').set('X-Device-Id', deviceId).expect(200);
-    expect(ownEchoes.body.myPendingEchoes?.some((e: any) => e.id === echoId)).toBe(true);
+    expect(ownEchoes.body.myPendingEchoes?.some((e: { id: string }) => e.id === echoId)).toBe(true);
 
     // 旧账号注销
     await oldAgent
@@ -85,7 +85,7 @@ describe('注销后的设备隔离：新旧账号在前端不得互相可见', (
       .expect(200);
 
     const publicList = await newAgent.get('/api/echoes').set('X-Device-Id', deviceId).expect(200);
-    const approved = publicList.body.items.find((e: any) => e.id === echoId);
+    const approved = publicList.body.items.find((e: { id: string }) => e.id === echoId);
     expect(approved).toBeDefined();
     expect(approved.isMine).toBe(false);
 
@@ -95,7 +95,7 @@ describe('注销后的设备隔离：新旧账号在前端不得互相可见', (
       .get('/api/echoes')
       .set('X-Device-Id', 'other_device_reader')
       .expect(200);
-    expect(afterDeleteAttempt.body.items.some((e: any) => e.id === echoId)).toBe(true);
+    expect(afterDeleteAttempt.body.items.some((e: { id: string }) => e.id === echoId)).toBe(true);
   });
 
   it('未绑定账号的匿名遗留仍归本设备（注册后可见）', async () => {
@@ -117,7 +117,7 @@ describe('注销后的设备隔离：新旧账号在前端不得互相可见', (
       .expect(200);
 
     const mine = await agent.get('/api/mailbox/my').set('X-Device-Id', deviceId).expect(200);
-    expect(mine.body.messages.some((m: any) => String(m.content).includes('登录前'))).toBe(true);
+    expect(mine.body.messages.some((m: { content: unknown }) => String(m.content).includes('登录前'))).toBe(true);
   });
 
   it('共鸣、身价自评与投票状态也只按账号隔离，新账号可独立操作且不继承旧账号状态', async () => {
@@ -195,7 +195,7 @@ describe('注销后的设备隔离：新旧账号在前端不得互相可见', (
 
     // 1) 共鸣状态不继承：旧账号点亮的共鸣在新账号看来必须未点亮
     const echoes = await newAgent.get('/api/echoes').set('X-Device-Id', deviceId).expect(200);
-    const visibleEcho = echoes.body.items.find((e: any) => e.id === echoId);
+    const visibleEcho = echoes.body.items.find((e: { id: string }) => e.id === echoId);
     expect(visibleEcho).toBeDefined();
     expect(visibleEcho.isMine).toBe(false);
     expect(visibleEcho.isResonated).toBe(false);

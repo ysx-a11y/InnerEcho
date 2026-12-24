@@ -186,7 +186,7 @@ export class TaskRepo {
     const offset = Math.max(0, input.offset ?? 0);
 
     const conditions: string[] = [];
-    const params: any[] = [];
+    const params: unknown[] = [];
 
     if (input.status && input.status !== 'all') {
       conditions.push('ut.status = ?');
@@ -222,6 +222,7 @@ export class TaskRepo {
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const totalRow = this.db.prepare(`SELECT COUNT(*) c FROM user_tasks ut ${whereClause}`).get(...params) as { c: number } | undefined;
+    type AdminTaskQueryRow = UserTaskRow & { email: string | null; nickname: string | null };
     const rows = this.db
       .prepare(
         `SELECT ut.*, u.email,
@@ -232,15 +233,15 @@ export class TaskRepo {
          ORDER BY ut.accepted_at DESC
          LIMIT ? OFFSET ?`
       )
-      .all(...params, limit, offset) as any[];
+      .all(...params, limit, offset) as AdminTaskQueryRow[];
 
     const userIds = Array.from(new Set(rows.map((r) => r.user_id).filter(Boolean)));
-    let customTasks: any[] = [];
+    let customTasks: CustomTaskDefinitionRow[] = [];
     if (userIds.length > 0) {
       const placeholders = userIds.map(() => '?').join(',');
       customTasks = this.db
         .prepare(`SELECT * FROM custom_task_definitions WHERE user_id IN (${placeholders})`)
-        .all(...userIds) as any[];
+        .all(...userIds) as CustomTaskDefinitionRow[];
     }
 
     const decryptedItems: AdminTaskSummary[] = rows.map((row) => {
@@ -272,11 +273,11 @@ export class TaskRepo {
         if (customTask) {
           title = customTask.title;
           description = customTask.description;
-          category = customTask.category;
+          category = customTask.category as 'subconscious' | 'dream' | 'shadow' | 'persona';
         }
       }
 
-      let attachments: any[] = [];
+      let attachments: unknown[] = [];
       if (attachmentsJson) {
         try {
           const parsed = JSON.parse(attachmentsJson);
@@ -520,11 +521,11 @@ export class TaskRepo {
          MIN(price) as min_price,
          AVG(price) as avg_price
        FROM special_evaluations WHERE task_type = ?`
-    ).get(taskType) as any;
+    ).get(taskType) as { total_count: number; max_price: number | null; min_price: number | null; avg_price: number | null } | undefined;
 
     const allPrices = (this.db.prepare(
       `SELECT price FROM special_evaluations WHERE task_type = ? ORDER BY price ASC`
-    ).all(taskType) as any[]).map((r) => Number(r.price));
+    ).all(taskType) as { price: number }[]).map((r) => Number(r.price));
 
     let medianPrice = 0;
     if (allPrices.length > 0) {
@@ -551,8 +552,21 @@ export class TaskRepo {
     const nicknameSubquery = `(SELECT nickname FROM dossiers WHERE user_id = se.user_id ORDER BY created_at DESC LIMIT 1)`;
     const searchTerm = input.search?.trim() || null;
 
+    interface SpecialEvalAdminRow {
+      id: string;
+      user_id: string | null;
+      email: string | null;
+      nickname: string | null;
+      device_id: string;
+      task_type: string;
+      price: number;
+      self_evaluation: string;
+      created_at: string;
+      updated_at: string;
+    }
+
     let total: number;
-    let rows: any[];
+    let rows: SpecialEvalAdminRow[];
 
     if (searchTerm) {
       // 自评文本加密存储，无法用 SQL LIKE 检索：拉取当前任务类型的全部记录，
@@ -563,7 +577,7 @@ export class TaskRepo {
         LEFT JOIN users u ON se.user_id = u.id
         WHERE ${whereClause}
       `;
-      const allRows = this.db.prepare(allSql).all(...params) as any[];
+      const allRows = this.db.prepare(allSql).all(...params) as SpecialEvalAdminRow[];
       const needle = searchTerm.toLowerCase();
       const matched = allRows.filter((row) => {
         const selfEvaluation = isFieldEncryptionEnabled()
@@ -594,7 +608,7 @@ export class TaskRepo {
         ORDER BY ${sortField} ${sortOrder}
         LIMIT ? OFFSET ?
       `;
-      rows = this.db.prepare(listSql).all(...params, limit, offset) as any[];
+      rows = this.db.prepare(listSql).all(...params, limit, offset) as SpecialEvalAdminRow[];
     }
 
     // 解密与计算排名
@@ -685,7 +699,19 @@ export class TaskRepo {
       GROUP BY se.id
     `;
 
-    const allRows = this.db.prepare(listSql).all(taskType) as any[];
+    interface LeaderboardRawRow {
+      id: string;
+      user_id: string | null;
+      device_id: string;
+      price: number;
+      self_evaluation: string;
+      created_at: string;
+      user_nickname: string | null;
+      profile_nickname: string | null;
+      upvotes: number;
+      downvotes: number;
+    }
+    const allRows = this.db.prepare(listSql).all(taskType) as LeaderboardRawRow[];
 
     // 3. 解密文本并计算净分
     const mapped = allRows.map((row) => {

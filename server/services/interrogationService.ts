@@ -1,6 +1,36 @@
 import type { InterrogationMessageRow, InterrogationSessionRow } from '../db/repositories/interrogationRepo.js';
+import { db } from '../db.js';
 import { callLlmChat, type LlmChatMessage } from '../utils/llmChat.js';
+import { sanitizeLlmErrorText } from '../utils/llmLogSanitizer.js';
 import { renderInterrogatorPrompt, resolveSummaryTemplate } from './interrogationPrompts.js';
+
+function recordInterrogationLlmLog(
+  scene: 'interrogation_chat' | 'interrogation_summary',
+  userId: string | null | undefined,
+  entry: Parameters<typeof db.llmLogs.record>[0] extends infer _T ? {
+    status: 'success' | 'error' | 'fallback' | 'retry';
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    providerHost?: string | null;
+    model?: string | null;
+    httpStatus?: number | null;
+    attempt?: number;
+    durationMs?: number;
+    promptTokens?: number | null;
+    completionTokens?: number | null;
+    totalTokens?: number | null;
+  } : never
+): void {
+  try {
+    db.llmLogs.record({
+      scene,
+      ...entry,
+      userId: userId ?? null,
+    });
+  } catch {
+    // 日志落库失败不影响审讯室主流程
+  }
+}
 
 /** 只依赖审讯用得到的字段，避免把服务端/共享两套 DossierSummary 类型绑死。 */
 export interface InterrogationDossierLike {
@@ -109,6 +139,7 @@ export async function runInterrogationTurn(input: {
   maxOutputTokens: number;
   /** 管理端自定义的审讯者提示词；空则用默认。 */
   interrogatorPrompt?: string | null;
+  userId?: string | null;
 }): Promise<InterrogationTurnResult> {
   const systemPrompt = buildInterrogationSystemPrompt(input.dossier, input.interrogatorPrompt);
   const history = trimHistoryToBudget(systemPrompt, toChatMessages(input.history), input.message, input.maxInputTokens);
@@ -122,7 +153,12 @@ export async function runInterrogationTurn(input: {
     { role: 'user', content: input.message },
   ];
 
-  const result = await callLlmChat({ messages, maxOutputTokens: input.maxOutputTokens, temperature: 0.85 });
+  const result = await callLlmChat({
+    messages,
+    maxOutputTokens: input.maxOutputTokens,
+    temperature: 0.85,
+    onAttempt: (attempt) => recordInterrogationLlmLog('interrogation_chat', input.userId, attempt),
+  });
   if (!result.ok) {
     if (result.errorMessage === 'Missing LLM_API_KEY') {
       return { ok: false, code: 'llm_not_configured', message: '审讯室暂未配置模型，请稍后再试。' };
@@ -159,6 +195,7 @@ export async function generateInterrogationSummary(input: {
   maxOutputTokens: number;
   /** 管理端自定义的总结提示词；空则用默认。 */
   summaryPrompt?: string | null;
+  userId?: string | null;
 }): Promise<{ summary: string; usedFallback: boolean }> {
   const dialogue = input.messages
     .map((row) => `${row.role === 'user' ? '来访者' : '审讯者'}：${row.content}`)
@@ -180,10 +217,20 @@ export async function generateInterrogationSummary(input: {
     ],
     maxOutputTokens: Math.max(120, Math.min(400, input.maxOutputTokens)),
     temperature: 0.6,
+    onAttempt: (attempt) => recordInterrogationLlmLog('interrogation_summary', input.userId, attempt),
   });
 
   if (result.ok && result.content) {
     return { summary: result.content, usedFallback: false };
   }
+  recordInterrogationLlmLog('interrogation_summary', input.userId, {
+    status: 'fallback',
+    errorCode: result.errorCode ?? 'unknown',
+    errorMessage: sanitizeLlmErrorText(`审讯总结失败，已使用兜底文案：${result.errorMessage ?? 'unknown'}`),
+    providerHost: result.providerHost ?? null,
+    model: result.model ?? null,
+    httpStatus: result.httpStatus ?? null,
+    durationMs: result.durationMs ?? 0,
+  });
   return { summary: buildFallbackSummary(input.session, input.messages), usedFallback: true };
 }

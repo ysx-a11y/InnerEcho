@@ -16,7 +16,7 @@ describe('Midnight Echo Well API', () => {
     expect(res.body.success).toBe(true);
     expect(Array.isArray(res.body.items)).toBe(true);
     expect(res.body.items.length).toBeGreaterThanOrEqual(10);
-    expect(res.body.items.some((i: any) => i.isPreset === true)).toBe(true);
+    expect(res.body.items.some((i: { isPreset: boolean }) => i.isPreset === true)).toBe(true);
   });
 
   it('POST /api/echoes creates whisper with pending status and blocks PII', async () => {
@@ -59,7 +59,7 @@ describe('Midnight Echo Well API', () => {
       .set('X-Device-Id', 'other_device_reader')
       .expect(200);
 
-    const existsInPublic = otherUserRes.body.items.some((i: any) => i.id === echoId);
+    const existsInPublic = otherUserRes.body.items.some((i: { id: string }) => i.id === echoId);
     expect(existsInPublic).toBe(false);
 
     // 4. 作者自己的设备请求 -> 在 myPendingEchoes 中可见
@@ -69,7 +69,7 @@ describe('Midnight Echo Well API', () => {
       .expect(200);
 
     expect(authorRes.body.myPendingEchoes).toBeDefined();
-    const myPending = authorRes.body.myPendingEchoes?.find((i: any) => i.id === echoId);
+    const myPending = authorRes.body.myPendingEchoes?.find((i: { id: string }) => i.id === echoId);
     expect(myPending).toBeDefined();
     expect(myPending?.auditStatus).toBe('pending');
 
@@ -86,7 +86,7 @@ describe('Midnight Echo Well API', () => {
       .set('X-Device-Id', 'other_device_reader')
       .expect(200);
 
-    const foundApproved = afterApprovalRes.body.items.find((i: any) => i.id === echoId);
+    const foundApproved = afterApprovalRes.body.items.find((i: { id: string }) => i.id === echoId);
     expect(foundApproved).toBeDefined();
     expect(foundApproved.surfaceRole).toBe('夜班急诊医生');
 
@@ -124,14 +124,14 @@ describe('Midnight Echo Well API', () => {
       .set('X-Device-Id', 'other_device_reader')
       .expect(200);
 
-    expect(tagMatchRes.body.items.some((i: any) => i.id === echoId)).toBe(true);
+    expect(tagMatchRes.body.items.some((i: { id: string }) => i.id === echoId)).toBe(true);
 
     const tagMismatchRes = await request(app)
       .get('/api/echoes?tag=角色扮演')
       .set('X-Device-Id', 'other_device_reader')
       .expect(200);
 
-    expect(tagMismatchRes.body.items.some((i: any) => i.id === echoId)).toBe(false);
+    expect(tagMismatchRes.body.items.some((i: { id: string }) => i.id === echoId)).toBe(false);
 
     // 10. 管理员下架 (flagged)
     await request(app)
@@ -146,7 +146,7 @@ describe('Midnight Echo Well API', () => {
       .set('X-Device-Id', 'other_device_reader')
       .expect(200);
 
-    expect(flaggedPublicRes.body.items.some((i: any) => i.id === echoId)).toBe(false);
+    expect(flaggedPublicRes.body.items.some((i: { id: string }) => i.id === echoId)).toBe(false);
 
     // 12. 下架状态下管理员可物理删除
     await request(app)
@@ -160,7 +160,7 @@ describe('Midnight Echo Well API', () => {
       .set('X-Admin-Token', adminToken)
       .expect(200);
 
-    expect(adminListAfterDelete.body.items.some((i: any) => i.id === echoId)).toBe(false);
+    expect(adminListAfterDelete.body.items.some((i: { id: string }) => i.id === echoId)).toBe(false);
   });
 
   it('validates echo creation payloads and enforces content constraints', async () => {

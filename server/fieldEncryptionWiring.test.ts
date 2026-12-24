@@ -90,8 +90,12 @@ describe('字段级落库加密接线（fieldCrypto → db）', () => {
     expect(rows[0].chapter1.durationSeconds).toBe(37);
     expect(rows[0].selectedShadowTags).toEqual(['私密标签']);
     expect(rows[0].diagnosticResult?.shadowDeconstruction).toBe('诊断中的私密阴影解读');
-    expect(rows[0].quizPayload.userTextAnswers['q-private']).toBe('开放题私密答案');
-    expect(rows[0].quizPayload.questionLogs[0].finalValue.textInput).toBe('日志中的私密答案');
+    const qp1 = rows[0].quizPayload as {
+      userTextAnswers: Record<string, string>;
+      questionLogs: Array<{ finalValue: { textInput: string } }>;
+    };
+    expect(qp1.userTextAnswers['q-private']).toBe('开放题私密答案');
+    expect(qp1.questionLogs[0].finalValue.textInput).toBe('日志中的私密答案');
     expect((rows[0].telemetry.fieldTelemetryMap as Record<string, string>).secret).toBe('private-telemetry');
 
     const stats = await db.getUserStats(user.id);
@@ -141,6 +145,7 @@ describe('字段级落库加密接线（fieldCrypto → db）', () => {
 
     const rows = await db.getDossierHistoryByUserId(user.id);
     expect(rows[0].chapter3.secretWords).toBe('玻璃与月光');
-    expect(rows[0].quizPayload.userTextAnswers['q-private']).toBe('开放题私密答案');
+    const qp2 = rows[0].quizPayload as { userTextAnswers: Record<string, string> };
+    expect(qp2.userTextAnswers['q-private']).toBe('开放题私密答案');
   });
 });

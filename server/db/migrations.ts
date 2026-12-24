@@ -13,6 +13,8 @@ import { migrationV38 } from './migrations/v38.js';
 import { migrationV39 } from './migrations/v39.js';
 import { migrationV40 } from './migrations/v40.js';
 import { migrationV41 } from './migrations/v41.js';
+import { migrationV42 } from './migrations/v42.js';
+import { migrationV43 } from './migrations/v43.js';
 
 export type { Migration, BetterSqliteDatabase };
 
@@ -25,6 +27,8 @@ export const migrations: Migration[] = [
   migrationV39,
   migrationV40,
   migrationV41,
+  migrationV42,
+  migrationV43,
 ];
 
 export const LATEST_DATABASE_VERSION = migrations.at(-1)?.version ?? 0;

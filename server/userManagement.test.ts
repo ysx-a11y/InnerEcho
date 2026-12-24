@@ -142,8 +142,8 @@ describe('Admin User Management & Pending Counts Test Suite', () => {
       .set('x-admin-token', ADMIN_TOKEN)
       .expect(200);
 
-    expect(noDossierList.body.items.some((u: any) => u.id === userWithoutDossier.id)).toBe(true);
-    expect(noDossierList.body.items.some((u: any) => u.id === userWithDossier.id)).toBe(false);
+    expect(noDossierList.body.items.some((u: { id: string }) => u.id === userWithoutDossier.id)).toBe(true);
+    expect(noDossierList.body.items.some((u: { id: string }) => u.id === userWithDossier.id)).toBe(false);
 
     // 5. 查看用户完整详情 (画像数据钻取)
     const detailRes = await request(app)
@@ -185,7 +185,7 @@ describe('Admin User Management & Pending Counts Test Suite', () => {
       .set('x-admin-token', ADMIN_TOKEN)
       .expect(200);
 
-    expect(deletedRes.body.items.some((u: any) => u.id === userWithoutDossier.id)).toBe(true);
+    expect(deletedRes.body.items.some((u: { id: string }) => u.id === userWithoutDossier.id)).toBe(true);
 
     // 9. 过滤 status=active 验证不再包含该用户
     const activeRes = await request(app)
@@ -194,7 +194,7 @@ describe('Admin User Management & Pending Counts Test Suite', () => {
       .set('x-admin-token', ADMIN_TOKEN)
       .expect(200);
 
-    expect(activeRes.body.items.some((u: any) => u.id === userWithoutDossier.id)).toBe(false);
+    expect(activeRes.body.items.some((u: { id: string }) => u.id === userWithoutDossier.id)).toBe(false);
   });
 
   it('GET /api/admin/pending-counts reflects real-time audit queue fluctuations', async () => {

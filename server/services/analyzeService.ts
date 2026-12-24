@@ -1,17 +1,26 @@
 import { config } from '../config.js';
-import { db } from '../db.js';
+import { db, type RecordLlmCallLogInput } from '../db.js';
 import { logger, logError } from '../logger.js';
 import { buildDynamicLLMPrompt } from '../promptBuilder.js';
 import type { FullDossierData, LlmAnalysisJson } from '../types.js';
 import { evaluateInputCredibility, generateFallbackAnalysis } from '../utils/credibility.js';
 import { callLlm } from '../utils/llm.js';
 import { detectDegenerateAnalysis } from '../utils/llmDegenerate.js';
+import { extractProviderHost, sanitizeLlmErrorText } from '../utils/llmLogSanitizer.js';
 import { sanitizePayloadForLog } from '../utils/security.js';
 import { sanitizeAnalysisForUser } from './dossierPayload.js';
 import type {
   AnalyzeDossierResponse,
   LlmProviderConfig,
 } from '../../shared/apiContracts.js';
+
+function safeRecordLlmLog(entry: RecordLlmCallLogInput): void {
+  try {
+    db.llmLogs.record(entry);
+  } catch (error) {
+    logError(error, { stage: 'llmLogs.record', scene: entry.scene }, 'failed to persist LLM call log');
+  }
+}
 
 export interface AnalyzeRequest {
   dossierData: FullDossierData;
@@ -68,6 +77,8 @@ export async function analyzeDossier(
   const customConfig = input.customConfig ?? {};
   const credibility = evaluateInputCredibility(dossierData);
   const apiKey = (customConfig.apiKey || config.llmApiKey).trim();
+  const providerHost = extractProviderHost(customConfig.baseUrl || config.llmBaseUrl);
+  const effectiveModel = (customConfig.model || config.llmModel).trim();
 
   if (credibility.score < 45 || !apiKey) {
     logger.info(
@@ -76,6 +87,19 @@ export async function analyzeDossier(
     );
     const fallback = generateFallbackAnalysis(dossierData, credibility);
     const saved = await saveDossierResult(userId, deviceId, dossierData, fallback, 'saveDossier-fallback');
+    safeRecordLlmLog({
+      scene: 'dossier_analyze',
+      status: 'fallback',
+      errorCode: !apiKey ? 'missing_api_key' : 'low_credibility',
+      errorMessage: !apiKey
+        ? '未配置 LLM_API_KEY，已跳过模型调用并走兜底报告'
+        : `可信度评分过低（${credibility.score} < 45），已拦截并走兜底报告`,
+      providerHost,
+      model: effectiveModel,
+      dossierId: saved.id,
+      userId,
+      deviceId: deviceId || null,
+    });
     return {
       success: true,
       data: sanitizeAnalysisForUser(fallback) as LlmAnalysisJson,
@@ -87,11 +111,32 @@ export async function analyzeDossier(
 
   const bankCategory = resolvePromptCategory(dossierData?.completedBanks);
   const activePrompt = await db.getActivePromptTemplate(bankCategory);
+  let sawAttemptLog = false;
   const llmResult = await callLlm({
     baseUrl: customConfig.baseUrl,
     apiKey,
     model: customConfig.model,
     messages: [{ role: 'user', content: buildDynamicLLMPrompt(dossierData, activePrompt?.content) }],
+    onAttempt: (attempt) => {
+      sawAttemptLog = true;
+      safeRecordLlmLog({
+        scene: 'dossier_analyze',
+        status: attempt.status,
+        errorCode: attempt.errorCode ?? null,
+        errorMessage: attempt.errorMessage ?? null,
+        providerHost: attempt.providerHost,
+        model: attempt.model,
+        httpStatus: attempt.httpStatus ?? null,
+        attempt: attempt.attempt,
+        durationMs: attempt.durationMs,
+        promptTokens: attempt.promptTokens ?? null,
+        completionTokens: attempt.completionTokens ?? null,
+        totalTokens: attempt.totalTokens ?? null,
+        userId,
+        deviceId: deviceId || null,
+        templateId: activePrompt?.id ?? null,
+      });
+    },
   });
 
   if (!llmResult.ok || !llmResult.data) {
@@ -115,6 +160,37 @@ export async function analyzeDossier(
 
     const fallback = generateFallbackAnalysis(dossierData, credibility);
     const saved = await saveDossierResult(userId, deviceId, dossierData, fallback, 'saveDossier-llm-failed');
+    if (!sawAttemptLog) {
+      safeRecordLlmLog({
+        scene: 'dossier_analyze',
+        status: 'error',
+        errorCode: llmResult.errorCode ?? 'unknown',
+        errorMessage: sanitizeLlmErrorText(llmResult.errorMessage ?? 'unknown LLM error'),
+        providerHost: llmResult.providerHost ?? providerHost,
+        model: llmResult.model ?? effectiveModel,
+        httpStatus: llmResult.httpStatus ?? null,
+        durationMs: llmResult.durationMs ?? 0,
+        dossierId: saved.id,
+        userId,
+        deviceId: deviceId || null,
+        templateId: activePrompt?.id ?? null,
+      });
+    }
+    safeRecordLlmLog({
+      scene: 'dossier_analyze',
+      status: 'fallback',
+      errorCode: llmResult.errorCode ?? 'unknown',
+      errorMessage: sanitizeLlmErrorText(`LLM 调用失败，已落库兜底报告：${llmResult.errorMessage ?? 'unknown'}`),
+      providerHost: llmResult.providerHost ?? providerHost,
+      model: llmResult.model ?? effectiveModel,
+      httpStatus: llmResult.httpStatus ?? null,
+      attempt: llmResult.attempts ?? 1,
+      durationMs: llmResult.durationMs ?? 0,
+      dossierId: saved.id,
+      userId,
+      deviceId: deviceId || null,
+      templateId: activePrompt?.id ?? null,
+    });
     return {
       success: true,
       data: sanitizeAnalysisForUser(fallback) as LlmAnalysisJson,
@@ -140,6 +216,19 @@ export async function analyzeDossier(
       : undefined,
   };
   const saved = await saveDossierResult(userId, deviceId, dossierDataToSave, finalAnalysis, 'saveDossier-success');
+  if (!sawAttemptLog) {
+    safeRecordLlmLog({
+      scene: 'dossier_analyze',
+      status: 'success',
+      providerHost: llmResult.providerHost ?? providerHost,
+      model: llmResult.model ?? effectiveModel,
+      durationMs: llmResult.durationMs ?? 0,
+      dossierId: saved.id,
+      userId,
+      deviceId: deviceId || null,
+      templateId: activePrompt?.id ?? null,
+    });
+  }
   return { success: true, data: sanitizeAnalysisForUser(finalAnalysis) as LlmAnalysisJson, saved: true, dossierId: saved.id };
 }
 
@@ -148,25 +237,95 @@ export async function analyzeDossier(
  * 由调用方负责把结果写回原行的 diagnostic_result_json。
  */
 export async function reanalyzeDossierData(
-  dossierData: FullDossierData
+  dossierData: FullDossierData,
+  meta?: { dossierId?: string | null; userId?: string | null; deviceId?: string | null }
 ): Promise<{ data: LlmAnalysisJson; isFallback: boolean; error?: string }> {
   const credibility = evaluateInputCredibility(dossierData);
   const apiKey = config.llmApiKey.trim();
+  const providerHost = extractProviderHost(config.llmBaseUrl);
+  const effectiveModel = config.llmModel.trim();
 
   if (credibility.score < 45 || !apiKey) {
+    safeRecordLlmLog({
+      scene: 'dossier_reanalyze',
+      status: 'fallback',
+      errorCode: !apiKey ? 'missing_api_key' : 'low_credibility',
+      errorMessage: !apiKey
+        ? '未配置 LLM_API_KEY，重评已走兜底报告'
+        : `可信度评分过低（${credibility.score} < 45），重评已走兜底报告`,
+      providerHost,
+      model: effectiveModel,
+      dossierId: meta?.dossierId ?? null,
+      userId: meta?.userId ?? null,
+      deviceId: meta?.deviceId ?? null,
+    });
     return { data: generateFallbackAnalysis(dossierData, credibility), isFallback: true };
   }
 
   const bankCategory = resolvePromptCategory(dossierData?.completedBanks);
   const activePrompt = await db.getActivePromptTemplate(bankCategory);
+  let sawAttemptLog = false;
   const llmResult = await callLlm({
     messages: [{ role: 'user', content: buildDynamicLLMPrompt(dossierData, activePrompt?.content) }],
+    onAttempt: (attempt) => {
+      sawAttemptLog = true;
+      safeRecordLlmLog({
+        scene: 'dossier_reanalyze',
+        status: attempt.status,
+        errorCode: attempt.errorCode ?? null,
+        errorMessage: attempt.errorMessage ?? null,
+        providerHost: attempt.providerHost,
+        model: attempt.model,
+        httpStatus: attempt.httpStatus ?? null,
+        attempt: attempt.attempt,
+        durationMs: attempt.durationMs,
+        promptTokens: attempt.promptTokens ?? null,
+        completionTokens: attempt.completionTokens ?? null,
+        totalTokens: attempt.totalTokens ?? null,
+        dossierId: meta?.dossierId ?? null,
+        userId: meta?.userId ?? null,
+        deviceId: meta?.deviceId ?? null,
+        templateId: activePrompt?.id ?? null,
+      });
+    },
   });
-  if (!llmResult.ok || !llmResult.data || detectDegenerateAnalysis(llmResult.data).degenerate) {
+  const isDegenerate = Boolean(llmResult.data && detectDegenerateAnalysis(llmResult.data).degenerate);
+  if (!llmResult.ok || !llmResult.data || isDegenerate) {
+    const errMsg = llmResult.errorMessage ?? 'LLM 返回结果异常';
+    if (!sawAttemptLog) {
+      safeRecordLlmLog({
+        scene: 'dossier_reanalyze',
+        status: 'error',
+        errorCode: isDegenerate ? 'degenerate_output' : (llmResult.errorCode ?? 'unknown'),
+        errorMessage: sanitizeLlmErrorText(errMsg),
+        providerHost: llmResult.providerHost ?? providerHost,
+        model: llmResult.model ?? effectiveModel,
+        httpStatus: llmResult.httpStatus ?? null,
+        durationMs: llmResult.durationMs ?? 0,
+        dossierId: meta?.dossierId ?? null,
+        userId: meta?.userId ?? null,
+        deviceId: meta?.deviceId ?? null,
+        templateId: activePrompt?.id ?? null,
+      });
+    }
+    safeRecordLlmLog({
+      scene: 'dossier_reanalyze',
+      status: 'fallback',
+      errorCode: isDegenerate ? 'degenerate_output' : (llmResult.errorCode ?? 'unknown'),
+      errorMessage: sanitizeLlmErrorText(`重评失败，已写回兜底报告：${errMsg}`),
+      providerHost: llmResult.providerHost ?? providerHost,
+      model: llmResult.model ?? effectiveModel,
+      httpStatus: llmResult.httpStatus ?? null,
+      durationMs: llmResult.durationMs ?? 0,
+      dossierId: meta?.dossierId ?? null,
+      userId: meta?.userId ?? null,
+      deviceId: meta?.deviceId ?? null,
+      templateId: activePrompt?.id ?? null,
+    });
     return {
       data: generateFallbackAnalysis(dossierData, credibility),
       isFallback: true,
-      error: llmResult.errorMessage ?? 'LLM 返回结果异常',
+      error: errMsg,
     };
   }
 

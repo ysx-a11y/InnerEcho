@@ -45,6 +45,13 @@ export const config = {
       .map((s) => s.trim())
       .filter(Boolean),
   databaseFile: parsed.DATABASE_FILE,
+  /** Extra IPs exempt from honeypot trapping (e.g. admin egress / office NAT). */
+  honeypotWhitelistIps: new Set<string>(
+    (parsed.HONEYPOT_WHITELIST_IPS ?? '')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+  ),
   nodeEnv: parsed.NODE_ENV,
   isProd: parsed.NODE_ENV === 'production',
   /** Sentry DSN — undefined skips Sentry initialization. */

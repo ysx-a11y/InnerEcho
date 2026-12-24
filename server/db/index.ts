@@ -39,10 +39,15 @@ import { WhisperMailboxRepo } from './repositories/whisperMailboxRepo.js';
 import { InterrogationRepo } from './repositories/interrogationRepo.js';
 import { DictRepo } from './repositories/dictRepo.js';
 import { AiAgentRepo } from './repositories/aiAgentRepo.js';
+import { LlmLogRepo } from './repositories/llmLogRepo.js';
+import { GameRecordRepo } from './repositories/gameRecordRepo.js';
+export type { HoneypotBanScope, HoneypotBanSummary } from './repositories/securityRepo.js';
 import {
   SecurityRepo,
   type RegisterHoneypotTriggerInput,
   type HoneypotBanRow,
+  type HoneypotBanListParams,
+  type HoneypotBanListResult,
   type RecordSecurityEventInput,
   type SecurityEventRow,
   type SecurityEventListParams,
@@ -57,6 +62,8 @@ import {
 export type {
   RegisterHoneypotTriggerInput,
   HoneypotBanRow,
+  HoneypotBanListParams,
+  HoneypotBanListResult,
   RecordSecurityEventInput,
   SecurityEventRow,
   SecurityEventListParams,
@@ -64,6 +71,7 @@ export type {
   SecurityEventChainSnapshot,
 } from './repositories/securityRepo.js';
 export type { ConsumeAbuseQuotaInput, AbuseQuotaResult } from './repositories/abuseRepo.js';
+export type { RecordLlmCallLogInput, LlmCallLogListParams } from './repositories/llmLogRepo.js';
 
 export {
   databaseReady,
@@ -80,6 +88,7 @@ export {
   AbuseRepo,
   WhisperMailboxRepo,
   DictRepo,
+  LlmLogRepo,
 };
 
 import { upgradeSensitiveStorageEncryption as upgradeSensitiveStorageEncryptionInternal } from './crypto.js';
@@ -108,6 +117,10 @@ export class DatabaseFacade {
   public dict: DictRepo;
   /** AI 智能体能力与动态变量中台 */
   public aiAgent: AiAgentRepo;
+  /** LLM 调用日志（仅排障元数据，严禁写入密钥或问卷正文） */
+  public llmLogs: LlmLogRepo;
+  /** 互动小游戏结果记录（如 3 秒潜意识二选一） */
+  public gameRecords: GameRecordRepo;
 
   constructor(rawDb?: Database.Database) {
     this.rawDb = initDatabaseSync(rawDb);
@@ -124,6 +137,8 @@ export class DatabaseFacade {
     this.interrogation = new InterrogationRepo(this.rawDb);
     this.dict = new DictRepo(this.rawDb);
     this.aiAgent = new AiAgentRepo(this.rawDb);
+    this.llmLogs = new LlmLogRepo(this.rawDb);
+    this.gameRecords = new GameRecordRepo(this.rawDb);
   }
 
   // ================= Security Methods =================
@@ -137,6 +152,14 @@ export class DatabaseFacade {
 
   async deleteHoneypotBan(ipKey: string): Promise<boolean> {
     return this.security.deleteHoneypotBan(ipKey);
+  }
+
+  listHoneypotBans(params: HoneypotBanListParams): HoneypotBanListResult {
+    return this.security.listHoneypotBans(params);
+  }
+
+  pruneExpiredHoneypotBans(cutoffMs: number): number {
+    return this.security.pruneExpiredHoneypotBans(cutoffMs);
   }
 
   async countActiveHoneypotBans(nowMs: number): Promise<number> {
@@ -222,7 +245,7 @@ export class DatabaseFacade {
   }
 
   async getDeviceBasicInfo(deviceId: string): Promise<ChapterOneData | null> {
-    return this.users.getDeviceBasicInfo(deviceId, (row) => this.dossiers.formatDossierRow(row));
+    return this.users.getDeviceBasicInfo(deviceId, (row) => this.dossiers.formatDossierRow(row as Parameters<DossierRepo['formatDossierRow']>[0]));
   }
 
   async hasUserBasicInfo(userId: string): Promise<boolean> {

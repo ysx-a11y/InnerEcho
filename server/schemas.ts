@@ -340,6 +340,7 @@ export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).optional().default('development'),
   CORS_ORIGINS: z.string().optional(),
   DATABASE_FILE: z.string().min(1).optional(),
+  HONEYPOT_WHITELIST_IPS: z.string().optional(),
   FIELD_ENC_KEY: z.string().optional().refine(
     (value) => !value || fieldEncryptionKeyPattern.test(value),
     'FIELD_ENC_KEY 必须是 32 字节 base64 或 64 位 hex'

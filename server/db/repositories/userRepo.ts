@@ -218,7 +218,7 @@ export class UserRepo {
 
   async getDeviceBasicInfo(
     deviceId: string,
-    formatDossierRowFn: (row: any) => { chapter1?: ChapterOneData }
+    formatDossierRowFn: (row: unknown) => { chapter1?: ChapterOneData }
   ): Promise<ChapterOneData | null> {
     if (!deviceId) return null;
     const row = this.db
@@ -401,7 +401,29 @@ export class UserRepo {
       LIMIT ? OFFSET ?
     `;
 
-    const rows = this.db.prepare(sql).all(...params, limit, offset) as any[];
+    interface AdminUserQueryRow {
+      id: string;
+      email: string;
+      generation: number | null;
+      lineage_id: string | null;
+      account_status: string | null;
+      admin_notes: string | null;
+      remark: string | null;
+      created_at: string;
+      deleted_at: string | null;
+      last_login_at: string | null;
+      device_count: number | null;
+      dossier_count: number | null;
+      latest_nickname: string | null;
+      latest_occupation: string | null;
+      latest_persona_trait: string | null;
+      latest_depth_rating: string | null;
+      latest_dossier_at: string | null;
+      user_bank_count: number | null;
+      task_count: number | null;
+      echo_count: number | null;
+    }
+    const rows = this.db.prepare(sql).all(...params, limit, offset) as AdminUserQueryRow[];
 
     const userIds = rows.map((r) => r.id);
     const deviceMap: Record<string, string[]> = {};
@@ -458,9 +480,21 @@ export class UserRepo {
     userId: string,
     resolveBankNamesFn: (bankIds: string[]) => Promise<Record<string, string>>
   ): Promise<AdminUserDetails | null> {
+    interface UserDetailRawRow {
+      id: string;
+      email: string;
+      generation: number | null;
+      lineage_id: string | null;
+      account_status: string | null;
+      admin_notes: string | null;
+      remark: string | null;
+      created_at: string;
+      deleted_at: string | null;
+      token_invalidated_at: string | null;
+    }
     const userRow = this.db
       .prepare('SELECT id, email, generation, lineage_id, account_status, admin_notes, remark, created_at, deleted_at, token_invalidated_at FROM users WHERE id = ?')
-      .get(userId) as any;
+      .get(userId) as UserDetailRawRow | undefined;
     if (!userRow) return null;
 
     let lineage = userRow.lineage_id ? this.getAccountLineage(userRow.lineage_id) : null;
@@ -520,19 +554,126 @@ export class UserRepo {
 
     const dossiers = this.db
       .prepare('SELECT id, nickname, occupation, persona_trait, depth_rating, selected_shadow_tags, audit_status, bank_ids, created_at FROM dossiers WHERE user_id = ? ORDER BY created_at DESC')
-      .all(userId) as any[];
+      .all(userId) as {
+        id: string;
+        nickname: string | null;
+        occupation: string | null;
+        persona_trait: string | null;
+        depth_rating: string | null;
+        selected_shadow_tags: string | null;
+        audit_status: string | null;
+        bank_ids: string | null;
+        created_at: string;
+      }[];
 
     const banks = this.db
       .prepare('SELECT id, title, subtitle, questions_json, is_published, audit_status, created_at, updated_at FROM user_banks WHERE user_id = ? ORDER BY created_at DESC')
-      .all(userId) as any[];
+      .all(userId) as {
+        id: string;
+        title: string;
+        subtitle: string | null;
+        questions_json: string | null;
+        is_published: number;
+        audit_status: string;
+        created_at: string;
+        updated_at: string;
+      }[];
 
     const tasks = this.db
       .prepare('SELECT id, task_id, status, accepted_at, completed_at FROM user_tasks WHERE user_id = ? ORDER BY accepted_at DESC')
-      .all(userId) as any[];
+      .all(userId) as {
+        id: string;
+        task_id: string;
+        status: string;
+        accepted_at: string;
+        completed_at: string | null;
+      }[];
 
     const echoes = this.db
       .prepare('SELECT id, surface_role, shadow_desire, shadow_tag, echo_count, audit_status, created_at FROM echo_whispers WHERE user_id = ? ORDER BY created_at DESC')
-      .all(userId) as any[];
+      .all(userId) as {
+        id: string;
+        surface_role: string;
+        shadow_desire: string;
+        shadow_tag: string;
+        echo_count: number;
+        audit_status: string;
+        created_at: string;
+      }[];
+
+    let interrogationSessions: {
+      id: string;
+      status: string;
+      turnCount: number;
+      hasSummary: boolean;
+      summaryGeneratedAt: string | null;
+      createdAt: string;
+    }[] = [];
+    try {
+      const sRows = this.db
+        .prepare(
+          `SELECT id, status, turn_count, summary, summary_generated_at, created_at
+           FROM interrogation_sessions
+           WHERE user_id = ?
+           ORDER BY created_at DESC
+           LIMIT 20`
+        )
+        .all(userId) as {
+          id: string;
+          status: string;
+          turn_count: number;
+          summary: string | null;
+          summary_generated_at: string | null;
+          created_at: string;
+        }[];
+      interrogationSessions = sRows.map((s) => ({
+        id: s.id,
+        status: s.status,
+        turnCount: s.turn_count,
+        hasSummary: Boolean(s.summary && s.summary.trim()),
+        summaryGeneratedAt: s.summary_generated_at,
+        createdAt: s.created_at,
+      }));
+    } catch {
+      // 缺表降级为空
+    }
+
+    let gameRecords: {
+      id: string;
+      gameType: string;
+      avgElapsedMs: number;
+      rightCount: number;
+      verdict: string;
+      createdAt: string;
+    }[] = [];
+    try {
+      const gRows = this.db
+        .prepare(
+          `SELECT id, game_type, avg_elapsed_ms, right_count, verdict, created_at
+           FROM game_records
+           WHERE user_id = ?
+           ORDER BY created_at_ms DESC
+           LIMIT 20`
+        )
+        .all(userId) as {
+          id: string;
+          game_type: string;
+          avg_elapsed_ms: number | null;
+          right_count: number | null;
+          verdict: string | null;
+          created_at: string;
+        }[];
+      gameRecords = gRows.map((g) => ({
+        id: g.id,
+        gameType: g.game_type,
+        avgElapsedMs: g.avg_elapsed_ms ?? 0,
+        rightCount: g.right_count ?? 0,
+        verdict: g.verdict ?? '',
+        createdAt: g.created_at,
+      }));
+    } catch {
+      // 缺表降级为空
+    }
 
     const dossierBankIds = dossiers.flatMap((d) =>
       (d.bank_ids ?? '').split(',').map((id: string) => id.trim()).filter(Boolean)
@@ -597,6 +738,8 @@ export class UserRepo {
         auditStatus: e.audit_status,
         createdAt: e.created_at,
       })),
+      interrogationSessions,
+      gameRecords,
       bankNames,
     };
   }
@@ -615,7 +758,20 @@ export class UserRepo {
   getAccountLineage(lineageId: string): AccountLineageSummary | null {
     const row = this.db
       .prepare('SELECT * FROM account_lineages WHERE id = ?')
-      .get(lineageId) as any;
+      .get(lineageId) as {
+        id: string;
+        root_key: string;
+        first_registered_at: string;
+        last_active_at: string;
+        total_generations: number;
+        current_user_id: string | null;
+        risk_level: AccountLineageSummary['riskLevel'];
+        is_blocked: number;
+        admin_notes: string | null;
+        remark: string | null;
+        created_at: string;
+        updated_at: string;
+      } | undefined;
     if (!row) return null;
     return {
       id: row.id,
@@ -637,7 +793,20 @@ export class UserRepo {
     const target = (rootKey || '').trim().toLowerCase();
     const row = this.db
       .prepare('SELECT * FROM account_lineages WHERE root_key = ?')
-      .get(target) as any;
+      .get(target) as {
+        id: string;
+        root_key: string;
+        first_registered_at: string;
+        last_active_at: string;
+        total_generations: number;
+        current_user_id: string | null;
+        risk_level: AccountLineageSummary['riskLevel'];
+        is_blocked: number;
+        admin_notes: string | null;
+        remark: string | null;
+        created_at: string;
+        updated_at: string;
+      } | undefined;
     if (!row) return null;
     return {
       id: row.id,

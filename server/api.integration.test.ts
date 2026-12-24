@@ -188,13 +188,13 @@ describe('critical API flows', () => {
     // 提交发布后进入待审核：即使拿到 ID 也不能公开加载，全网公开列表也不应包含
     await request(app).get(`/api/banks/public/${bankId}`).expect(404);
     const preRes = await request(app).get('/api/banks/public').expect(200);
-    expect(preRes.body.banks.some((b: any) => b.id === bankId)).toBe(false);
+    expect(preRes.body.banks.some((b: { id: string }) => b.id === bankId)).toBe(false);
 
     // 管理员审核通过后公开加载并在公开题库列表中展示
     await db.setAdminBankAuditStatus(bankId, 'approved');
     await request(app).get(`/api/banks/public/${bankId}`).expect(200);
     const postRes = await request(app).get('/api/banks/public').expect(200);
-    expect(postRes.body.banks.some((b: any) => b.id === bankId)).toBe(true);
+    expect(postRes.body.banks.some((b: { id: string }) => b.id === bankId)).toBe(true);
   });
 
   it('resolves user-created bank titles in admin telemetry and overview', async () => {
@@ -437,7 +437,7 @@ describe('critical API flows', () => {
 
     // 7. 获取任务列表，验证该任务 status 为 accepted，且含有 activeTaskInstance
     const afterAcceptGet = await userAgent.get('/api/tasks').expect(200);
-    const acceptedTask = afterAcceptGet.body.tasks.find((t: any) => t.id === testTaskId);
+    const acceptedTask = afterAcceptGet.body.tasks.find((t: { id: string }) => t.id === testTaskId);
     expect(acceptedTask.status).toBe('accepted');
     expect(acceptedTask.activeTaskInstance).toBeDefined();
 

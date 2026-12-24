@@ -388,12 +388,12 @@ export class AnalyticsRepo {
     });
 
     const customTaskIds = taskRows.filter((tr) => !STATIC_TASKS.some((st) => st.id === tr.task_id)).map((tr) => tr.task_id);
-    let customTasks: any[] = [];
+    let customTasks: { id: string; category: string }[] = [];
     if (customTaskIds.length > 0) {
       const placeholders = customTaskIds.map(() => '?').join(',');
       customTasks = this.db
         .prepare(`SELECT id, category FROM custom_task_definitions WHERE id IN (${placeholders})`)
-        .all(...customTaskIds) as any[];
+        .all(...customTaskIds) as { id: string; category: string }[];
     }
 
     const taskStatsMap: Record<string, { accepted: number; completed: number }> = {
@@ -477,6 +477,130 @@ export class AnalyticsRepo {
     );
     const bankNames = resolveBankNamesFn ? await resolveBankNamesFn(recentBankIds) : {};
 
+    // 审讯室用量聚合（只查数值，不触碰对话正文）
+    let interrogationStats: NonNullable<AdminOverview['interrogationStats']> = {
+      periodSessions: 0,
+      totalSessions: 0,
+      activeSessions: 0,
+      exhaustedSessions: 0,
+      summarizedSessions: 0,
+      periodMessages: 0,
+      totalMessages: 0,
+      avgTurns: 0,
+    };
+    try {
+      const sRow = this.db
+        .prepare(
+          `SELECT
+            COUNT(*) AS total_sessions,
+            SUM(CASE WHEN date(created_at, '+8 hours') BETWEEN ? AND ? THEN 1 ELSE 0 END) AS period_sessions,
+            SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS active_sessions,
+            SUM(CASE WHEN status = 'exhausted' THEN 1 ELSE 0 END) AS exhausted_sessions,
+            SUM(CASE WHEN status = 'summarized' THEN 1 ELSE 0 END) AS summarized_sessions,
+            AVG(turn_count) AS avg_turns
+          FROM interrogation_sessions`
+        )
+        .get(start, end) as {
+          total_sessions: number;
+          period_sessions: number | null;
+          active_sessions: number | null;
+          exhausted_sessions: number | null;
+          summarized_sessions: number | null;
+          avg_turns: number | null;
+        } | undefined;
+      const mRow = this.db
+        .prepare(
+          `SELECT
+            COUNT(*) AS total_messages,
+            SUM(CASE WHEN date(created_at, '+8 hours') BETWEEN ? AND ? THEN 1 ELSE 0 END) AS period_messages
+          FROM interrogation_messages`
+        )
+        .get(start, end) as { total_messages: number; period_messages: number | null } | undefined;
+      interrogationStats = {
+        periodSessions: sRow?.period_sessions ?? 0,
+        totalSessions: sRow?.total_sessions ?? 0,
+        activeSessions: sRow?.active_sessions ?? 0,
+        exhaustedSessions: sRow?.exhausted_sessions ?? 0,
+        summarizedSessions: sRow?.summarized_sessions ?? 0,
+        periodMessages: mRow?.period_messages ?? 0,
+        totalMessages: mRow?.total_messages ?? 0,
+        avgTurns: Number((sRow?.avg_turns ?? 0).toFixed(1)),
+      };
+    } catch {
+      // 旧库缺表时安全降级为 0
+    }
+
+    // 互动小游戏事件直接从已查询的 eventStats 中提取（零额外 SQL）
+    const periodEventMap = new Map(eventRows.map((r) => [r.event_type, r.c]));
+    const gameStats: NonNullable<AdminOverview['gameStats']> = {
+      quickChoiceOpens: periodEventMap.get('game_quick_choice_open') ?? 0,
+      quickChoiceCompletes: periodEventMap.get('game_quick_choice_complete') ?? 0,
+      totalQuickChoiceOpens: totalEventMap.get('game_quick_choice_open')?.c ?? 0,
+      totalQuickChoiceCompletes: totalEventMap.get('game_quick_choice_complete')?.c ?? 0,
+      dailyDrawOpens: periodEventMap.get('game_daily_draw_open') ?? 0,
+      dailyDrawDraws: periodEventMap.get('game_daily_draw_draw') ?? 0,
+      totalDailyDrawOpens: totalEventMap.get('game_daily_draw_open')?.c ?? 0,
+      totalDailyDrawDraws: totalEventMap.get('game_daily_draw_draw')?.c ?? 0,
+    };
+
+    // 子模块健康脉搏（回响池 / 暗室信箱 / LLM 24h 调用）
+    let modulePulse: NonNullable<AdminOverview['modulePulse']> = {
+      echoesTotal: 0,
+      echoesPending: 0,
+      echoesResonances: 0,
+      mailboxTotal: 0,
+      mailboxPending: 0,
+      llmCalls24h: 0,
+      llmErrors24h: 0,
+      llmAvgDurationMs24h: 0,
+    };
+    try {
+      const eRow = this.db
+        .prepare(
+          `SELECT COUNT(*) AS total,
+                  SUM(CASE WHEN audit_status = 'pending' THEN 1 ELSE 0 END) AS pending,
+                  SUM(COALESCE(echo_count, 0)) AS resonances
+           FROM echo_whispers`
+        )
+        .get() as { total: number; pending: number | null; resonances: number | null } | undefined;
+      modulePulse.echoesTotal = eRow?.total ?? 0;
+      modulePulse.echoesPending = eRow?.pending ?? 0;
+      modulePulse.echoesResonances = eRow?.resonances ?? 0;
+    } catch {
+      // 忽略缺表
+    }
+    try {
+      const mbRow = this.db
+        .prepare(
+          `SELECT COUNT(*) AS total,
+                  SUM(CASE WHEN reply_content IS NULL AND COALESCE(admin_has_read, 0) = 0 THEN 1 ELSE 0 END) AS pending
+           FROM whisper_messages
+           WHERE deleted_at IS NULL`
+        )
+        .get() as { total: number; pending: number | null } | undefined;
+      modulePulse.mailboxTotal = mbRow?.total ?? 0;
+      modulePulse.mailboxPending = mbRow?.pending ?? 0;
+    } catch {
+      // 忽略缺表
+    }
+    try {
+      const since24h = Date.now() - 24 * 60 * 60 * 1000;
+      const lRow = this.db
+        .prepare(
+          `SELECT COUNT(*) AS total,
+                  SUM(CASE WHEN status = 'error' OR (status = 'fallback' AND COALESCE(error_code, '') != 'low_credibility') THEN 1 ELSE 0 END) AS errors,
+                  AVG(CASE WHEN duration_ms > 0 THEN duration_ms ELSE NULL END) AS avg_ms
+           FROM llm_call_logs
+           WHERE created_at_ms >= ?`
+        )
+        .get(since24h) as { total: number; errors: number | null; avg_ms: number | null } | undefined;
+      modulePulse.llmCalls24h = lRow?.total ?? 0;
+      modulePulse.llmErrors24h = lRow?.errors ?? 0;
+      modulePulse.llmAvgDurationMs24h = Math.round(lRow?.avg_ms ?? 0);
+    } catch {
+      // 忽略缺表
+    }
+
     return {
       today: { visits: todayVisits, visitors: todayVisitors, users: todayUsers, dossiers: todayDossiers, uniquePeople: todayUniquePeople },
       totals: { visits: totalVisits, users: totalUsers, dossiers: totalDossiers, banks: totalBanks, uniquePeople: totalUniquePeople },
@@ -495,6 +619,9 @@ export class AnalyticsRepo {
       regionDistribution,
       eventStats,
       bankNames,
+      interrogationStats,
+      gameStats,
+      modulePulse,
     };
   }
 

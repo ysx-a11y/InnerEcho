@@ -85,7 +85,7 @@ export interface LlmAnalysisJson {
   shadowDeconstruction: string;
   psychologicalSublimation: string;
   resonanceKeywords: string[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface AuthUser {
@@ -122,7 +122,7 @@ export interface DossierRow {
   selectedShadowTags: string[];
   telemetry: TelemetryMetrics | Record<string, never>;
   diagnosticResult: LlmAnalysisJson | null;
-  quizPayload?: any;
+  quizPayload?: Record<string, unknown> | null;
   bankIds?: string;
   resonanceLevel?: 'exact' | 'partial' | 'guarded' | 'custom' | null;
   resonanceText?: string | null;
@@ -225,7 +225,7 @@ export interface AdminDossier {
   /** 完整诊断结果对象 */
   diagnosticResult?: LlmAnalysisJson | null;
   /** 完整答题及题库载荷对象 */
-  quizPayload?: any;
+  quizPayload?: Record<string, unknown> | null;
 }
 
 export interface AdminDossierSummary {
@@ -272,6 +272,39 @@ export interface AdminOverview {
   }[];
   /** 卷宗/遥测中出现的题库 id → 名称（内置 + 用户自建），供管理端展示。 */
   bankNames: Record<string, string>;
+  /** 审讯室会话与消息用量聚合（不含对话正文）。 */
+  interrogationStats?: {
+    periodSessions: number;
+    totalSessions: number;
+    activeSessions: number;
+    exhaustedSessions: number;
+    summarizedSessions: number;
+    periodMessages: number;
+    totalMessages: number;
+    avgTurns: number;
+  };
+  /** 互动小游戏匿名事件聚合（来自 user_events）。 */
+  gameStats?: {
+    quickChoiceOpens: number;
+    quickChoiceCompletes: number;
+    totalQuickChoiceOpens: number;
+    totalQuickChoiceCompletes: number;
+    dailyDrawOpens: number;
+    dailyDrawDraws: number;
+    totalDailyDrawOpens: number;
+    totalDailyDrawDraws: number;
+  };
+  /** 全站子模块健康脉搏（回响 / 暗室信箱 / LLM 24h 调用）。 */
+  modulePulse?: {
+    echoesTotal: number;
+    echoesPending: number;
+    echoesResonances: number;
+    mailboxTotal: number;
+    mailboxPending: number;
+    llmCalls24h: number;
+    llmErrors24h: number;
+    llmAvgDurationMs24h: number;
+  };
 }
 
 export interface AdminBankTelemetry {
@@ -320,7 +353,7 @@ export interface AdminTaskSummary {
   category: 'subconscious' | 'dream' | 'shadow' | 'persona';
   status: string;
   textContent: string | null;
-  attachments: any[];
+  attachments: unknown[];
   acceptedAt: string;
   completedAt: string | null;
 }
@@ -452,6 +485,22 @@ export interface AdminUserDetails {
   }[];
   /** 该用户卷宗引用的题库 id → 名称（内置 + 自建）。 */
   bankNames: Record<string, string>;
+  interrogationSessions?: {
+    id: string;
+    status: string;
+    turnCount: number;
+    hasSummary: boolean;
+    summaryGeneratedAt: string | null;
+    createdAt: string;
+  }[];
+  gameRecords?: {
+    id: string;
+    gameType: string;
+    avgElapsedMs: number;
+    rightCount: number;
+    verdict: string;
+    createdAt: string;
+  }[];
 }
 
 export interface AdminUserListResult {

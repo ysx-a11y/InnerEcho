@@ -461,7 +461,7 @@ tasksRouter.post('/:taskId/complete', requireAuth, requireBasicInfo, async (req:
     }
 
     if (taskDef.requireAudio) {
-      const hasAudio = Array.isArray(attachments) && attachments.some((a: any) => a?.type === 'audio');
+      const hasAudio = Array.isArray(attachments) && attachments.some((a) => typeof a === 'object' && a !== null && 'type' in a && a.type === 'audio');
       if (!hasAudio) {
         return res.status(400).json({ success: false, message: '该任务要求必须录制并上传语音音频成果' });
       }

@@ -121,7 +121,7 @@ function generateDashboardHtml(data: Array<Record<string, unknown>>): string {
     h1 {
       font-size: 1.8rem;
       font-weight: 800;
-      color: #ff70a6;
+      color: #dfc08a;
       text-shadow: 0 0 15px rgba(255, 112, 166, 0.4);
       margin-bottom: 0.5rem;
     }
@@ -155,7 +155,7 @@ function generateDashboardHtml(data: Array<Record<string, unknown>>): string {
     .tag {
       background: rgba(255, 112, 166, 0.15);
       border: 1px solid rgba(255, 112, 166, 0.3);
-      color: #ff70a6;
+      color: #dfc08a;
       padding: 0.15rem 0.4rem;
       border-radius: 6px;
       font-size: 0.72rem;

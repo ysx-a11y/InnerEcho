@@ -204,7 +204,7 @@ function buildBankPageHtml(item: SeoBankInput, allListed: SeoBankInput[]): strin
   <meta name="description" content="${escapeHtml(seoMetaDesc)}" />
   <meta name="keywords" content="${escapeHtml(keywords)}" />
   <link rel="canonical" href="${canonicalUrl}" />
-  <meta name="theme-color" content="#120716" />
+  <meta name="theme-color" content="#0b0a0d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="镜界自白" />
@@ -348,7 +348,7 @@ function buildBanksIndexHtml(allListed: SeoBankInput[]): string {
   <meta name="description" content="镜界自白（InnerEcho）全部匿名测评题库总览：涵盖体面人妻背德日常编年史、社会性死亡边缘、生活主权让渡管教协议、连带折辱亲缘审判、乖乖女失格日常、常态绝缘、心相镜像与标准 BDSM 50 题深度卷宗，提供真实样题预览与多维心理指数测定。" />
   <meta name="keywords" content="反差人格测试,BDSM测试题库,隐秘渴望测试,情境心理测试,臣服倾向测试,镜界自白题库" />
   <link rel="canonical" href="${canonicalUrl}" />
-  <meta name="theme-color" content="#120716" />
+  <meta name="theme-color" content="#0b0a0d" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />

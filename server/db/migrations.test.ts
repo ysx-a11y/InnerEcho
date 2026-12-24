@@ -445,4 +445,61 @@ describe('migrateDatabase', () => {
       .get() as { n: number };
     expect(restored.n).toBe(2);
   });
+
+  it('runs migration v42 and creates llm_call_logs table and indexes', () => {
+    const database = createMemoryDatabase();
+    migrateDatabase(database);
+
+    const table = database
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='llm_call_logs'")
+      .get() as { name: string } | undefined;
+    expect(table?.name).toBe('llm_call_logs');
+
+    const indexes = database
+      .prepare("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_llm_call_logs_%'")
+      .all() as { name: string }[];
+    expect(indexes.map((i) => i.name).sort()).toEqual([
+      'idx_llm_call_logs_created_ms',
+      'idx_llm_call_logs_scene_created',
+      'idx_llm_call_logs_status_created',
+    ]);
+
+    // 从 v41 升级也能正确建表并把 user_version 推进到最新
+    database.exec('DROP TABLE llm_call_logs; PRAGMA user_version = 41;');
+    migrateDatabase(database);
+    const version = database.prepare('PRAGMA user_version').get() as { user_version: number };
+    expect(version.user_version).toBe(LATEST_DATABASE_VERSION);
+    const restoredTable = database
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='llm_call_logs'")
+      .get() as { name: string } | undefined;
+    expect(restoredTable?.name).toBe('llm_call_logs');
+  });
+
+  it('runs migration v43 and creates game_records table and indexes', () => {
+    const database = createMemoryDatabase();
+    migrateDatabase(database);
+
+    const table = database
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='game_records'")
+      .get() as { name: string } | undefined;
+    expect(table?.name).toBe('game_records');
+
+    const indexes = database
+      .prepare("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_game_records_%'")
+      .all() as { name: string }[];
+    expect(indexes.map((i) => i.name).sort()).toEqual([
+      'idx_game_records_device',
+      'idx_game_records_type_created',
+      'idx_game_records_user',
+    ]);
+
+    database.exec('DROP TABLE game_records; PRAGMA user_version = 42;');
+    migrateDatabase(database);
+    const version = database.prepare('PRAGMA user_version').get() as { user_version: number };
+    expect(version.user_version).toBe(LATEST_DATABASE_VERSION);
+    const restored = database
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='game_records'")
+      .get() as { name: string } | undefined;
+    expect(restored?.name).toBe('game_records');
+  });
 });

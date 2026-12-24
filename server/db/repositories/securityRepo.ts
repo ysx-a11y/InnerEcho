@@ -24,6 +24,31 @@ export interface RegisterHoneypotTriggerInput {
   nowMs: number;
   banDurationMs: number;
   permanentThreshold: number;
+  /** 临时封禁命中计数衰减窗口（默认 30 天）；超过窗口后重新从 1 计数。 */
+  decayWindowMs?: number;
+}
+
+export type HoneypotBanScope = 'active' | 'permanent' | 'temp' | 'all';
+
+export interface HoneypotBanListParams {
+  scope: HoneypotBanScope;
+  search?: string;
+  nowMs: number;
+  limit: number;
+  offset: number;
+}
+
+export interface HoneypotBanSummary {
+  activeTotal: number;
+  permanentTotal: number;
+  tempTotal: number;
+  expiredTotal: number;
+}
+
+export interface HoneypotBanListResult {
+  items: HoneypotBanRow[];
+  total: number;
+  summary: HoneypotBanSummary;
 }
 
 export type SecurityEventSeverity = 'info' | 'warning' | 'critical';
@@ -154,9 +179,20 @@ export class SecurityRepo {
   registerHoneypotTrigger(input: RegisterHoneypotTriggerInput): HoneypotBanRow {
     const transaction = this.db.transaction(() => {
       const existing = this.getHoneypotBan(input.ipKey);
-      const triggerCount = (existing?.trigger_count ?? 0) + 1;
-      const permanent = triggerCount >= input.permanentThreshold;
+      const decayMs = input.decayWindowMs ?? 0;
+      const lastUpdatedMs = existing?.updated_at ? Date.parse(existing.updated_at) : NaN;
+      const decayed =
+        Boolean(existing) &&
+        existing!.permanent === 0 &&
+        decayMs > 0 &&
+        Number.isFinite(lastUpdatedMs) &&
+        input.nowMs - lastUpdatedMs > decayMs;
+
+      const wasPermanent = existing?.permanent === 1;
+      const triggerCount = decayed ? 1 : (existing?.trigger_count ?? 0) + 1;
+      const permanent = wasPermanent || triggerCount >= input.permanentThreshold;
       const nowIso = new Date(input.nowMs).toISOString();
+      const bannedAt = !existing || decayed ? nowIso : existing.banned_at;
       const bannedUntil = permanent ? null : input.nowMs + input.banDurationMs;
 
       this.db.prepare(`
@@ -178,7 +214,7 @@ export class SecurityRepo {
         input.ipKey,
         input.ipAddress,
         bannedUntil,
-        nowIso,
+        bannedAt,
         input.reason,
         input.triggerPath.slice(0, 500),
         input.userAgent.slice(0, 300),
@@ -190,11 +226,78 @@ export class SecurityRepo {
       return this.getHoneypotBan(input.ipKey)!;
     });
 
-    return transaction();
+    // IMMEDIATE 在读-改-写之前先取得写锁，避免并发扫描时计数丢失或 SQLITE_BUSY。
+    return transaction.immediate();
   }
 
   deleteHoneypotBan(ipKey: string): boolean {
     return this.db.prepare('DELETE FROM honeypot_bans WHERE ip_key = ?').run(ipKey).changes > 0;
+  }
+
+  listHoneypotBans(params: HoneypotBanListParams): HoneypotBanListResult {
+    const clauses: string[] = [];
+    const args: Record<string, string | number> = { nowMs: params.nowMs };
+
+    if (params.scope === 'active') {
+      clauses.push('(permanent = 1 OR banned_until >= @nowMs)');
+    } else if (params.scope === 'permanent') {
+      clauses.push('permanent = 1');
+    } else if (params.scope === 'temp') {
+      clauses.push('(permanent = 0 AND banned_until >= @nowMs)');
+    }
+
+    if (params.search && params.search.trim()) {
+      clauses.push(
+        '(ip_address LIKE @search OR ip_key LIKE @search OR trigger_path LIKE @search OR user_agent LIKE @search)'
+      );
+      args.search = `%${params.search.trim()}%`;
+    }
+
+    const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
+    const totalRow = this.db
+      .prepare(`SELECT COUNT(*) AS count FROM honeypot_bans ${whereSql}`)
+      .get(args) as { count: number } | undefined;
+
+    const items = this.db
+      .prepare(
+        `SELECT * FROM honeypot_bans ${whereSql} ORDER BY permanent DESC, updated_at DESC LIMIT @limit OFFSET @offset`
+      )
+      .all({ ...args, limit: params.limit, offset: params.offset }) as HoneypotBanRow[];
+
+    const summaryRow = this.db
+      .prepare(
+        `SELECT
+          SUM(CASE WHEN permanent = 1 OR banned_until >= @nowMs THEN 1 ELSE 0 END) AS active_total,
+          SUM(CASE WHEN permanent = 1 THEN 1 ELSE 0 END) AS permanent_total,
+          SUM(CASE WHEN permanent = 0 AND banned_until >= @nowMs THEN 1 ELSE 0 END) AS temp_total,
+          SUM(CASE WHEN permanent = 0 AND (banned_until IS NULL OR banned_until < @nowMs) THEN 1 ELSE 0 END) AS expired_total
+        FROM honeypot_bans`
+      )
+      .get({ nowMs: params.nowMs }) as {
+        active_total: number | null;
+        permanent_total: number | null;
+        temp_total: number | null;
+        expired_total: number | null;
+      } | undefined;
+
+    return {
+      items,
+      total: totalRow?.count ?? 0,
+      summary: {
+        activeTotal: summaryRow?.active_total ?? 0,
+        permanentTotal: summaryRow?.permanent_total ?? 0,
+        tempTotal: summaryRow?.temp_total ?? 0,
+        expiredTotal: summaryRow?.expired_total ?? 0,
+      },
+    };
+  }
+
+  pruneExpiredHoneypotBans(cutoffMs: number): number {
+    return this.db
+      .prepare(
+        'DELETE FROM honeypot_bans WHERE permanent = 0 AND banned_until IS NOT NULL AND banned_until < ?'
+      )
+      .run(cutoffMs).changes;
   }
 
   countActiveHoneypotBans(nowMs: number): number {

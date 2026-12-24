@@ -125,6 +125,28 @@ export async function runPromptPlayground(
         { role: 'system', content: renderedSystemPrompt },
         { role: 'user', content: renderedUserPrompt },
       ],
+      onAttempt: (attempt) => {
+        try {
+          db.llmLogs.record({
+            scene: 'prompt_playground',
+            status: attempt.status,
+            errorCode: attempt.errorCode ?? null,
+            errorMessage: attempt.errorMessage ?? null,
+            providerHost: attempt.providerHost,
+            model: attempt.model,
+            httpStatus: attempt.httpStatus ?? null,
+            attempt: attempt.attempt,
+            durationMs: attempt.durationMs,
+            promptTokens: attempt.promptTokens ?? null,
+            completionTokens: attempt.completionTokens ?? null,
+            totalTokens: attempt.totalTokens ?? null,
+            dossierId: request.dossierId ?? null,
+            templateId: request.templateId ?? null,
+          });
+        } catch {
+          // 沙盒日志落库失败不阻断演练
+        }
+      },
     });
     rawResponse = llmRes.data
       ? typeof llmRes.data === 'string'

@@ -64,7 +64,7 @@ describe('暗室信箱 API', () => {
       .get('/api/mailbox/my')
       .set('X-Device-Id', deviceId)
       .expect(200);
-    expect(ownRes.body.messages.some((item: any) => item.id === messageId)).toBe(true);
+    expect(ownRes.body.messages.some((item: { id: string }) => item.id === messageId)).toBe(true);
 
     // 同一台设备、未携带登录态：模拟共享设备的下一位访客
     const anonRes = await request(userApp)
@@ -89,7 +89,7 @@ describe('暗室信箱 API', () => {
       .query({ status: 'pending', pageSize: 100 })
       .set('x-admin-token', ADMIN_TOKEN)
       .expect(200);
-    expect(pending.body.items.some((item: any) => item.id === messageId)).toBe(true);
+    expect(pending.body.items.some((item: { id: string }) => item.id === messageId)).toBe(true);
 
     await request(adminApp)
       .post(`/api/admin/mailbox/${messageId}/reply`)
@@ -150,7 +150,7 @@ describe('暗室信箱 API', () => {
       .query({ status: 'read', pageSize: 100 })
       .set('x-admin-token', ADMIN_TOKEN)
       .expect(200);
-    expect(readFilterRes.body.items.some((item: any) => item.id === msgId1 && item.adminHasRead === true)).toBe(true);
+    expect(readFilterRes.body.items.some((item: { id: string; adminHasRead: boolean }) => item.id === msgId1 && item.adminHasRead === true)).toBe(true);
 
     // 批量标为已读
     const batchRes = await request(adminApp)
@@ -165,6 +165,6 @@ describe('暗室信箱 API', () => {
       .query({ status: 'pending', pageSize: 100 })
       .set('x-admin-token', ADMIN_TOKEN)
       .expect(200);
-    expect(pendingAfter.body.items.some((item: any) => item.id === msgId1 || item.id === msgId2)).toBe(false);
+    expect(pendingAfter.body.items.some((item: { id: string }) => item.id === msgId1 || item.id === msgId2)).toBe(false);
   });
 });

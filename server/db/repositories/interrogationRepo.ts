@@ -226,7 +226,7 @@ export class InterrogationRepo {
     return this.getSessionById(userId, sessionId)!;
   }
 
-  /** 管理端只做用量观察：返回最近若干条会话的账号与轮次。 */
+  /** 管理端会话列表：返回最近若干条会话的账号、轮次与是否已有总结。 */
   listRecentSessions(limit: number): Array<InterrogationSessionRow & { email: string | null }> {
     return this.db
       .prepare(`
@@ -237,5 +237,25 @@ export class InterrogationRepo {
         LIMIT ?
       `)
       .all(limit) as Array<InterrogationSessionRow & { email: string | null }>;
+  }
+
+  /** 管理端单场审讯详情（调用方负责写入安全审计事件）。 */
+  getSessionDetailsForAdmin(sessionId: string): {
+    session: InterrogationSessionRow;
+    email: string | null;
+    messages: InterrogationMessageRow[];
+  } | null {
+    const row = this.db
+      .prepare(`
+        SELECT s.*, u.email AS email
+        FROM interrogation_sessions s
+        LEFT JOIN users u ON u.id = s.user_id
+        WHERE s.id = ?
+      `)
+      .get(sessionId) as (InterrogationSessionRow & { email: string | null }) | undefined;
+    if (!row) return null;
+    const { email, ...session } = row;
+    const messages = this.listMessages(session.id);
+    return { session, email, messages };
   }
 }
